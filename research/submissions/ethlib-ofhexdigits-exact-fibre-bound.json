@@ -1,0 +1,51 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact fibre, bound and digit recovery taxonomy for EthLib ofHexDigits",
+  "claim": "For every list of natural numbers, with no hypotheses, EthLib ofHexDigits satisfies the append law: the value of a concatenated digit list is the value of the first list times 16 to the length of the second, plus the value of the second; hence the cons law and the snoc law, with the last genuine hex digit recovered exactly as the value modulo 16 and dropping it exactly division by 16. A list of genuine hex digits, each below 16, reads strictly below 16 to its length, and that bound is sharp, attained minus one by the all-15 list, while the all-0 list reads 0. The value is zero exactly when every digit is zero, with no bound needed, and any number of leading zeros is invisible. At fixed length the fibre is exact: two genuine hex digit lists of equal length with equal values are the same list, so every digit position is sharp. The head digit is recovered exactly by dividing out the places below it, and a nonzero head pins the value between 16 to the remaining length and 16 to the full length.",
+  "novelty": "First exact fibre and bound characterisation of EthLib ofHexDigits: append, cons and snoc laws with exact last-digit recovery, sharp bound below 16 to the length for genuine hex digits, zero exactly when all digits are zero, leading-zero invariance, injectivity at fixed length, and exact head-digit recovery with magnitude pinning. Upstream proves only that the halving recursion equals the one-by-one fold; full-text scan of all 880 credited records and open pull requests across all three ethpq repos found no ofHexDigits result at all.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/HexDigits.lean",
+      "relationship": "Pins the exact ofHexDigits definition proved here, unchanged. Its comments state the most-significant-first reading and the halving recursion, without the fibre, bound, recovery or invariance laws."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Proofs/HexDigits.lean",
+      "relationship": "Upstream proves foldl_shift and ofHexDigits_eq, that reading by halves equals reading one by one, both used here and disclosed. It states no append, bound, zero, leading-zero, fibre or digit-recovery law."
+    }
+  ],
+  "research_direction": "EthLib base encodings: exact boundaries and complete taxonomies for the hex digit reading shared by the Python boundary conversions.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/HexDigits.lean",
+        "title": "EthLib Base HexDigits",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Imported definitions supply the reference semantics used unchanged in the theorem.",
+        "priority_evidence": "Pinned upstream definitions predate this proof."
+      }
+    ],
+    "discovery_basis": "Reviewed the pinned ofHexDigits definition and the upstream HexDigits proofs. Full-text scan of 880 credited submission and artifact records, open pull request title and body sweeps across pq-evm-blueprints (439), post-quantum-signatures (331) and verified-ethereum (323), and issue search in all three repos found no ofHexDigits or HexDigits mention at all."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ofhexdigits-exact-fibre-bound.json",
+    "reproduce": "Run the official hosted six-checker preflight. Selected theorem: Contribution.result, importing EthLib.Base.Proofs.HexDigits."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93A138dFF5c2C45A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "Proved exact fibre and bound; checked proof in Lean 4.36.0."
+    },
+    "contributions": "Original Lean proof over the unchanged EthLib definitions, prepared with AI assistance. Statement and proof are original to this submission."
+  },
+  "limitations": "Exact characterisation of the pinned EthLib ofHexDigits reading only. It does not prove hex text parsing or printing correctness, byte conversion round trips, or Python boundary behaviour."
+}
