@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact split fibre and locality taxonomy for EthLib KZG everyOther",
+  "claim": "For every type, every k and every vector xs of length 2^(k+1), with no hypotheses, EthLib everyOther recovers every entry exactly: entry 2i of xs is entry i of the even half everyOther xs 0, and entry 2i+1 is entry i of the odd half everyOther xs 1, for every i below 2^k. The split is an exact fibre: for any two vectors ev and od of length 2^k there is exactly one xs of length 2^(k+1) whose even half is ev and whose odd half is od, so no entry is lost, duplicated or moved between halves. Locality is sharp: writing a value at an even position 2i changes exactly entry i of the even half and leaves the odd half unchanged, and writing at an odd position 2i+1 changes exactly entry i of the odd half and leaves the even half unchanged. The split also commutes with mapping any function over the entries, for either half.",
+  "novelty": "First exact split-fibre characterisation of EthLib everyOther, the even/odd split each KZG FFT stage recurses on: existence and uniqueness of the interleaving for any pair of halves, sharp single-entry locality in each half with the other half untouched, and commutation with map, together with exact recovery of every even and odd entry. Upstream states no lemma about everyOther at all. Open PR #1788 (KZG FFT and bit-reversal classification, signed claim, not credited at filing) states only that everyOther at starts 0 and 1 picks the even and odd entries; it states no fibre existence or uniqueness, no single-entry locality, and no map commutation, which are the new content here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Kzg/FftHalves.lean",
+      "relationship": "Pins the exact everyOther definition proved here, unchanged. Its comments state the even or odd entries split, without recovery, fibre, locality or map laws. The file imports nothing."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Kzg/Fft.lean",
+      "relationship": "Uses everyOther to split values into the two halves each FFT stage recurses on. It states no lemma about the split itself."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Kzg/Fft.lean",
+      "relationship": "Upstream FFT proofs cover fftHalve, shiftVals and related steps. They mention everyOther nowhere and state no recovery, fibre or locality law for it. There is no Proofs/Kzg/FftHalves module at the pin."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1788",
+      "relationship": "Open, uncredited at filing. Its classification states that everyOther at starts 0 and 1 picks exactly the even and odd entries, overlapping the recovery conjunct here. It does not state the exact fibre (existence and uniqueness of the interleaving), sharp single-entry locality with the other half unchanged, or commutation with map proved here."
+    }
+  ],
+  "research_direction": "EthLib KZG FFT: exact boundaries and complete taxonomies for the even/odd split each transform stage recurses on.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Kzg/FftHalves.lean",
+        "title": "EthLib Cryptography Kzg FftHalves",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Imported definitions supply the reference semantics used unchanged in the theorem.",
+        "priority_evidence": "Pinned upstream definitions predate this proof."
+      }
+    ],
+    "discovery_basis": "Reviewed the pinned everyOther definition, its FFT use and the upstream FFT proofs. Full-text scan of 888 credited submission and artifact records found no everyOther or FftHalves mention. Fresh open pull request title and body sweep at filing across pq-evm-blueprints (864 open), post-quantum-signatures (425) and verified-ethereum (871) found one everyOther body hit, open PR #1788, stating only even/odd entry picking; no fibre, locality or map law. Slug absent on research (both paths 404)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-everyother-exact-split-fibre.json",
+    "reproduce": "Run the official hosted six-checker preflight. Selected theorem: Contribution.result, importing EthLib.Cryptography.Kzg.FftHalves."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93A138dFF5c2C45A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "Proved exact split fibre; checked proof in Lean 4.36.0."
+    },
+    "contributions": "Original Lean proof over the unchanged EthLib definitions, prepared with AI assistance. Statement and proof are original to this submission."
+  },
+  "limitations": "Exact characterisation of the pinned EthLib everyOther split only. It does not prove FFT correctness, roots of unity properties, or that any caller passes the intended vectors."
+}
