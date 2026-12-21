@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Ethash cache and dataset sizes never shrink and are constant in each epoch",
+  "claim": "For pinned EthLib e01e5968, Contribution.result proves cacheSize and datasetSize are monotone in block number: for m at most n, cacheSize m is at most cacheSize n and datasetSize m is at most datasetSize n. Both sizes are constant whenever epoch m equals epoch n, and each stays at or below its linear epoch top, 2^24 + 2^17 * epoch n for the cache and 2^30 + 2^23 * epoch n for the dataset. The proof shows primeSize only moves up when its starting size grows by two units, the step its own search takes, and one epoch of growth adds a whole number of those steps to both starting sizes. Consequence: an allocation sized for one epoch cache or dataset stays large enough for every later epoch, and no block inside an epoch changes either size.",
+  "novelty": "Credited PR #4442 proved the cache and dataset counts are the largest primes below their linear tops and stated in its limitations it does not claim the sizes are monotone across epochs. This record closes that named gap directly from the primeSize search: growing the start by two units never lowers the result, because the extra search fuel is irrelevant exactly when the next quotient is not prime, and epoch growth is a whole number of two-unit steps for both units 64 and 128. Live search 2026-12-21 through the A4bailout helper: ethash cacheSize and datasetSize return only PR #4442, ethash monotone none. Fresh novelty sweep again before parking or signing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4442",
+      "relationship": "Credited largest-prime Ethash sizes record; its limitations name monotonicity across epochs as unclaimed, proved here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Ethash/Sizes.lean",
+      "relationship": "Pinned upstream primeSize, cacheSize, datasetSize and epoch definitions."
+    },
+    {
+      "reference": "https://github.com/ethereum/yellowpaper/blob/beacfbd29ccc04dfd790f2282d4c4b1c0afc9b5a/Paper.tex",
+      "relationship": "Yellow Paper appendix J.2 Ethash size rule that the pinned module implements."
+    }
+  ],
+  "research_direction": "EthLib Ethash parameters: monotone epoch sizes for cache and dataset allocation",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4442",
+        "title": "Credited largest-prime Ethash sizes record; its limitations name monotonicity across epochs as unclaimed, proved here.",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Credited largest-prime Ethash sizes record; its limitations name monotonicity across epochs as unclaimed, proved here.",
+        "priority_evidence": "Live read 2026-12-21 through the A4bailout helper; EthLib pin e01e5968 from live pq-evm-blueprints policy v7."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Ethash/Sizes.lean",
+        "title": "Pinned upstream primeSize, cacheSize, datasetSize and epoch definitions.",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream primeSize, cacheSize, datasetSize and epoch definitions.",
+        "priority_evidence": "Live read 2026-12-21 through the A4bailout helper; EthLib pin e01e5968 from live pq-evm-blueprints policy v7."
+      },
+      {
+        "reference": "https://github.com/ethereum/yellowpaper/blob/beacfbd29ccc04dfd790f2282d4c4b1c0afc9b5a/Paper.tex",
+        "title": "Yellow Paper appendix J.2 Ethash size rule that the pinned module implements.",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Yellow Paper appendix J.2 Ethash size rule that the pinned module implements.",
+        "priority_evidence": "Live read 2026-12-21 through the A4bailout helper; EthLib pin e01e5968 from live pq-evm-blueprints policy v7."
+      }
+    ],
+    "discovery_basis": "Limitations of credited records merged 2026-12-21 were scouted first; this target is the named limitation gap of its credited predecessor, checked live for duplicates through the A4bailout helper on 2026-12-21, then exact-compiled in Lean 4.36.0 against the pinned EthLib module source verbatim with standard axioms only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethash-sizes-monotone-epoch-constant.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethash-sizes-monotone-epoch-constant.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93A138dFF5c2C45A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The primeSize two-unit step lemma, extra-fuel irrelevance, epoch monotonicity and constancy, the Lean proof and this record were produced by an AI agent acting for the wallet holder, who directed the submission. Upstream EthLib definitions are imported, not copied."
+  },
+  "limitations": "Monotonicity, epoch constancy and linear tops only: no prime-count maximality restated, no gap bound between epochs, no cache or dataset contents, and no claim either size ever strictly grows at a named epoch. Exact-compiled locally in Lean 4.36.0 against pinned EthLib e01e5968 Sizes source verbatim; official verifier not yet run on this artifact."
+}
