@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib DER ascending check is pairwise: encodingLe total, transitive, antisymmetric",
+  "claim": "For pinned EthLib e01e5968, Contribution.result proves the adjacent-sibling predicate ascending that components applies to a DER SET OF under X.690 section 11.6 accepts exactly when every earlier sibling encoding compares encodingLe-true against every later one, for every input and header list split as pre, a, mid, b, post. It also proves encodingLe is total and transitive on octet ranges, reflexive, and antisymmetric up to octet equality: ranges comparing both ways have equal length and equal octets at every offset. Consequence: the adjacent check loses nothing against the pairwise reading of section 11.6, and no two distinct encodings are mutually ascending, so a SET OF accepted by components is pairwise ordered and duplicate encodings are the only mutual case.",
+  "novelty": "Credited PR #4339 classified exactly when one encodingLe comparison is false and stated in its limitations no claim about the sibling predicate ascending beyond the pairwise comparison. This record closes that named gap: ascending is proved equivalent to the full pairwise order over all earlier and later siblings, using totality, transitivity and antisymmetry of encodingLe proved here by identifying each range with its octet list in lexicographic order. Live search 2026-12-21 through the A4bailout helper: encodingLe returns only PR #4339, DER ascending only PR #4339, DER transitive none. Fresh novelty sweep again before parking or signing.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4339",
+      "relationship": "Credited encodingLe false-frontier record; its limitations name the ascending sibling predicate as unclassified, which this record proves pairwise."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Der.lean",
+      "relationship": "Pinned upstream encodingLe, ascending and components definitions."
+    },
+    {
+      "reference": "https://www.itu.int/rec/T-REC-X.690-202102-I/en",
+      "relationship": "ITU-T X.690, section 11.6 DER SET OF ascending order that ascending implements."
+    }
+  ],
+  "research_direction": "EthLib DER canonical form: adjacent SET OF check equals pairwise encoding order",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4339",
+        "title": "Credited encodingLe false-frontier record; its limitations name the ascending sibling predicate as unclassified, which this record proves pairwise.",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Credited encodingLe false-frontier record; its limitations name the ascending sibling predicate as unclassified, which this record proves pairwise.",
+        "priority_evidence": "Live read 2026-12-21 through the A4bailout helper; EthLib pin e01e5968 from live pq-evm-blueprints policy v7."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Der.lean",
+        "title": "Pinned upstream encodingLe, ascending and components definitions.",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "Pinned upstream encodingLe, ascending and components definitions.",
+        "priority_evidence": "Live read 2026-12-21 through the A4bailout helper; EthLib pin e01e5968 from live pq-evm-blueprints policy v7."
+      },
+      {
+        "reference": "https://www.itu.int/rec/T-REC-X.690-202102-I/en",
+        "title": "ITU-T X.690, section 11.6 DER SET OF ascending order that ascending implements.",
+        "authors": [
+          "ethereum contributors"
+        ],
+        "relationship": "ITU-T X.690, section 11.6 DER SET OF ascending order that ascending implements.",
+        "priority_evidence": "Live read 2026-12-21 through the A4bailout helper; EthLib pin e01e5968 from live pq-evm-blueprints policy v7."
+      }
+    ],
+    "discovery_basis": "Limitations of credited records merged 2026-12-21 were scouted first; this target is the named limitation gap of its credited predecessor, checked live for duplicates through the A4bailout helper on 2026-12-21, then exact-compiled in Lean 4.36.0 against the pinned EthLib module source verbatim with standard axioms only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/der-ascending-pairwise-order-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/der-ascending-pairwise-order-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93A138dFF5c2C45A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The pairwise ascending equivalence, totality, transitivity and antisymmetry of encodingLe, the Lean proof and this record were produced by an AI agent acting for the wallet holder, who directed the submission. Upstream EthLib definitions are imported, not copied."
+  },
+  "limitations": "Order of sibling encodings only: no claim that components or validate accepts a whole SET OF, about header parsing, tag 49 versus SET tag ordering by tag, or concrete certificates. Ranges are read with the upstream getD 0 octet read, so offsets past the input end read as zero, as in PR #4339. Exact-compiled locally in Lean 4.36.0 against pinned EthLib e01e5968 Der and ByteOrder source verbatim; official verifier not yet run on this artifact."
+}
