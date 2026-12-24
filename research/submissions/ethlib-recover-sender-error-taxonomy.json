@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Sender recovery exact first-failure taxonomy: range gate, signing-input passthrough, recovery last (EthLib@102cfcdc)",
+  "claim": "For every fork, every transaction and every TransactionError e, EthLib's recoverSender fork tx = error e if and only if e is the first failure in sender-recovery order: first, if r is outside [1, Fn.modulus) or s fails the fork's validS rule (low-s from Homestead, below the group order before), e is invalidSignature and no signing hash is read, which is where a frame transaction stops since its r is 0; second, if the range gate passes and signingInput fork tx fails, e is exactly that signing-input error, reported unchanged, so an RLP encoding error and a legacy-v or y-parity invalidSignature reach the caller as they are and cannot be masked by recovery; third, if the range gate passes, signingInput succeeds with some hash and recovery id, and secp256k1 recovery of (r, s) at that id gives no affine point (it errors or gives the point at infinity), e is invalidSignature. No other error is possible, and each listed failure does produce its error. Zero self-defined constants appear in the statement; it is stated directly over EthLib@102cfcdc types, with signingInput and Ecdsa.recover as the named black boxes.",
+  "novelty": "Upstream EthLib proves one-way facts about recoverSender (out-of-range r or s gives invalidSignature; a successful recovery names an affine point and its address), and credited work proves the range gate's precedence and that frame transactions are invalidSignature at recoverSender. None of these determines, for an arbitrary error e, exactly when recoverSender reports e: in particular that a signing-input error is passed through unchanged once the range gate passes (so encoding errors survive sender recovery), that recovery failure is reachable only after both earlier stages pass and then collapses to invalidSignature, and conversely that every reported error arises from exactly one of these three stages in this order. This iff closes that gap for the sender-recovery entry point covering legacy, EIP-2930, EIP-1559, EIP-4844, EIP-7702 and frame transactions, so callers can rely on the exact error kind and stage for every rejected signature.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdca98a8fd0979a0ca5d354147007f1ec96 EthLib/Execution/Proofs/Transactions/Signature.lean",
+      "relationship": "Upstream proves recoverSender_of_invalid_range and its corollaries (one-way invalidSignature for out-of-range r/s) and recoverSender_eq_ok (success gives hash, id, affine point, address); neither characterizes which error an arbitrary rejected transaction reports or the signing-input passthrough."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints credited ethlib-tx-signature-admission (research branch)",
+      "relationship": "Proves legacyRecovery and parityRecovery frontiers, validS bounds, checkChainId, and that the recoverSender range gate precedes any signing hash with frame transactions always invalidSignature; it does not state the arbitrary-error iff, the unchanged signing-input error passthrough under a passing gate, or the recovery-failure stage."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4662 (merged, ethlib-signing-input-exact-frontier)",
+      "relationship": "Classifies signingInput internally (legacy recovery masks encoding, typed encoding masks parity, frame is frameTransaction); here signingInput is a black box and the new content is the outer recoverSender precedence over it and over Ecdsa.recover."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #2300 (open)",
+      "relationship": "Classifies checkTransaction with recoverSender as one gate and notes out-of-range recovery is invalidSignature; it does not give recoverSender's exact error taxonomy."
+    }
+  ],
+  "research_direction": "IV-H exact EthLib invariants: first-failure taxonomy of sender recovery, upstream-ready for EthLib transaction proofs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/102cfcdca98a8fd0979a0ca5d354147007f1ec96/EthLib/Execution/Transactions/Signature.lean",
+        "title": "EthLib Transactions.Signature at 102cfcdc",
+        "relationship": "Pinned definitions of recoverSender, signingInput and validS characterized here.",
+        "priority_evidence": "The EthLib definitions predate this work; only the exact error characterization is claimed.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Searched 2026-12-24: GitHub PR search in MuncleUscles/pq-evm-blueprints for recoverSender (hits #2545, #2300, #4504, #1344, #3491, #1006: pool/checkTransaction/RPC classifications, none states this iff), signingInput (#4662 merged frontier), recoverAuthority (#1422, #5326 authorization gate/signing), and recoverSender error / sender recovery exact (no hits). Grep of the merged research tree: recoverSender_error no hits; closest credited records are ethlib-tx-signature-admission and ethlib-signing-input-exact-frontier, disclosed above. Upstream EthLib proves no error characterization of recoverSender."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-recover-sender-error-taxonomy.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-recover-sender-error-taxonomy.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA8963657e30B983d31b955F96eF1E31A07256c7D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof by the contributor's agent (Muse) under Gm's direction: statement design over pinned EthLib types with zero self-defined constants, bidirectional case analysis over the range gate, signing-input and recovery stages, duplication search, and local Lean 4.36.0 verification with --trust=0 and warningAsError (axioms propext, Classical.choice, Quot.sound only)."
+  },
+  "limitations": "Characterizes recoverSender errors only; signingInput and Ecdsa.recover are treated as black boxes whose own internal taxonomies are separate results, and the ok-case address characterization is not restated. Hosted six-checker verification runs after submission."
+}
