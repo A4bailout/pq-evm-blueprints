@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact GET and identifier budgets for replaying a Beacon API validators answer",
+  "claim": "Fix a state at any preset and fork, a status filter and any nonempty list of texts successfully parsed as a POST body by readValidatorIds. Let rows be any valid IsValidatorsAnswer for that body. There is a plan using at most q named GETs and at most n identifier occurrences in total, all taken from the original texts, exactly when rows.length ≤ q * MAX_QUERY_IDS and rows.length ≤ n.\n\nEach page must parse in GET mode and have an allowed validators answer. Concatenating the planned answers yields rows in its given order. If the pages instead arrive in any order and each has any answer allowed for its query, concatenation always yields a valid answer to the original request. The plan with no queries covers the empty answer. Repeats, key and index aliases, unresolved identifiers, missing balances and status filtering require no side conditions.",
+  "novelty": "The input count can overestimate both budgets arbitrarily. A single request may name a validator many times and some named indices contribute no row. The proof counts distinct returned indices against resolved identifiers on each competing query. In the opposite direction it recovers an original string and parsed identifier for every chosen row, then uses the credited positional law to read exactly those strings in GET mode. Matching indices force all fields of the page and body rows to agree at the fixed state. This rules out any extra rows and lifts coverage to a permutation via index uniqueness.\n\nThe construction packs successive answer prefixes, with exactly one text per row, and recurses on the suffix. It normalizes each allowed response to the reference order for its own query, then transports a permutation of the queries through concatenation. This handles late pages and independently reordered results without any sorting or deduplication by the receiver.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10947-L10959",
+      "relationship": "The registry responses allow arbitrary order. The reader caps query strings at 64 identifiers. The question is which two budgets suffice when using those queries to recover a body answer."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Registries.lean#L179-L202",
+      "relationship": "The proof uses stateValidators and IsValidatorsAnswer. A returned row needs a validator and a balance, and its current status must pass the filter."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Registries.lean#L293-L356",
+      "relationship": "Membership yields a resolved input identifier for every row of a named request. Uniqueness by index gives an injection into the resolved identifiers of a query."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4137",
+      "relationship": "I use ValidatorIdsFrontier.result in both directions. Its pointwise reader theorem supplies witnesses in the original POST body and verifies the new GET strings. Its count bound also constrains every competing page."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Registries.lean#L245-L260",
+      "relationship": "readValidatorIds distinguishes the limited query form from the unlimited body. The proof uses both with the same fork and the library constant MAX_QUERY_IDS."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4606",
+      "relationship": "This compares the validators, balances and identities answers on one selection. Here both the request list and the number of calls can change, even when keys and indices coincide."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5276",
+      "relationship": "This proposal partitions the entire registry by status. Here the status filter stays fixed, the original identifiers are nonempty, and only those texts can be reused."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/7020",
+      "relationship": "The upstream proof relates three views of one selection and shows that filtering preserves order. The new result treats query budgets and arbitrary page delivery order."
+    }
+  ],
+  "research_direction": "EthLib Beacon API client correctness. Characterize replay of a named POST answer through queries with limited identifier counts.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10947-L10959",
+        "title": "Beacon API registry selection, response order and identifier limits",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The registry responses allow arbitrary order. The reader caps query strings at 64 identifiers. The question is which two budgets suffice when using those queries to recover a body answer.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Registries.lean#L179-L202",
+        "title": "Validator row construction and answer equivalence",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The proof uses stateValidators and IsValidatorsAnswer. A returned row needs a validator and a balance, and its current status must pass the filter.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Registries.lean#L293-L356",
+        "title": "Membership and index uniqueness for stateValidators",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Membership yields a resolved input identifier for every row of a named request. Uniqueness by index gives an injection into the resolved identifiers of a query.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4137",
+        "title": "EthLib Beacon API validator IDs exact frontier: 414 count gate before parsing, first failure, 0 hypotheses",
+        "authors": [
+          "zruv896566"
+        ],
+        "relationship": "I use ValidatorIdsFrontier.result in both directions. Its pointwise reader theorem supplies witnesses in the original POST body and verifies the new GET strings. Its count bound also constrains every competing page.",
+        "priority_evidence": "Credited head 610e9c332d3f328fe3d83bb741c3830a1068142e."
+      }
+    ],
+    "discovery_basis": "I compared the pinned registry and proof modules, SOUNDNESS.md, the credited brick search for readValidatorIds, IsValidatorsAnswer, stateValidators, stateBalances and selectIndices, the actual proof in #4137, the Blueprints open research titles and registry PRs in EthLib. I found single-request and projection results, with no joint replay budget theorem in those searches."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/registry-pages.json",
+    "reproduce": "Run pnp check research/submissions/registry-pages.json --lean. Inspect RegistryPages.result and the query_bound, choose_names, one_page, pack and normalize lemmas. The imported positional reader theorem comes from #4137."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4137-610e9c332d3f-e9d3d6740dd9",
+      "use": "Use ValidatorIdsFrontier.result for the fixed GET cap and both directions of pointwise success, including the original POST body.",
+      "importance": "Carries the same identifier strings through the fork-specific parser and gives the input bound on every legal GET."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived the two budget bounds, constructed queries from original body witnesses, proved coverage by whole page answers and handled independent permutations of both rows and pages."
+  },
+  "limitations": "This is an existence and optimality theorem for replay of a known typed answer at the same state and filter. It does not discover the answer in advance, infer a state from a response, or count wire bytes. The caller reuses original texts but may omit redundant ones and reorder them. Both the original body and each GET are named. An empty identifier list selects the entire registry and would invalidate the per-query lower bound. The theorem assumes successful parsing of the POST body and considers valid GET responses, with exactly the planned multiset of query lists delivered."
+}
