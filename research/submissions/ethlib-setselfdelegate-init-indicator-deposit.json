@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "algorithm",
+  "title": "From Hegota, init-code SETSELFDELEGATE deploys the 23-byte ECDSA-disabled indicator; returned data fails creation (formal)",
+  "claim": "The selected theorem SetSelfDelegateInit.result classifies, from Hegota and for every gas meter, the EIP-7851 SETSELFDELEGATE path for an account that is being created, composed with the creation deposit in EthLib depositCode. A non-static creating frame with empty code that pops a nonzero delegate ends with empty output, records the ECDSA-disabled indicator 0xef0101 || delegate as pending, and pays no write charge beyond the access charge; when the 23-byte deposit charge succeeds, depositCode installs exactly that indicator hash as the new account code hash and clears the pending entry, although the indicator starts with 0xef, the prefix EIP-3541 rejects for ordinary returned code. If data is returned while an indicator is pending, as after a DELEGATECALL or CALLCODE frame records it and the init code then returns, the creation instead fails with selfDelegateWithOutput, restoring the pre-creation state, exhausting the gas and returning empty output; an unpaid indicator deposit likewise fails with the charge error, restored state and no gas. By contrast an account whose code is no delegation indicator and which is not creating with empty code halts with selfDelegateWithoutDelegation before the zero-delegate check, a creating account naming the zero delegate halts with selfDelegateToZero, and a static frame halts with writeInStaticContext before the pop. Without a pending indicator, returned code starting with 0xef still fails with invalidContractPrefix, so the pending indicator is the only creation path that deposits 0xef code. The deposited indicator is 23 bytes with marker 0xef0101, is an EIP-7851 delegation and not an EIP-7702 one, counts as a delegation exactly from Hegota, and names its delegate. Account factories can therefore create an ECDSA-disabled delegated account atomically in init code, but must return no data after recording the indicator.",
+  "novelty": "GitHub and live-corpus search of the Blueprints track (2026-12-25, credited 1238 and open 861) finds no paper on selfDelegateWithOutput, pendingIndicator, depositIndicator or SETSELFDELEGATE in init code. The nearest neighbours are distinct: credited #3752 prices the SETSELFDELEGATE write gas for an account that already holds a delegation indicator and explicitly does not cover the end-of-frame adoption, let alone the creating path added for Hegota; closed #3934 classified the step error and gas frontier at an older pin where empty code always halted; closed #3512 classified the two indicator families as codes. None composes the creating step with depositCode to classify when a creation deploys the ECDSA-disabled indicator, when returned data or an unpaid deposit fails the creation with restored state, and how that contrasts with the non-creating halt and the EIP-3541 rejection absent a pending indicator.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Execution/Evm/Instructions/SetSelfDelegate.lean",
+      "relationship": "Pinned upstream SETSELFDELEGATE step: creating empty-code exception, pending indicator record, write charge skipped while creating."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Execution/Evm/Call/MessageCall.lean",
+      "relationship": "Pinned upstream pendingIndicator, depositIndicator and depositCode: indicator deposit in place of init output, selfDelegateWithOutput failure."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3752",
+      "relationship": "Credited SETSELFDELEGATE write-gas frontier for accounts already holding an indicator; does not cover the creating init-code path or the creation deposit."
+    }
+  ],
+  "research_direction": "EIP-7851 SETSELFDELEGATE in init code and creation deposit",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Execution/Evm/Instructions/SetSelfDelegate.lean",
+        "title": "Pinned EthLib SETSELFDELEGATE instruction step",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines setselfdelegateStep, selfDelegateState and the creating empty-code exception over which the creating arm is stated.",
+        "priority_evidence": "EthLib revision e01e59681 on the pq branch, the Policy v7 objective stack for pq-evm-blueprints; EIP-7851 SETSELFDELEGATE."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Execution/Evm/Call/MessageCall.lean",
+        "title": "Pinned EthLib creation code deposit",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines pendingIndicator, depositIndicator, depositCode and chargeCodeDeposit, composed with the step in the main theorem.",
+        "priority_evidence": "EthLib revision e01e59681; EIP-7851 indicator deposit and EIP-3541 0xef prefix rule."
+      }
+    ],
+    "discovery_basis": "Code-first audit on 2026-12-25 of the newest EthLib modules at e01e59681 for the BP stock gap (own-open 1/5, streak 2), after the previous writer killed the SOUNDNESS stated-limitation seam; the Hegota init-code SETSELFDELEGATE feature (creating exception plus indicator deposit) had no track paper, with nearest neighbours credited #3752 and closed #3934/#3512 checked at statement level and operation-name searches for selfDelegateWithOutput, pendingIndicator and depositIndicator empty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-setselfdelegate-init-indicator-deposit.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-setselfdelegate-init-indicator-deposit.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the Hegota init-code SETSELFDELEGATE classification composed with the creation deposit: indicator deployed as account code on empty output, selfDelegateWithOutput and unpaid-deposit creation failures with restored state, non-creating and zero-delegate halts, EIP-3541 contrast and indicator identity. Written with AI assistance (Muse) under the contributor's direction."
+  },
+  "limitations": "The statement is at the instruction-step and depositCode level for every gas meter: the pop, access charge, code read, zero write charge and deposit charge are hypotheses in the creating arm, so no claim is made about a particular bytecode layout, CREATE or CREATE2 address derivation, or the intrinsic creation gas of a transaction. The returned-data arm is stated for any frame ending with a pending indicator and nonempty output, which covers the DELEGATECALL and CALLCODE route without modelling the call itself. It does not price the state-gas split of the 23-byte deposit charge under EIP-8037, nor the later writePendingCode adoption for accounts that were not being created."
+}
