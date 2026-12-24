@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Hegota locked ether, message level: no CALL/CREATE/SELFDESTRUCT/APPROVE byte (SETSELFDELEGATE allowed) keeps balance and code (EthLib@e01e5968)",
+  "claim": "SELECTED THEOREM `HegotaLockedEther.result`. From Hegota onward, in any single EthLib message (processMessage or processCreateMessage, any lawful gas meter), ether in a contract A whose stored code C is nonempty, is no delegation indicator at any fork, is unique under A's code hash, and has no byte decoding at the fork to CALL, CALLCODE, DELEGATECALL, STATICCALL, CREATE, CREATE2, SELFDESTRUCT or APPROVE cannot leave: A's balance does not fall, A's code hash is unchanged, and the stored code under it is still C. The SETSELFDELEGATE byte is allowed in C: for non-indicator code it only halts (selfDelegateWithoutDelegation), so the sharp Hegota criterion forbids APPROVE -- the EIP-8141 payment-approval escrow debit, the genuinely new Hegota escape -- but not SETSELFDELEGATE. The message is arbitrary: a frame transaction in which anyone else approves payment, child calls into A, delegate-context runs of C at other accounts, and creations, selfdestructs and approvals by other accounts inside the message are all covered; with no APPROVE byte A can never be the resolved payer. Entry conditions are exactly those a chain caller satisfies: entry value does not leave A (sender-side), a call running at A runs C (ordinary call), a creation does not target A (deployability check). Hypotheses are satisfiable, e.g. C = PUSH1 0x00; SETSELFDELEGATE (60 00 a7): nonempty, no forbidden byte, not a delegation indicator. Downstream user: a wallet / locked-ether recovery auditor deciding whether a payable no-withdraw contract stays locked after Hegota, and a frame-transaction paymaster auditor checking payer reachability. Anchored upstream in processMessage/processCreateMessage, Op.ofByte, delegatedAddress and EMPTY_CODE_HASH of EthLib@e01e5968.",
+  "novelty": "Merged #5181 proves the pre-Hegota chain version (Cancun to before Hegota) and its limitations state verbatim that from Hegota SETSELFDELEGATE and EIP-8141 APPROVE add ways to change code or pay and are not covered; this submission closes that named gap at message level with the sharp byte criterion (APPROVE forbidden, SETSELFDELEGATE proved harmless for non-indicator code -- a naive extension forbidding both new bytes is not sharp). Closest neighbours checked full-text 2026-12-25: #5641 (open, storage frozen, Cancun to before Hegota, BlockApart premise -- storage, not balance/APPROVE), #5735 (open, init-code SETSELFDELEGATE deploys the ECDSA-disabled indicator -- creation, not an existing contract's ether), #1360 (merged, code immutable with no SETCODEFROM byte -- code only, pre-Hegota opcode), #448 (merged, Hegota ECDSA retirement over chains -- accounts stay contracts, no balance conclusion). gh title searches 'locked ether' / 'APPROVE locked' / 'Hegota locked' / 'balance never falls' / 'no APPROVE byte' in pq-evm-blueprints return only #5181; adjacent is not coverage.",
+  "limitations": "Message level, not chain or transaction settlement: gas-payer settlement, withdrawals, system calls, block rewards and Hegota chain composition are not covered, so the Hegota chain-level locked-ether theorem remains open. The byte test is conservative: a forbidden byte inside PUSH data excludes some safe contracts. Keccak uniqueness of C under A's code hash is assumed, as in #5181 and #1360. Entry value leaving A is excluded (in a chain that is sender/signature-gated); foreign code running at A via delegatecall is excluded by the message.code = C premise (in a chain that would need A itself to delegatecall, whose byte is absent); a creation targeting A is excluded (the creation-step deployability check already prevents it for nonempty-code A).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5181",
+      "relationship": "Merged pre-Hegota chain locked-ether theorem; its limitations (1) name Hegota SETSELFDELEGATE/APPROVE escapes as not covered. This submission is the Hegota message-level counterpart with the sharp APPROVE-forbidden / SETSELFDELEGATE-allowed criterion; no proof text reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5735",
+      "relationship": "Open: init-code SETSELFDELEGATE deploys the 23-byte ECDSA-disabled indicator. Creation-time code installation, not an existing contract's balance; also confirms non-indicator SETSELFDELEGATE halts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5641",
+      "relationship": "Open: storage-frozen contract, Cancun to before Hegota. Storage conclusion under a BlockApart premise; no Hegota, balance or APPROVE content."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1360",
+      "relationship": "Merged: code with no SETCODEFROM byte is immutable along chains, with the same keccak-uniqueness hypothesis form. Code only, different opcode and regime."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/448",
+      "relationship": "Merged: Hegota ECDSA retirement is permanent over EthLib chains. Account-kind conclusion, no locked-ether balance statement."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib.Execution.Proofs.Evm.Call.BurnRun (RunBurns, processMessage_runBurns), EthLib.Execution.Proofs.Evm.Call.StorageAway (FrameStepRules, approveStep), EthLib.Execution.Proofs.Evm.Call.Delegation (selfDelegateState), EthLib.Execution.Proofs.State.CodeAvailability",
+      "relationship": "Upstream anchor and proof infrastructure: the message semantics, opcode decoding, APPROVE escrow (attemptApproval) and SETSELFDELEGATE state transition are EthLib's; EthLib states no locked-ether theorem."
+    }
+  ],
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hegota-locked-ether-message-no-approve.json",
+    "reproduce": "Compile artifact source against EthLib@e01e5968 with the listed imports; axioms propext, Classical.choice, Quot.sound only."
+  },
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: closest-neighbour review of #5181/#5641/#5735/#1360/#448, sharp Hegota byte-criterion formulation (APPROVE forbidden, SETSELFDELEGATE allowed), Lean formalization over EthLib@e01e5968, submission record drafting."
+  },
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Merged #5181 limitations (1) name the Hegota SETSELFDELEGATE/APPROVE escapes as uncovered; reading EthLib attemptApproval and selfDelegateState at e01e5968 shows APPROVE is the only new debit path for non-indicator code.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5181",
+        "title": "Ether sent to a contract whose code has no CALL-family, CREATE or SELFDESTRUCT byte is locked on every EthLib chain before Hegota",
+        "authors": [
+          "pq-evm-blueprints contributor"
+        ],
+        "relationship": "Limitations (1) explicitly leave Hegota SETSELFDELEGATE/APPROVE escapes uncovered; this submission addresses that gap at message level.",
+        "priority_evidence": "#5181 merged 2026-12-24; its limitations (1) state the Hegota escapes are not covered, and no Hegota locked-ether PR exists in the track."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "EthLib execution semantics and proofs (Hegota EIP-8141 APPROVE, EIP-7851 SETSELFDELEGATE)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Upstream semantics and step-rule infrastructure the proof is anchored to.",
+        "priority_evidence": "EthLib@e01e5968 is the pinned Blueprints policy v7 stack; attemptApproval/selfDelegateState there define the new Hegota debit and halt paths."
+      }
+    ]
+  },
+  "research_direction": "EthLib Hegota EIP-8141/7851 bytecode refinement: locked-ether classification for frame-transaction payer reachability (Blueprints policy v7)."
+}
