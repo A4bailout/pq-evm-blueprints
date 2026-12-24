@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Soundness and gas costs of batching alt_bn128 ECPAIRING calls",
+  "claim": "Contribution.result scales G1 or G2 by one weight per row and concatenates k valid EIP-197 equations. pairingCheck tests whether the weights and row scores have zero dot product modulo Fr.modulus. If any row fails, at most |S|^(k-1) vectors over a nonempty finite S pass, with equality over the full field. At most k-1 challenges r in S pass with weights 1, r, ..., r^(k-1). Two copies of the generator pair pass exactly for (x, -x). They attain the vector bound on sets closed under negation and have the sole power root -1 when present. For whole decoded pairs, the batch preserves total length and returns the matching word iff gas covers the price. With enough gas both counts apply to the success word, and every vector passes iff all separate calls pass. For k > 0 batching saves k-1 base charges at the EIP-197 or EIP-1108 rate.",
+  "novelty": "EthLib proves a product law for one call. Here each row contributes the sum of products of its generator logarithms. A failing row determines one weight from the others and gives a nonzero polynomial coefficient. The proof transfers both counts to ecpairing on re-encoded bytes. A basis vector recovers each separate result.",
+  "limitations": "Probability bounds require fresh uniform challenges after fixing the inputs. The theorem does not model transcripts, Groth16 security or dispatch. Gas excludes scaling, encoding and call overhead. With no inputs, truncated subtraction gives zero savings but an empty call costs the base charge.",
+  "research_direction": "EIP-197 batching soundness and EIP-1108 gas accounting",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Precompiles/AltBn128/PairingProduct.lean#L400",
+      "relationship": "ecpairing_encodePairs gives one result word. This proof constructs representatives for weighted rows and counts passing batches."
+    },
+    {
+      "reference": "EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, Cryptography/Proofs/AltBn128/PairingAte.lean:455",
+      "relationship": "pairingLaws relates each row and the batch to their scalar scores."
+    },
+    {
+      "reference": "EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, Cryptography/Proofs/Bls/BatchVerify.lean:317",
+      "relationship": "card_batchVerify_le excludes zero weights for BLS. Here zero is allowed and the full-field count is exact."
+    },
+    {
+      "reference": "EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, Cryptography/Proofs/Kzg/CellBatchBinding.lean:561",
+      "relationship": "Counts roots for cell errors in a random oracle model rather than fixed pairing equations."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/46976b2a9bf99f727fb87dc8c809e3a3cdc6b445/EIPS/eip-197.md#specification",
+      "relationship": "Defines the pairing equation and original gas price. The caller supplies the weights."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/46976b2a9bf99f727fb87dc8c809e3a3cdc6b445/EIPS/eip-1108.md#specification",
+      "relationship": "Sets the lower price from Istanbul."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the counts and byte-level proof from EthLib and Mathlib without importing a credited bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-altbn128-ecpairing-batch-soundness.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-altbn128-ecpairing-batch-soundness.json --lean under policy 6504cc88f7cc with Lean 4.36.0 and EthLib e01e59681bcd8bafc31f57d379922995829e2a2c. Inspect Contribution.result for both choices of g1."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed and proved the batching theorem in Lean with AI assistance."
+  }
+}
