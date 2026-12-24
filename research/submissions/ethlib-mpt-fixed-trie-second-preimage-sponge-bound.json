@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Fixed-target second-preimage random-oracle and Keccak sponge bounds for EthLib Merkle Patricia Tries",
+  "research_direction": "Execution trie binding for a fixed first root, SOUNDNESS.md lines 3656 to 3657",
+  "claim": "Fix a first trie before sampling the oracle and give its root result to an adaptive player choosing a second trie and key. For any hash table, record the inputs of each rootM independently from empty. If the first cache has no collision, Wins implies that a distinct input queried by the second root but absent from the first cache has the answer of an input queried by the first root. This holds for plain and secured tries. For a player making at most q hash calls and each supported second root making at most n, a collision-free starting cache of size at most m that replays the first root gives win probability at most (q+n)m/2^256. Starting from empty with at most m first-root calls gives at most (m^2+(q+n)m)/2^256. Lifting this game to Keccak-256 over a uniform permutation adds spongeBound 1088 512 N at cost budget N. The empty-cache bound is strictly below (q+m+n)^2/2^256 when m < q. A table with exactly two inputs for one digest gives a win for the empty plain trie and a singleton, each querying exactly one distinct hash input.",
+  "novelty": "The generic binding search permits two colliding keys wholly inside the second trie. That event need not hit the fixed cache. I prove that replay of rootM supplies a covered verifying proof for every path without requiring distinct paths. Reverse lookup represents the last terminating value selected by a branch. Equal path answers and cross-trie key separation then force equal map lookups. This removes the second-only collision alternative without charging for proof construction. A fresh answer after the first root is compared only with the frozen answer set. The sponge transfer identifies the ideal image of the actual coin and hash game for every simulator.",
+  "limitations": "Wins requires distinct raw keys in each trie, equal security modes and two successful roots. The first trie is not selected after observing the oracle. Query bounds count repeated hash calls but not private coins. The permutation game gives the player hash and coin access, not direct permutation access. Its cost bound is a premise. The witness is a chosen table, not a collision in deployed Keccak-256. The strict comparison concerns the numerical upper bounds before clipping at one.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L3646-L3658",
+      "relationship": "Identifies the quadratic bound for a fixed first trie and counts the extra proof and witness queries. The new game uses the root calls directly."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Trie/RandomOracle.lean",
+      "relationship": "Supplies HashOracle, queryHash, Outcome and Wins. Its collision_of_extract and prEvent_wins_le_two_pow allow a collision anywhere in the final cache."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Trie/Root.lean",
+      "relationship": "Defines rootM and the branch fold that keeps the last terminating value. The proof tracks the hash inputs of this computation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Trie/Binding.lean",
+      "relationship": "Uses verifyProof_binding for covered proofs rather than root_binding, whose alternatives include a path collision internal to the second trie."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Merkle/RandomOracle/SecondPreimage.lean",
+      "relationship": "Bounds openings of a position-tagged binary tree. Patricia key and node inputs share one untagged domain, so a fresh query can hit any first-cache answer."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/RandomOracleFromCache.lean",
+      "relationship": "Provides the fresh-answer bound from a finite cache used after disclosing the root. The target event and its implication from trie wins are new here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Hash/Keccak/SpongeTight.lean",
+      "relationship": "Provides keccak256_realProb_le_spongeBound. The proof discharges its random-oracle premise for the lifted trie game."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "I derived the reverse lookup invariant from the branch fold and the two-cache reduction from the replay semantics of the pinned root computation. No external proof was ported."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-mpt-fixed-trie-second-preimage-sponge-bound.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-mpt-fixed-trie-second-preimage-sponge-bound.json --lean with the pinned PEB image and Lean 4.36.0."
+  },
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the two-cache trie reduction, probability bounds, sponge transfer and witness with AI assistance. The proof uses pinned EthLib declarations and lemmas under CC0-1.0."
+  }
+}
