@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "No proposer or builder can move the clock that contracts read: a time lock opens at one slot, the same on every chain that continues the same state",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibTimeLocksOpenAtOneSlot.result proves the following. Take any beacon state whose genesis time fits in milliseconds, a configuration whose slots last a whole and positive number of seconds, and any deadline. Then there is one slot, fixed before any block is made, with this property. Take any run of EthLib's beacon chain from that state, with fork upgrades on the way, and any signed block that it accepts next, from Capella on. Take the payload of the block, from Gloas the payload of an envelope that some node accepts after the block, and the block that the execution layer makes from it. The time in the environment in which every transaction of that block runs is the genesis time plus the slot of the beacon block times the length of a slot. So a contract sees the deadline as passed exactly when the beacon block is at the fixed slot or later.",
+  "novelty": "EthLib proves that a new block of the block handler, from Capella to Fulu, carries the time of its slot, relative to a store. It has no statement about Gloas envelopes along a chain, about the execution block, or about what a contract reads. This theorem follows the time through all of it: the genesis time through every slot, block and upgrade of a run, the slot rule for both ways a payload arrives, the conversion of the payload to an execution block, and the block environment. It then turns the equation into the form a contract needs, with the opening slot chosen before the chains, so that two competing chains cannot disagree on it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Gossip/BlockHandler.lean",
+      "relationship": "payloadTimestamp_of_onBlock_across: from Capella to Fulu, a new block of the block handler has the time of its slot, given that the states of the store share one genesis time. Here the genesis time is derived along the run, Gloas is covered and the execution side is added."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Execution.lean",
+      "relationship": "processExecutionPayload_randao_time: the time rule of the payload step before Gloas. Used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/Block.lean",
+      "relationship": "toBlock_number_timestamp: a block made from a payload has its number and time. Used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/561",
+      "relationship": "Merged: the code of the EIP-8141 expiry verifier is exactly a check of a deadline against the block time. It takes the block time as given; this theorem says which slots have which time."
+    }
+  ],
+  "research_direction": "Proves that the time which contracts read is fixed by the slot, so deadlines cannot be moved.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for timestamp, block.timestamp, time lock, clock, slot time and computeTimeAtSlot, and the timestamp and genesis time theorems of EthLib. The hits are about the expiry verifier code (561), the order of the checks of an envelope (4043), payload identifiers (4184) or duty deadlines (4652). None says what time a contract reads along a chain.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-3675",
+        "title": "EIP-3675: Upgrade consensus to Proof-of-Stake",
+        "authors": [
+          "Mikhail Kalinin",
+          "Danny Ryan",
+          "Vitalik Buterin"
+        ],
+        "relationship": "Moves block production to the beacon chain, which sets the time of each payload."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for timestamp, block.timestamp, time lock, clock, slot time and computeTimeAtSlot, and the timestamp and genesis time theorems of EthLib. The hits are about the expiry verifier code (561), the order of the checks of an envelope (4043), payload identifiers (4184) or duty deadlines (4652). None says what time a contract reads along a chain.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "Francesco D'Amato",
+          "Barnabé Monnot",
+          "Michael Neuder",
+          "Potuz",
+          "Terence Tsao"
+        ],
+        "relationship": "From Gloas a builder reveals the payload in an envelope, whose time is checked against the slot."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for timestamp, block.timestamp, time lock, clock, slot time and computeTimeAtSlot, and the timestamp and genesis time theorems of EthLib. The hits are about the expiry verifier code (561), the order of the checks of an envelope (4043), payload identifiers (4184) or duty deadlines (4652). None says what time a contract reads along a chain.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/ExecutionEngine.lean",
+        "title": "EthLib, the execution layer of the beacon chain",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines payloadBlock, the execution block of a payload of the beacon chain."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for timestamp, block.timestamp, time lock, clock, slot time and computeTimeAtSlot, and the timestamp and genesis time theorems of EthLib. The hits are about the expiry verifier code (561), the order of the checks of an envelope (4043), payload identifiers (4184) or duty deadlines (4652). None says what time a contract reads along a chain."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-time-locks-open-at-one-slot-on-every-chain.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-time-locks-open-at-one-slot-on-every-chain.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "A proposer can still leave its slot empty or leave out a transaction, so the first block after the deadline may come later than the opening slot. Payloads before Capella are not covered, nor payloads that the engine model makes no block from, which from Heze on is all of them. The genesis time must be at most the largest 64-bit integer divided by 1000, and the slot length must be a whole number of seconds, as on mainnet. The theorem speaks of the block environment and does not run the code of a contract. It is about EthLib's definitions, not about a deployed client."
+}
