@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The random number that contracts read in a block is fixed as soon as its parent block is: no proposer, builder or skipped slot can change it",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibRandomNumberIsFixedByTheParent.result proves the following. Take any signed block that EthLib's beacon chain accepts, at a fork from Capella on, and call it the parent. Then one number is fixed: the RANDAO mix of the state before the parent, mixed with the reveal that the parent carries. Let any number of slots stay empty after it, also over the end of an epoch and over fork upgrades, and take any signed block that the chain accepts next. Take its payload, from Gloas the payload of an envelope that some node accepts after the block, and the block that the execution layer makes from it. Then PREVRANDAO in the environment in which every transaction of that block runs is that number. It does not depend on who proposes or builds the block, on what is in it, or on how many slots were skipped.",
+  "novelty": "EthLib shows that the payload step compares the random number of a payload with the mix of the state, and that slots and blocks leave the mixes of other epochs alone. It has no statement about the mix of the current epoch over empty slots, where the end of an epoch copies it into a new place, and none about what a contract reads. This theorem follows the number from the reveal of the parent block, through empty slots, epoch ends and upgrades, into the payload at both kinds of block, and into the environment of the execution block. The order of the steps decides the result: a block is checked against the mix before its own reveal is added.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4407",
+      "relationship": "Merged: the exact mix of each epoch along a run, as the reveals of its blocks in order. It is about the mixes and seeds of the beacon state and says nothing about payloads or contracts. Here a short proof for one parent and its empty slots is given again, and the payload, the envelope and the execution block are added."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4166",
+      "relationship": "Merged: how many mixes a holder of several slots can reach by withholding reveals. It concerns later numbers. This theorem says that the number of the next block is out of reach already."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Execution.lean",
+      "relationship": "processExecutionPayload_randao_time: before Gloas a payload carries the mix of the state. Used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/MixesKept.lean",
+      "relationship": "mixesKeptBut_advanceSlot: a slot writes at most the mix of the epoch that it reaches. It leaves open which value it writes, which this theorem needs."
+    }
+  ],
+  "research_direction": "Proves when the random number that contracts read is fixed, and by whom.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for PREVRANDAO, randao, mix, reveal, random number, 4399, manipulat, skipped slot and empty slot, and the RANDAO theorems of EthLib. The hits are about the mixes of the beacon state (4407), withholding (4166), the checks of an envelope (4043) or payload identifiers (4184). None says what a contract reads as PREVRANDAO.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-4399",
+        "title": "EIP-4399: Supplant DIFFICULTY opcode with PREVRANDAO",
+        "authors": [
+          "Mikhail Kalinin",
+          "Danny Ryan"
+        ],
+        "relationship": "Defines the opcode and advises contracts on how far ahead to commit to a random number."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for PREVRANDAO, randao, mix, reveal, random number, 4399, manipulat, skipped slot and empty slot, and the RANDAO theorems of EthLib. The hits are about the mixes of the beacon state (4407), withholding (4166), the checks of an envelope (4043) or payload identifiers (4184). None says what a contract reads as PREVRANDAO.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "Francesco D'Amato",
+          "Barnabé Monnot",
+          "Michael Neuder",
+          "Potuz",
+          "Terence Tsao"
+        ],
+        "relationship": "From Gloas the bid and the envelope carry the random number of the payload."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for PREVRANDAO, randao, mix, reveal, random number, 4399, manipulat, skipped slot and empty slot, and the RANDAO theorems of EthLib. The hits are about the mixes of the beacon state (4407), withholding (4166), the checks of an envelope (4043) or payload identifiers (4184). None says what a contract reads as PREVRANDAO.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Block.lean",
+        "title": "EthLib, the RANDAO step of a block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines mixReveal and the order of the steps of a block."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for PREVRANDAO, randao, mix, reveal, random number, 4399, manipulat, skipped slot and empty slot, and the RANDAO theorems of EthLib. The hits are about the mixes of the beacon state (4407), withholding (4166), the checks of an envelope (4043) or payload identifiers (4184). None says what a contract reads as PREVRANDAO."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-random-number-of-a-block-is-fixed-by-its-parent.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-random-number-of-a-block-is-fixed-by-its-parent.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The number is fixed relative to the parent. A proposer can still choose which parent to build on, and the proposer of the parent can withhold its own block, which gives another parent. Nothing is said about how hard it is to guess a number before the parent is out. Parents before Capella are not covered, nor payloads that the engine model makes no block from, which from Heze on is all of them. The theorem speaks of the block environment and does not run the code of a contract. It is about EthLib's definitions, not about a deployed client."
+}
