@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact fixed-slot replacement limits and all wire witnesses for EthLib QUIC MAX_STREAM_DATA",
+  "claim": "For any EthLib Frame.decode success on the one-byte 0x11 prefix followed by arbitrary bytes, fix the packet type, stream ID, total length and exact unread suffix. QuicPair.repack supplies widths a,b and a greatest representable limit top at least as large as the original. Its value is capacity b minus one. Every target through top can be written using that one layout and read back with the same suffix. Conversely, no same-size candidate bytes realize a higher target. For every target the theorem classifies all successful replacements: encode the two fields at widths a,b or b,a subject to both capacity constraints. This includes nonminimal input and output encodings.",
+  "novelty": "The contribution is the tight inverse byte-budget result, not frame acceptance or the existence of a writer. Successful reads recover the original widths. The sum of two byte lengths that are powers of two determines the unordered pair, so no third allocation can improve the ceiling. Choosing the larger credit width only when the ID fits the other slot gives an attainable optimum over arbitrary bytes and an exhaustive oracle for matched parser fixtures. This controls the next-frame offset while varying the limit; a shortest writer alone does not enumerate those fixtures.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4914",
+      "relationship": "Frame.decodeList success iff (type byte, body parse, validity and packet permission), failure classification and STREAM remainder laws overlap with decoder reasoning. We specialize to MAX_STREAM_DATA and solve the inverse fixed-size replacement problem for two varints, including the exact limit range and all byte witnesses. STREAM and MAX_STREAM_DATA are distinct frame types."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5182",
+      "relationship": "Successful Packet.decode implies Header.Valid and existence of an encoding of that same header. Our target is a changed frame limit under an exact size and suffix constraint, with an attainable maximum and a converse for arbitrary bytes. This is a conceptual comparison, not a proof dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4761",
+      "relationship": "Classifies Frame.allowed by packet type. We keep packet type fixed; permission is inherited from the accepted input, not the result being optimized."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Quic/Varint.lean",
+      "relationship": "We use exists_encodeWith_of_decode, size_encodeWith and decode_encodeWith. These recover and construct a single encoding, not a joint optimum."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Quic/Frame.lean",
+      "relationship": "Frame.decode_encode starts from ordinary writer output. We allow arbitrary accepted bodies and change the limit with a fixed remainder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1697",
+      "relationship": "Broad wire classification and frame round trips; not an optimum over replacement bytes. See also single-varint work in #2771."
+    },
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc9000#section-19.10",
+      "relationship": "The two fields; sections 12.4 and 16 distinguish shortest frame types from flexible field widths. Section 4.1 concerns actual credit updates."
+    },
+    {
+      "reference": "https://github.com/quic-go/quic-go/blob/v0.50.0/internal/wire/frame_parser_test.go#L431-L489",
+      "relationship": "Mixed-frame parser workload motivates controlling the next offset. The benchmark does not require width exchange or establish a deployment benefit."
+    }
+  ],
+  "research_direction": "EthLib networking: constructive fixed-size serialization and completeness for QUIC frame parser fixtures",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Developed from a private two-varint equal-size characterization and the pinned decoder's one-field inversion laws. Compared pinned EthLib Frame and Varint proofs and targeted QUIC frame, header and MAX_STREAM_DATA searches in EthLib and pq-evm-blueprints. No identical fixed-slot result identified in that scope; not an exhaustive priority claim. External implementation examples informed the application after the theorem was written."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/quic-max-stream-data-slot.json",
+    "reproduce": "Run the track's verify_full_lean.py on the artifact under the Policy v7 image and protocol commit selected by .open-math/open.json with OPEN_RUN_INTAKE_PROBE=1. Root QuicPair.repack, Lean 4.36.0, EthLib e01e5968. Local isolated six-checker pass on da044c0f; probe 0/1."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Devin (Cognition AI) developed the Lean proof and prepared the comparison and drafts. The requester supplied an independent Codex review and a separate canonical-width proof; that companion proof is not part of this artifact.",
+    "agent": {
+      "harness": "Devin",
+      "workflow": "AI-assisted Lean proof, isolated checking and independent review"
+    }
+  },
+  "limitations": "The fixed 0x11 prefix is supplied. EthLib Frame.encode uses minimum widths: exchanging widths cannot increase the original limit field's capacity on its outputs. An extra width requires a longer ID field whose value fits the old limit width. Same-width increases remain possible. This is a plaintext serialization bound, not a QUIC state transition, a performance claim or evidence of deployed swaps. The test fixture generator, minimum-width corollary and cross-parser checks are separate supporting work, not claims checked in this artifact."
+}
