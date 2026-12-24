@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Recover a Beacon API light client answer from peer response fields and two winner tables",
+  "claim": "For every preset with nonzero logs bloom, configuration, genesis validators root and two ordered candidate batches, the two separate bestUpdatesByPeriod selections suffice to recover a typed Beacon API range answer from a list of ResponseUpdate fields, or to rule one out.\n\nRequire the actual isValidLightClientUpdatesByRangeResponse check. The first peer period must come no later than either local first result, including the requirement that it exists when either local result does. Each claimed period must have a winner chosen locally from the two table entries by rank with the left winning ties. Its attested slot must agree with the peer field and its own fork with the scheduled fork.\n\nThese conditions hold exactly when an IsUpdatesAnswer of the concatenated selection passes checkUpdateFork on each row and projects to the given slots and computed digests. The theorem identifies the unique list by filtering and mapping those local lookups. The given fields describe the full executable updatesInRange output exactly when the same conditions hold and a nonempty reply below the limit has no next period in range present on either side. The next period uses natural addition, so the check never wraps.",
+  "novelty": "A valid peer response only carries slots and digests in this view. It need not tell a client the first period in a particular local history, and it carries no payload identity. Fixing two ordered batches lets the proof characterize the entire set of possible local payload lists by one constructive test.\n\nThe proof recovers the existential period list of IsUpdatesAnswer from the slots of the selected updates, then splits the start condition across just the two local heads. The peer digest check supplies the Altair bound, while equality with the scheduled fork supplies the rest of checkUpdateFork. Pairwise inversion and reconstruction give equality of full typed lists, even when ranks tie. An indexed characterization of updatesFrom proves a separate exact test for the longest response by inspecting the next possible key in each table.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4192",
+      "relationship": "I use LightClientBatchWinners.result for the three selections and the union and choice rules at every period. Its left priority on ties is essential for recovering actual typed updates."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11466-L11534",
+      "relationship": "A full node keeps the first highest ranked counted candidate. An API answer starts at the earliest known period and may stop early. The proof asks when peer response fields determine such a local answer."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/LightClient.lean#L144-L274",
+      "relationship": "The accepted-answer prefix result describes one local table. I prove the equivalent next-cell criterion against the executable scan and use it to recognize the longest reply from two tables."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ReqResp/Validity.lean#L20-L220",
+      "relationship": "The response validator checks digests, slots, length and period order. Its adjacency argument informs the local neighbors lemma. I avoid the broader proof imports to preserve the exact declarations of #4192."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/BestUpdates.lean#L411-L445",
+      "relationship": "The attested slot of a kept candidate recovers the table key, forcing the witness periods of IsUpdatesAnswer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5384",
+      "relationship": "My earlier result characterizes rollback masks on a candidate log by all possible query answers. This result fixes one peer response and reconstructs a typed local answer using separate winner tables."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2988",
+      "relationship": "The peer period-window bounds do not require a local candidate history. Here local winner slots, correct typed forks, start and maximality are central."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5299",
+      "relationship": "This proposes a split law and a short-page boundary for updatesFrom. This proof connects peer fields to a fork-checked typed list and tests the final boundary without constructing the concatenated table."
+    }
+  ],
+  "research_direction": "EthLib light client interoperability between the Beacon API, full node selection and ReqResp.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4192",
+        "title": "Merge per-period Ethereum light-client winners from ordered batches",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "I use LightClientBatchWinners.result for the three selections and the union and choice rules at every period. Its left priority on ties is essential for recovering actual typed updates.",
+        "priority_evidence": "Credited head 071d3bef21c00a6b1a4aa3e29757aa0128c7e40a."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11466-L11534",
+        "title": "Serving the best light client update of each period",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "A full node keeps the first highest ranked counted candidate. An API answer starts at the earliest known period and may stop early. The proof asks when peer response fields determine such a local answer.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/LightClient.lean#L144-L274",
+        "title": "Beacon range answers and their length bounds",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The accepted-answer prefix result describes one local table. I prove the equivalent next-cell criterion against the executable scan and use it to recognize the longest reply from two tables.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ReqResp/Validity.lean#L20-L220",
+        "title": "Peer response validity and index characterization for updates by range",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The response validator checks digests, slots, length and period order. Its adjacency argument informs the local neighbors lemma. I avoid the broader proof imports to preserve the exact declarations of #4192.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I searched the active and historical Blueprints PRs, EthLib issues and PRs, and the 1,219-entry credited Blueprints index for updatesInRange, bestUpdatesByPeriod, IsUpdatesAnswer, isValidLightClientUpdatesByRangeResponse and encodeUpdateChunks. I compared the pinned definitions and proofs and used #4192 unchanged. The related results I found cover selection, prefixes, wire checks or export encodings separately. Text searches may miss other names."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/range-lift.json",
+    "reproduce": "Run pnp check research/submissions/range-lift.json --lean. Inspect RangeLift.result, especially scan, maximal, lift_iff, full_view and split_start. The selection rule comes from credited #4192."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4192-071d3bef21c0-48da4d3bf8ea",
+      "use": "Compute each queried period directly from two ordered batches, including left ties, without constructing a combined winner table.",
+      "importance": "The observation test and exact stopping rule use only the two local tables. This result identifies their per-period choices with the selection on the concatenated input."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I formulated the two equivalences, proved the indexed scan and local start and stop tests, connected the peer validator to typed fork and digest checks, and assembled the proof with #4192."
+  },
+  "limitations": "The uniqueness is relative to these ordered local candidates. It does not identify what a peer sent beyond ResponseUpdate, authenticate data, check chain membership or prove byte decoding. The first equivalence permits a shorter accepted prefix. The second concerns the longest typed API reply before serialization, even if the next stored update would fail the fork check. No running time or database cost is claimed."
+}
