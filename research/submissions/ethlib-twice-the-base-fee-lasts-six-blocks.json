@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The wallet rule of twice the base fee works: a transaction that can go in now can still go into each of the next six blocks, however full they are",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibTwiceTheFeeLastsSixBlocks.result proves the following. Take a chain and a transaction without blobs that passes EthLib's inclusion check on its state. Let its sender have a nonce of at least 1 and no code, and let its maximum fee per gas be at least twice the base fee that the last header gives to the next block, plus 7 wei. Let at most five blocks follow that EthLib accepts, at forks from Paris on and before Hegota, in which the sender signs no transaction and no EIP-7702 authorization. Then for every header at the fork of the transaction that is valid on top of the last of them, with a gas limit that has room for the transaction, the transaction passes the inclusion check again as the first one of the new block, with the same sender. Nothing is assumed about how full the blocks are or what other accounts do in them.",
+  "novelty": "EthLib bounds one step of the base fee and a sequence of steps in which each block uses at most twice its target. It has no theorem that says how long a transaction stays valid. This theorem joins the two sides that decide it. For the fee, it works on accepted headers, so it also covers odd gas limits, where a block can use more than twice its target, and gas limits that move from block to block. For the account, it shows that nothing which others do in the blocks takes the ether, the nonce or the empty code that the check needs. The result is the full inclusion check and not only a bound on a number.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Fees/BaseFee.lean",
+      "relationship": "calculateBaseFeePerGas_foldl_upper_bound: steps at up to twice the target multiply the fee plus 8 by at most 9/8 each. A sequence of numbers, with no header, account or transaction. calculateBaseFeePerGas_le_of_le_gasLimit is used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3701",
+      "relationship": "Merged: the same envelope over k steps with sharp examples. Its limitations leave out odd gas limits, moving gas limits and header validation, which are covered here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1238",
+      "relationship": "Merged: the validation prefix of a frame transaction and the base fee. Frame transactions start at Hegota, which this theorem does not cover."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4893",
+      "relationship": "Merged: an account without code that signs nothing loses no ether over a chain. The same fact, proved again here, keeps the balance for the check."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Inclusion.lean",
+      "relationship": "checkInclusion_steps and checkInclusion_eq_result: the parts of the inclusion check. Used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1426",
+      "relationship": "Merged: bounds on the base fee over a list of blocks, between 7/8 and 9/8 per block. A sequence of numbers, with no header check, account or transaction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1203",
+      "relationship": "Merged: the exact rise and fall of the base fee over one block. It says nothing about a transaction or about several blocks."
+    }
+  ],
+  "research_direction": "Proves how long a transaction stays valid when a wallet offers twice the base fee.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for maxFeePerGas, fee cap, twice the base fee, next base fee, calculateBaseFee, includable, underpriced, feeHistory, EIP-1559 and pending transaction, and the base fee and inclusion theorems of EthLib. The hits are about bounds on the number alone (3701, 1203), the reports of the fee history (4597, 4378) or frame transactions (1238). None states for how many blocks a transaction stays valid.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-1559",
+        "title": "EIP-1559: Fee market change for ETH 1.0 chain",
+        "authors": [
+          "Vitalik Buterin",
+          "Eric Conner",
+          "Rick Dudley",
+          "Matthew Slipper",
+          "Ian Norden",
+          "Abdelhamid Bakhta"
+        ],
+        "relationship": "Sets how the base fee follows the gas used, and the maximum fee per gas that a transaction offers."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for maxFeePerGas, fee cap, twice the base fee, next base fee, calculateBaseFee, includable, underpriced, feeHistory, EIP-1559 and pending transaction, and the base fee and inclusion theorems of EthLib. The hits are about bounds on the number alone (3701, 1203), the reports of the fee history (4597, 4378) or frame transactions (1238). None states for how many blocks a transaction stays valid.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Validity.lean",
+        "title": "EthLib, the checks of a header",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines expectedBaseFeeAcross and checkHeaderWithoutSeal."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for maxFeePerGas, fee cap, twice the base fee, next base fee, calculateBaseFee, includable, underpriced, feeHistory, EIP-1559 and pending transaction, and the base fee and inclusion theorems of EthLib. The hits are about bounds on the number alone (3701, 1203), the reports of the fee history (4597, 4378) or frame transactions (1238). None states for how many blocks a transaction stays valid.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/Inclusion.lean",
+        "title": "EthLib, the inclusion check",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines checkInclusion, the check that decides if a transaction may enter a block."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for maxFeePerGas, fee cap, twice the base fee, next base fee, calculateBaseFee, includable, underpriced, feeHistory, EIP-1559 and pending transaction, and the base fee and inclusion theorems of EthLib. The hits are about bounds on the number alone (3701, 1203), the reports of the fee history (4597, 4378) or frame transactions (1238). None states for how many blocks a transaction stays valid."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-twice-the-base-fee-lasts-six-blocks.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-twice-the-base-fee-lasts-six-blocks.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem says that the transaction may enter a block. It does not say that a builder will take it, and a builder may prefer others with a higher tip. The room for its gas is asked of a block with no other transaction before it. Transactions with blobs are not covered, since the price of blob gas can move faster. The sender must have a nonce of at least 1 and no code and must sign nothing else in the blocks. The header must be at the fork for which the transaction was checked. The 7 wei cover the rounding at tiny base fees; any normal tip is larger. Forks before Paris and from Hegota are not covered for the blocks. The theorem is about EthLib's definitions, not about a deployed client."
+}
