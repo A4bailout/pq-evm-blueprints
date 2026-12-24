@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib JSON-RPC reader combinators exact: params array, nullable dichotomy, array first failure (EthLib@e01e5968)",
+  "claim": "Exact frontier of the pinned EthLib JSON-RPC reader combinators EthLib.Serialization.JsonRpc.paramsArray, nullable and array (EthLib@e01e5968, JSON-RPC 2.0 and Engine API base types). Theorem JsonRpcReadersExact.result proves: (1) paramsArray succeeds exactly on a JSON array, returning its items in order, so by-name and absent params are refused. (2) nullable succeeds with none exactly on null, and otherwise exactly when the inner reader succeeds, wrapping its value. (3) array on an array input fails exactly at a first failing element: the input splits into a prefix the element reader accepts, the failing element with its error, and an unread suffix.",
+  "novelty": "New structural family for this track: the exact acceptance and first-failure frontier of the three JSON-RPC reader combinators that every Engine API object reader is built from. The array combinator is pinned by a first-failure decomposition of its input, nullable by the null-versus-inner dichotomy, and paramsArray by its exact success conditions. It is not a census, readout, variant or split of the credited JSON-RPC error-object, integer-reader, request or response families, which do not state these combinator laws.",
+  "prior_art": [
+    {
+      "reference": "credited JSON-RPC error-object codec family",
+      "relationship": "Classifies the error object encoding. This submission classifies the reader combinators paramsArray, nullable and array."
+    },
+    {
+      "reference": "credited JSON-RPC integer reader family",
+      "relationship": "Classifies integer and quantity reading. This submission proves the array first-failure decomposition and nullable dichotomy, with no integer reading."
+    },
+    {
+      "reference": "credited execution JSON-RPC request and response families",
+      "relationship": "Classify whole request and response envelopes. This submission classifies the three combinators those envelopes are built from, with no envelope."
+    },
+    {
+      "reference": "open JSON-RPC quantity and field-set classifications",
+      "relationship": "Classify quantity bounds and exact field sets. This submission proves paramsArray acceptance, nullable, array first failure."
+    }
+  ],
+  "research_direction": "EthLib JSON-RPC readers: params, nullable, array first failure",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Prior-art search on 2026-12-25 via the GitHub API over this track: the full research tree (1267 credited submission slugs) and 837 open PR titles contained no paramsarray, nullable or bytesmax entry. PR search for paramsArray, bytesMax and nullable with JsonRpc returned no hits; the JsonRpc slugs in the ledger are the error-object codec, integer reader, request and response families, none stating these combinator laws. Adjacent quantity, hasExactly, hasOnly, outsideField and onlyKeys classifications do not cover paramsArray, nullable, array first failure, bytesMax or field."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-jsonrpc-reader-combinators-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-jsonrpc-reader-combinators-exact-frontier.json; the artifact is a version-2 bundle with imports ['EthLib.Serialization.JsonRpc'] and theorem JsonRpcReadersExact.result. Verified locally with Lean 4.36.0 (lean --trust=0, exit 0; axioms only propext, Classical.choice and Quot.sound; no sorry, native_decide or bv_decide), EthLib modules compiled from the pinned source."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xeD8989de283357ccf9E84eeAd43F0952ddb6Ab92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "The contributor (AI-assisted, model muse-spark) scanned pinned EthLib modules against this track's credited ledger, bricks and open PR titles, selected this JSON-RPC reader combinator family, stated its exact frontier, and proved it in Lean against the pinned source."
+  },
+  "limitations": "The result classifies only the pinned reader combinators over Lean.Json values. It makes no claim about any Engine API method, signature checking, or the contents of a successfully read value."
+}
