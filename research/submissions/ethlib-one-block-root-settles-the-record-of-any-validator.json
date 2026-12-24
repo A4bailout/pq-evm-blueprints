@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "With one beacon block root a contract can check the record of any validator: every true record can be proved and no false one passes",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibBlockRootSettlesAValidator.result proves the following. Take a signed block that EthLib's beacon chain accepts at a fork from Deneb to Fulu, and suppose that all a contract knows is the root of that block. Take any position of the validator registry and the generalized index that the type of the state gives it. First, if the state after the block has a validator there, then there is a header with the block root, and the branch that a full node builds from the state passes against the state root in that header. Second, let anyone send a header with the block root, a validator record and a branch that passes for the record. Then the state has a validator at that position, and the record agrees with it in all eight fields: key, withdrawal credentials, effective balance, slashed flag and the four epochs. The only other cases are named: the registry is shorter than the position and the root of the record is 32 zero bytes, or a search over the headers, the branches or the two records returns two inputs with one SHA-256 digest.",
+  "novelty": "EthLib proves which node of a state holds the finalized root and the two sync committees, for light clients. It proves nothing about the node of a validator, which lies inside a list below the state, and nothing about a place past the end of that list. This theorem finds both, at every position of the registry, and joins them to the header of an accepted block, so that the statement starts at the root a contract has and ends at the fields of a validator. The empty places need care: their node is the zero chunk, so a check that does not look at the record itself would accept a zero leaf there.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Containers.lean",
+      "relationship": "nodeRoot_finalizedCheckpoint_root and the two theorems on sync committees: the nodes that light clients read. This theorem does the same for each validator and for the empty places."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Authenticate.lean",
+      "relationship": "isValidNormalizedMerkleBranch_value: a branch that passes against the root of a value opens the node of the value, or names a collision. Used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2249",
+      "relationship": "Merged: when the branch check for the next sync committee passes. It is about the check and another field."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1239",
+      "relationship": "Merged: how long the EIP-4788 contract keeps the root of a beacon block. It says that a contract can have such a root. This theorem says what the root is good for."
+    }
+  ],
+  "research_direction": "Proves what a contract can learn about a validator from a beacon block root.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for 4788, generalized index, gindex, merkle branch, merkle proof, ssz proof, multiproof, validator record, validator proof, registry proof, beacon root, staking pool and withdrawal credentials proof, and the uses of nodeRoot and of stateGindex in EthLib. The hits are about light client fields (2249, 3740, 3969), the arithmetic of indices (4072, 4105) or the storage of the EIP-4788 contract (1239, 4858). None proves a validator from a block root.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-4788",
+        "title": "EIP-4788: Beacon block root in the EVM",
+        "authors": [
+          "Alex Stokes",
+          "Ansgar Dietrichs",
+          "Danny Ryan",
+          "Martin Holst Swende",
+          "lightclient"
+        ],
+        "relationship": "Gives contracts the roots of beacon blocks and names staking pools and restaking as users of such proofs."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for 4788, generalized index, gindex, merkle branch, merkle proof, ssz proof, multiproof, validator record, validator proof, registry proof, beacon root, staking pool and withdrawal credentials proof, and the uses of nodeRoot and of stateGindex in EthLib. The hits are about light client fields (2249, 3740, 3969), the arithmetic of indices (4072, 4105) or the storage of the EIP-4788 contract (1239, 4858). None proves a validator from a block root.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Containers/State.lean",
+        "title": "EthLib, the beacon state",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the state, its registry of validators and their SSZ types."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for 4788, generalized index, gindex, merkle branch, merkle proof, ssz proof, multiproof, validator record, validator proof, registry proof, beacon root, staking pool and withdrawal credentials proof, and the uses of nodeRoot and of stateGindex in EthLib. The hits are about light client fields (2249, 3740, 3969), the arithmetic of indices (4072, 4105) or the storage of the EIP-4788 contract (1239, 4858). None proves a validator from a block root.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Ssz/Merkle/Branch.lean",
+        "title": "EthLib, SSZ Merkle branches",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines isValidNormalizedMerkleBranch, the check of a branch."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for 4788, generalized index, gindex, merkle branch, merkle proof, ssz proof, multiproof, validator record, validator proof, registry proof, beacon root, staking pool and withdrawal credentials proof, and the uses of nodeRoot and of stateGindex in EthLib. The hits are about light client fields (2249, 3740, 3969), the arithmetic of indices (4072, 4105) or the storage of the EIP-4788 contract (1239, 4858). None proves a validator from a block root."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-one-block-root-settles-the-record-of-any-validator.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-one-block-root-settles-the-record-of-any-validator.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The state type is assumed to be a lawful SSZ type, which EthLib shows for presets with nonzero sizes, such as mainnet. Forks from Deneb to Fulu only: from Gloas the state is another kind of tree with other indices. The contract is modelled by EthLib's check of a branch and by the hashing of a header and a record, not by EVM code, and the theorem starts at the block root, not at a call of the EIP-4788 contract. The record tells the state after one block, so a contract must still judge how old that block is. The effective balance is not the actual balance, which sits in another list. A record whose root is 32 zero bytes is left as a named case, since nothing here rules out such a preimage. It is about EthLib's definitions, not about a deployed client."
+}
