@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Recover Beacon API pool failures from finer chunks while preserving seen state and object events",
+  "claim": "For any preset, fork, context, initial seen state and typed pool request, split each request item into an ordered list of chunks whose concatenation gives its original messages. Run submitList once on the concatenation of the chunk lists. The result of submitPool is determined by that answer, the returned seen state and the number of chunks per original item.\n\nTake the exclusive prefix sums of the chunk counts. Each item owns the half-open interval starting at its sum and extending for its count. In each interval take the first failure if present, replace the chunk index by the item index and preserve its reason. SubmitOutcome.ofFailures of those rows gives exactly the original response. Its final seen state is exactly the one from the finer run. This includes empty requests, empty chunks, repeated messages and items with multiple failing chunks.\n\nThe original and finer runs also return identical submittedEvents results, including event order and any error. This matters because a later valid message can affect the seen state even after the item has its failure reason.",
+  "novelty": "The two append laws in #4251 preserve the old item boundaries or operate within a single item. A change of boundaries can erase several failure rows and renumber every later one. I first prove that a flattened item returns the reason at the head of the chunk failure list, yet takes the state after all chunks. I then separate the two index spaces. A shifted concatenation law and the credited index bound isolate a block of rows. A later block cannot contribute a reason to an empty interval, and earlier rows can be removed from all later lookups at once. Induction advances the output index by one and the input index by the number of chunks. This recovers the typed answer without consulting individual intermediate states or rerunning validation.\n\nFor events I separately prove that appending message lists sequences the two event computations through the same seen state even when either computation fails. Flattening then proves equality under the same partition without discarding events on the basis of an item failure.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11967-L11986",
+      "relationship": "The pool endpoint rules state that messages run in order, an item reports the first failure and the next item sees the keys left by its predecessors."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Submit.lean#L86-L116",
+      "relationship": "validateItem keeps the first failing reason while processing the entire item. submitFrom emits indices at item boundaries. My theorem changes those boundaries."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Submit.lean#L133-L183",
+      "relationship": "The native proofs identify a failure from the preceding items and bound its index. My proof obtains the corresponding position bound from the credited result in #4251 and uses it to separate consecutive intervals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4251",
+      "relationship": "Closest result. It joins two message lists in one item or two item lists in one submission. Here arbitrary consecutive sets of items collapse to one item each, preserving only the earliest reason per set and retaining the final state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Submit.lean#L189-L223",
+      "relationship": "PoolRequest.items constructs a list per object, in particular a message per subnet for a sync committee object. The conclusion is about submitPool for any endpoint."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/bindings/python/tests/consensus/test_beacon_api_pool.py#L147-L188",
+      "relationship": "The binding tests exercise repeated objects and processing after failure. This result covers regrouping an entire typed response for all inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4360",
+      "relationship": "This earlier proof identifies the fallback subnet. The regrouping property preserves any choice of subnets already made by the endpoint."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/ObjectEvents.lean#L248-L271",
+      "relationship": "submittedEvents threads the same seen state as validation. The new equality includes the entire ordered event stream and its possible error."
+    }
+  ],
+  "research_direction": "EthLib Beacon API pool submissions. Prove that finer validation boundaries preserve the information needed to answer the original request.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11967-L11986",
+        "title": "Pool submission and the seen state",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The pool endpoint rules state that messages run in order, an item reports the first failure and the next item sees the keys left by its predecessors.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Submit.lean#L86-L116",
+        "title": "Submission of messages grouped into items",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "validateItem keeps the first failing reason while processing the entire item. submitFrom emits indices at item boundaries. My theorem changes those boundaries.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Submit.lean#L133-L183",
+        "title": "Local failure and position theorems for the Beacon API",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The native proofs identify a failure from the preceding items and bound its index. My proof obtains the corresponding position bound from the credited result in #4251 and uses it to separate consecutive intervals.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4251",
+        "title": "Exact EthLib Beacon API pool-submit frontier: seen threading, first-failure masking, positioned failures",
+        "authors": [
+          "mrdq95073844"
+        ],
+        "relationship": "Closest result. It joins two message lists in one item or two item lists in one submission. Here arbitrary consecutive sets of items collapse to one item each, preserving only the earliest reason per set and retaining the final state.",
+        "priority_evidence": "Credited head d962f2d7ebc6e5d26308ddd5203dfcc5d591bd75."
+      }
+    ],
+    "discovery_basis": "Compared the pinned Beacon API submit definitions, proofs, event traversal, SOUNDNESS.md and Python tests with the verified catalog, active Blueprints research titles, upstream EthLib pool work and the snapped result from #4251. I found position and append laws and no whole-request recovery law across arbitrary finer partitions in those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pool-regroup.json",
+    "reproduce": "Run pnp check research/submissions/pool-regroup.json --lean. Inspect PoolRegroup.result, its generalization regroup and the one_item, cut, first_in_span, discard and events_flatten lemmas."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4251-d962f2d7ebc6-24caff88f49b",
+      "use": "one_item uses the validateItem append law of Contribution.result to thread Seen across chunks. cut uses its submitFrom append law to shift all suffix indices and identify the final state. in_span uses its accepted and failed cases to bound each position.",
+      "importance": "The two levels have different failure semantics. These laws carry the actual state through each boundary and supply the shifted suffix so the new proof can isolate and coalesce entire blocks of failure rows."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived and proved the first reason and final state identity, the interval argument, event preservation and the full ordered reconstruction theorem using the credited append laws."
+  },
+  "limitations": "The hypothesis fixes the messages, their order, the initial keys and the context. The chunks are inputs to submitList. They need not be encodable as separate HTTP requests. There is no claim about changing subnet assignments, validating chunks independently, delivery to subscribers, wire encoding or execution cost. The expression uses a search per interval. No performance claim follows from it."
+}
