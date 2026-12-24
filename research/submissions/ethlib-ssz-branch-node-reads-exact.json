@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Pinned EthLib SSZ branch entry invariant: batch node reads are independent reads, branch length is exact depth",
+  "claim": "Over pinned EthLib SSZ branch entry points, for every shape, value, index list and generalized index: batch node reading nodeRoots is exactly the list of independent nodeRoot readings; buildProof is exactly the sibling-index readings obtained from getBranchIndices; every successful buildProof branch has length exactly Nat.log2 index; and whenever getHelperIndices succeeds, buildMultiproof is exactly the helper-index nodeRoot readings. This is the exact branch-construction invariant consumed by normative SSZ generalized-index proofs, including EIP-7916 progressive shapes: sharing one layout in a batch changes neither the nodes read nor the branch length.",
+  "novelty": "First exact node-reading law joining nodeRoots, buildProof and buildMultiproof at their top-level entry points: shared-layout batch reads equal independent node reads, successful branch length is exactly generalized-index depth, and successful multiproof helper reads reduce to the same node entry. Distinct from upstream branch verification correctness, light-client branch completeness, generalized-index classification and progressive-spine results, none of which states this batch-versus-independent reading invariant.",
+  "prior_art": [
+    {
+      "reference": "upstream EthLib Serialization.Ssz.Codec.Proof nodeRoot, nodeRoots, buildProof, buildMultiproof and Merkle.Gindex getBranchIndices, getHelperIndices",
+      "relationship": "Definitions and conditional branch-verification correctness only; no upstream theorem states batch reads equal independent reads or the successful branch-length formula as this entry invariant."
+    },
+    {
+      "reference": "pq-evm-blueprints light-client Merkle branch work (#3413 open, #2043 closed) and generalized-index classification (#1770 closed)",
+      "relationship": "Neighbouring branch/index results; they do not state the nodeRoots/buildProof/buildMultiproof node-reading law."
+    },
+    {
+      "reference": "pq-evm-blueprints progressive-spine work (#5372 open)",
+      "relationship": "Progressive chunk placement neighbour; it does not state shared-layout batch reading, branch length, or multiproof helper-read reduction."
+    }
+  ],
+  "research_direction": "EthLib SSZ soundness surface: exact branch and multiproof node-reading invariant at top-level entry points.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Three-check duplicate scan: credited research-branch slugs, pnp bricks, GitHub open+merged PR titles and theorem names; details in local research notes. Re-scan on submission day."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ssz-branch-node-reads-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-ssz-branch-node-reads-exact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6eB9B9740909d4349882d8549Bdda130dB985431",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored formal proof with human direction: candidate selection, duplicate scan, proof and submission."
+  },
+  "limitations": "Branch-construction layer only: no claim that a branch verifies against a root, that helper indices are minimal, or that malformed shapes and values are accepted. Stub-model compile only; hosted preflight is the first real EthLib compile."
+}
