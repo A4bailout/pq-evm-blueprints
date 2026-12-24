@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib discv4 Neighbors packet capacity exact: IPv4 node 79B, IPv6 node 91B, fits 1280 iff 79a+91b <= 1171",
+  "claim": "Formal theorem over pinned EthLib Discv4 Packet.neighbors, Packet.fields, Node.toItem, HEADER_SIZE (97) and MAX_PACKET_SIZE (1280), with the RLP encode of the Neighbors field list (imports EthLib.Networking.Discv4.Packet and EthLib.Serialization.Rlp.Encode, both merged-proven on this track, zero dependencies): the exact byte capacity of a discv4 Neighbors packet. A node with a 4-byte IPv4 address and two-byte ports RLP-encodes to exactly 79 bytes; a node with a 16-byte IPv6 address to exactly 91 bytes (64-byte id item 66, two port items 3 each). For a IPv4 and b IPv6 such nodes and a four-byte expiration, the encoded field list has exact size 79a + 91b + 11 in the capacity range, and the packet fits the 1280-byte limit (97-byte hash-plus-signature header, 1 type byte) exactly when 79a + 91b <= 1171. Pure IPv4 fits exactly up to 14 nodes, pure IPv6 exactly up to 12, so the twelve-node Neighbors chunking is sharp for IPv6 but leaves two IPv4 slots unused. Fourteen mixed nodes fit exactly when at most 5 are IPv6; fifteen never fit. The expiration width moves the bound exactly: three-byte expiration 1172, five-byte 1170. No sorry/native_decide/bv_decide; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Three-gate check 2026-12-25: research slugs (1263) contain one discv4 slug, ethlib-discv4-eip8-extra-element, and no neighbors capacity slug; GitHub PR search on this track for discv4 neighbors capacity, MAX_NEIGHBORS, neighborsPackets, MAX_PACKET_SIZE and discv4 ipv6 finds no byte-capacity statement. Merged #5022 proves the Ping reader rejects an EIP-8 extra list element, not Neighbors size. Closed #4141 proves receive behaviour with 12-node chunks, not the exact byte frontier or the IPv4 14-node and mixed crossovers. Open #1714 classifies packet and endpoint-proof exchange; open #5620 is the nested extra-element defect. Merged #3409 bounds general RLP item-tree overhead and merged #5027 proves joinEncodings append; neither computes discv4 node or packet capacity. This bundle adds the exact 79/91-byte node sizes and the 79a + 91b <= 1171 capacity iff with its pure, mixed and expiration-width crossovers.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5022",
+      "relationship": "Merged. EthLib discv4 Ping reader rejects an EIP-8 additional list element instead of ignoring it. Reader strictness for Ping; not Neighbors packet byte capacity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4141",
+      "relationship": "Closed unmerged. Discv4 receive exact: expiry masks all, proof gates queries, 12-node chunks. Chunk count behaviour; not the exact byte frontier, IPv4 14-node capacity or mixed crossover proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1714",
+      "relationship": "Open. Exact discv4 packet and endpoint-proof exchange classification. Exchange classification; does not state the Neighbors 79/91-byte node sizes or the 79a + 91b <= 1171 capacity iff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3409",
+      "relationship": "Merged. RLP item-tree overhead exact frontier: leaf bytes plus at most 9 per node. General RLP overhead bounds; not discv4 node encoding sizes or packet capacity."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5027",
+      "relationship": "Merged. RLP joinEncodings append exact homomorphism. Encoding concatenation; not Neighbors capacity."
+    }
+  ],
+  "research_direction": "EthLib discv4 Neighbors packet byte capacity: RLP node sizes, IPv4/IPv6 crossover against MAX_PACKET_SIZE",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://raw.githubusercontent.com/ethereum/EthLib/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Discv4/Packet.lean",
+        "title": "EthLib Networking.Discv4.Packet (pinned EthLib@e01e5968)",
+        "relationship": "Defines MAX_PACKET_SIZE 1280, HEADER_SIZE 97, Endpoint, Node, Node.toItem, Packet.neighbors and Packet.fields, the declarations whose encoded size is computed here.",
+        "priority_evidence": "Pinned Policy libraries for this track; theorem is over the pinned declarations named in the claim, zero dependencies. Import merged-proven by ethlib-discv4-eip8-extra-element (#5022).",
+        "authors": [
+          "EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://raw.githubusercontent.com/ethereum/EthLib/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Rlp/Encode.lean",
+        "title": "EthLib Serialization.Rlp.Encode (pinned EthLib@e01e5968)",
+        "relationship": "Defines RLP Item encoding, lengthPrefix, joinEncodings and the Codec instances giving the exact 79-byte IPv4 and 91-byte IPv6 node items.",
+        "priority_evidence": "Pinned Policy libraries for this track; import merged-proven by rlp-item-tree-overhead-exact-frontier (#3409) and rlp-join-encodings-append-exact (#5027).",
+        "authors": [
+          "EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8",
+        "title": "EIP-8: devp2p forward compatibility requirements for Homestead",
+        "relationship": "Discv4 packet format context: hash, signature, packet type and RLP payload, the 97-plus-1 byte overhead charged against the 1280-byte packet limit here.",
+        "priority_evidence": "Normative EIP for the discv4 packet framing.",
+        "authors": [
+          "EIP-8 authors"
+        ]
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-25 against research slugs (1263) and GitHub open/merged/closed PR search on this track (discv4 neighbors capacity, MAX_NEIGHBORS, neighborsPackets, MAX_PACKET_SIZE, discv4 ipv6, discv4 neighbors); nearest neighbours distinguished in prior_art. Node byte sizes 79/91 and the 1171 bound verified arithmetically from the pinned definitions (twelve IPv6 nodes fit, thirteen do not; fourteen IPv4 fit) before formalizing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-discv4-neighbors-capacity-ipv4-ipv6-exact.json",
+    "reproduce": "Open-Mathematics-Check static preflight on the PR; hosted Lean verification (pinned Policy libraries) after the signed claim. Locally core.lean (same source against a same-shape stub of the pinned ByteOrder, RLP Item/encode/Codec and Discv4 Packet declarations) compiles Lean 4.36.0 --trust=0 exit 0 with no warnings, axioms propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide. Intake probe: all three root leaf parts stay open under rfl/simp/simp_all/omega/decide/grind and simp_all/grind/simp with the reachable definitions (fallen 0/3). pnp check static estimate in check.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof: exact RLP sizes for scalar, byte-string, list and discv4 node items (79-byte IPv4 and 91-byte IPv6 nodes), exact Neighbors field-list size in the capacity range, the 79a + 91b <= 1171 packet-fit iff against HEADER_SIZE + 1 and MAX_PACKET_SIZE, pure IPv4 14 / IPv6 12 sharpness, mixed 13/14/15 crossovers, expiration-width bounds 1172/1170, and the arbitrary-port guarantee. Stub-checked Lean 4.36.0 --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "limitations": "Encoded Neighbors field list plus the pinned 97-byte header and 1 type byte against MAX_PACKET_SIZE; signing itself is not modelled. Exact node sizes assume two-byte ports (256..65535) and the stated expiration byte widths. Lists are bounded by a + b < 700, far above the 14-node capacity frontier."
+}
