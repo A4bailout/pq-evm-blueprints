@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib mainnet proposer-lookahead shift read exact: shifted schedule at a current-epoch slot is the unshifted schedule one epoch later (EIP-7917)",
+  "claim": "Cross-function epoch-transition refinement over the pinned EthLib declarations EthLib.Consensus.processProposerLookahead, EthLib.Consensus.lookaheadSchedule, EthLib.Consensus.getBeaconProposerIndex and EthLib.Consensus.currentEpochStart (module EthLib.Consensus.Proposers), ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, at the mainnet preset from Fulu on. Selected theorem ProposerLookaheadShift.mainnetProposerLookaheadShiftReadExact proves: whenever the epoch-boundary shift of the proposer lookahead succeeds, for every slot of the current epoch (with the slot one epoch later still a 64-bit slot), the scheduled proposer read from the shifted state at that slot is exactly the scheduled proposer the unshifted state holds for the slot one epoch later, and the proposer read for the slot of the shifted state itself succeeds with exactly the proposer the unshifted lookahead schedules one epoch after the state slot. So the shift moves every kept entry by exactly one epoch and no current-epoch read can see the freshly computed epoch appended at the end: the proposer a validator client is told for a coming slot cannot change, appear or vanish merely because the epoch boundary shift ran, which is the stability EIP-7917's lookahead exists to give proposer preparation and proposer preferences.",
+  "novelty": "Fresh search 2026-12-25: GitHub PR title and body search in pq-evm-blueprints for the theorem name returned zero, lookaheadSchedule has no brick in the live bricks index and currentEpochStart none either. The nearest neighbours classify the lookahead window and its definedness, the first-failure order of the shift alone, and the proposer indices and lookahead entry points; none composes the epoch-boundary shift with the schedule read and the current-slot proposer read to state that a current-epoch read after the shift is exactly the unshifted read one epoch later, with the appended fresh epoch unread. That composed transition/read stability dichotomy is proved here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2322",
+      "relationship": "Open: exact proposer-indices and proposer-lookahead classification for the EIP-7917/EIP-8045 transition entry points. It classifies the entry points; it does not state the composed shift-then-read stability proved here, that a current-epoch schedule read after processProposerLookahead equals the unshifted schedule one epoch later and the shifted current-slot proposer read succeeds with that next-epoch proposer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2010",
+      "relationship": "Closed without merging: first-failure classification and joint success/error characterization of processProposerLookahead alone. When the shift fails or succeeds, not what any schedule or proposer read returns after it; here the reads after a successful shift are classified exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1241",
+      "relationship": "Closed without merging: lookaheadSchedule window exact, definedness and truncation of the schedule read alone at an older EthLib pin. It never shifts the lookahead; here the schedule read is composed with the epoch-boundary shift and with getBeaconProposerIndex on the shifted state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4996",
+      "relationship": "Merged and credited: mainnet aggregation-committee window shift read exact, the PQ aggregation window of EIP-8530 read through windowAggregationCommittee. A different window, fork, read function and normative clause (PQ aggregation committees, not the EIP-7917 proposer lookahead from Fulu); no proposer, schedule or current-slot proposer read is stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2890",
+      "relationship": "Open: exact classification of the Gloas builder lookahead proposer key, which reads lookaheadProposer for proposer preferences. A builder-key read on the gossip topic, not the epoch-boundary shift composed with lookaheadSchedule and getBeaconProposerIndex proved here."
+    }
+  ],
+  "research_direction": "EIP-7917 proposer lookahead stability: epoch-boundary shift composed with schedule and current-slot proposer reads",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Fresh dedup on 2026-12-25: GitHub search over pq-evm-blueprints PR titles and bodies (theorem name 0, lookaheadSchedule 2 neighbours #2890/#1241, processProposerLookahead neighbours #2322/#2010, getBeaconProposerIndex neighbours disclosed), live bricks index (lookaheadSchedule 0, currentEpochStart 0, processProposerLookahead 6 in neighbour bricks) and research submission slugs (no proposer-lookahead-shift-read slug). Neighbours #2322, #2010, #1241, #4996 and #2890 disclosed in prior_art; the shift-then-read stability is unclassified in every gate.",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7917",
+        "title": "EIP-7917: Deterministic proposer lookahead",
+        "authors": [
+          "EIP-7917 authors"
+        ],
+        "relationship": "Specifies the proposer lookahead in the state and its epoch-boundary shift; the stability of schedule and proposer reads across that shift is the refinement proved here.",
+        "priority_evidence": "Published EIP predates this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib pinned commit for this track",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib version; root theorem stated directly over processProposerLookahead, lookaheadSchedule, getBeaconProposerIndex and currentEpochStart at Preset.mainnet.",
+        "priority_evidence": "Pinned commit e01e5968 in the pq-evm-blueprints Policy v7 stack, read on 2026-12-25."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-mainnet-proposer-lookahead-shift-read-exact.json",
+    "reproduce": "pnp check research/submissions/ethlib-mainnet-proposer-lookahead-shift-read-exact.json --lean with the track-pinned tools (Policy v7). Selected theorem ProposerLookaheadShift.mainnetProposerLookaheadShiftReadExact, imports [EthLib.Consensus.Proposers]. Local Lean 4.36.0 lean --trust=0 exit 0 in assembled bundle form against EthLib@e01e5968; axioms propext, Classical.choice and Quot.sound only; source import lines 0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x668de695b5C5fD5646D1Bb3b51362217Fd2C94e7",
+    "contributions": "Chose the target after fresh three-gate dedup, wrote and compiled the Lean proof and this record. Work done by an AI coding agent operated by the account holder.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Scope: the mainnet preset (32 slots per epoch, seed lookahead 1) from Fulu on, a successful epoch-boundary shift, and schedule reads at current-epoch slots whose next-epoch slot fits in 64 bits, plus the current-slot proposer read of the shifted state. It claims nothing about how the freshly appended epoch's proposers are drawn, about schedule reads at previous- or next-epoch slots of the shifted state (which do read the appended epoch), about other presets, or about the pre-Fulu proposer draw."
+}
