@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Two epoch lookups recover Casper FFG weights and bound the history needed for finalization",
+  "claim": "For a validated EthLib run from epoch A to B, store each state immediately before an epoch rise. The table contains B−A entries. Lookup at n succeeds exactly for A ≤ n < B and returns precisely the stored state of epoch n. For a checkpoint at e, look up e and e+1, read the block root for e in each returned state and keep its effective balances if the read succeeds and the mapped block agrees. The resulting list has length at most two and membership is equivalent to Run.checkpointWeights. Test the original slack inequality on this list. SlackFinalized is equivalent to the genesis case or KFinalizedBy with this link at a depth k ≥ 1 satisfying e+k < B. For any validated continuation, the weight set and justification at e agree with the prefix table if e+2 ≤ B. At each k, full-run k-finalization agrees with the prefix table if e+k+2 ≤ B. The vote set, both validator-set maps, genesis and root map are fixed across these comparisons.",
+  "novelty": "Indexing by epoch needs a dense sequence even with arbitrarily many intervening block and slot steps. I prove this by induction on Run, then handle previous-epoch saturation at zero and only convert a natural epoch to UInt64 after matching an actual departure. An outgoing step of a continuation starts at or after B, so it cannot supply either weight through target B−2. The reverse transfer from the extended run needs agreement only on the targets visited by a derivation. Strict epoch order propagates the cutoff backwards through justification. The last link bounds all the intermediate justifications of k-finalization and also rules out any depth whose target reaches B. No global equality of link relations is assumed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/FfgRun.lean#L25-L95",
+      "relationship": "Run.checkpointWeights quantifies over contained steps. I compute its exact members from two epoch offsets and use them with the same slack model as Run.slackFinalized."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Trace.lean#L218-L245",
+      "relationship": "ChainStep.epoch_le_succ bounds one jump and Run.cross_split locates an epoch crossing. I combine the jump bound with monotonicity to index all crossings simultaneously using Run.stepList (lines 429–465)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Models/Ffg/Model.lean#L109-L217",
+      "relationship": "I preserve the original signer and stake test including the slack term. I bound k by the available targets and transfer the entire justification derivation for each intermediate checkpoint."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Models/Ffg/Monotonicity.lean#L27-L55",
+      "relationship": "Monotonicity lets a larger weight set preserve a successful derivation. I also recover a derivation from an extended run on an earlier table, where the two weight sets coincide at all targets used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L9136-L9147",
+      "relationship": "This describes the two possible epochs of a weight on a run. I prove a dense lookup invariant, the exact root-filtered result and the cutoff for reusing weights in the recursive FFG rules."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5311",
+      "relationship": "The two-branch result controls validator balance drift at crossing quorums. My result is an exact representation and reuse law for the allowed weights along one run and its extensions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5194",
+      "relationship": "This relates fast confirmation and justification under vote inclusion assumptions. I keep the vote set fixed and prove which epoch snapshots suffice for the original model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5249",
+      "relationship": "This addresses accountability for an initialized run. I start at arbitrary states and prove lookup and depth bounds for all validated runs, without deriving the votes or requiring genesis initialization."
+    }
+  ],
+  "research_direction": "IV-H. Characterize the checkpoint weights and finalization rules for validated EthLib runs in SOUNDNESS.md, lines 9136–9147.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/FfgRun.lean#L25-L95",
+        "title": "Checkpoint weights and slack finalization on a validated run",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Run.checkpointWeights quantifies over contained steps. I compute its exact members from two epoch offsets and use them with the same slack model as Run.slackFinalized.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Trace.lean#L218-L245",
+        "title": "Transition traces and epoch crossings",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "ChainStep.epoch_le_succ bounds one jump and Run.cross_split locates an epoch crossing. I combine the jump bound with monotonicity to index all crossings simultaneously using Run.stepList (lines 429–465).",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Models/Ffg/Model.lean#L109-L217",
+        "title": "Slack links, justification and finalization by a link relation",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I preserve the original signer and stake test including the slack term. I bound k by the available targets and transfer the entire justification derivation for each intermediate checkpoint.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Models/Ffg/Monotonicity.lean#L27-L55",
+        "title": "Monotonicity of slack links and finalization",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Monotonicity lets a larger weight set preserve a successful derivation. I also recover a derivation from an extended run on an earlier table, where the two weight sets coincide at all targets used.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I checked FfgRun, Trace, the FFG model and its monotonicity lemmas at the policy pin, SOUNDNESS.md, open EthLib work, Blueprints research PRs and indexed bricks. The closest results I found use run-local balances or transfer links to larger weight sets. I found no dense two-lookup characterization coupled to a reverse transfer for bounded finalization targets. This search is limited to those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ffg-snapshots.json",
+    "reproduce": "Run pnp check research/submissions/ffg-snapshots.json --lean. Inspect FfgSnapshots.result and the dense, exact_candidates, stable, justified_before, finalized_before and bounded lemmas."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I constructed the dense epoch index, proved both directions of the checkpoint lookup, and derived the finite depth bound and extension theorem for the EthLib FFG model."
+  },
+  "limitations": "The table stores full pre-transition states. Two reads refers to indices after materialization, with no cost result for constructing the table, evaluating stake or obtaining votes. Equal weight functions may appear twice. The bounds restrict depths and the weight search only. They do not enumerate the block domain, candidate chains or vote witnesses. Extending a run can change the vote set and active sets. The reuse theorem compares fixed inputs and makes no stability claim for a fresh evaluation with different votes or sets. It does not prove a minimal cutoff, accountable safety or client behavior."
+}
