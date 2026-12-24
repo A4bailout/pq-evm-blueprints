@@ -1,0 +1,55 @@
+{
+  "attribution": {
+    "contributions": "Original Lean proof: exact frontier for code 500 from EthLib produceAttestationData on a forward reachable store: it refuses with code 500 exactly when the empty-slot advance from the head state fails, over pinned EthLib.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc"
+  },
+  "claim": "Over ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c, AttestationDataInternalFrontier.result proves the exact code-500 frontier of the pinned EthLib BeaconApi.produceAttestationData (EthLib.Consensus.Proofs.BeaconApi.ValidatorDataReachable) on a store that the handlers build with a forward clock: for every preset, fork, configuration, anchor state and block, forward reachable store, optimistic store, requested slot and committee index, under the same preset and configuration conditions as the upstream never-500 theorem (a positive slot duration, a nonempty epoch covered by the recorded block roots, and room for a clock slot plus that window in 64 bits) and when the store has a head, the answer is an error with code 500 exactly when the store holds the head state at the given fork, the requested slot is at most the current slot, the head is not execution-optimistic, the requested slot is after the head state slot, and processSlots over the empty slots from the head state to the requested slot fails. So the empty-slot advance that the upstream theorem assumes, not proves, is the only remaining cause of an internal error on such a store, and that assumption is sharp: when it fails in range, code 500 really occurs. The statement has no bundle-defined names and anchors only upstream produceAttestationData, processSlots, getHead, getCurrentSlot and isNodeExecutionOptimistic.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/attestation-data-internal-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/attestation-data-internal-frontier.json --lean."
+  },
+  "kind": "lemma",
+  "limitations": "The frontier is about produceAttestationData as modeled in pinned EthLib, on a forward reachable store with a head and under the upstream preset and configuration conditions; it does not prove that the empty-slot advance succeeds, which can fail, and it does not classify code 400 or 503 answers, stores the handlers did not build, or commits after the pinned revision.",
+  "novelty": "The pinned EthLib theorem produceAttestationData_ne_internal_of_forwardReachable proves that a forward reachable store with a head never answers attestation data with code 500, but only under an extra hypothesis, stated in its source as assumed not proved, that the empty slots from the head state succeed. The pinned classification produceAttestationData_internal_iff lists every cause of code 500 for an arbitrary store without using reachability. This submission joins the two at the top-level Beacon API entry: on a forward reachable store every other listed cause (no head, no head block, no head state, no current slot, a head state at another fork, and failure of the epoch-boundary root) is excluded by reachability and the stated room condition, leaving exactly the assumed advance, and conversely a failed advance in range with a non-optimistic head produces code 500. Neither upstream theorem alone gives that the assumption is necessary. A duplicate search over credited and open pq-evm-blueprints records (corpus fetched 2026-12-24T16:21Z, credited 1238, open 861) found ValidatorDataReachable in no credited and no open record, and produceAttestationData only in a credited result about a missing justified checkpoint state and an open export classification, neither of which states this frontier.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Consensus/Proofs/BeaconApi/ValidatorDataReachable.lean (produceAttestationData_ne_internal_of_forwardReachable)",
+      "relationship": "Pinned upstream never-500 theorem whose empty-slot advance hypothesis is stated as assumed not proved; this submission proves that hypothesis is exactly the remaining cause of code 500 on a forward reachable store."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Consensus/Proofs/BeaconApi/ValidatorData.lean (produceAttestationData_internal_iff)",
+      "relationship": "Pinned upstream classification of every code-500 cause for an arbitrary store; this submission excludes all causes but the empty-slot advance under forward reachability and proves the converse."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Duplicate search over credited and open pq-evm-blueprints records (corpus fetched 2026-12-24T16:21Z) for ValidatorDataReachable returned no credited and no open records, and produceAttestationData returned only a credited missing-justified-checkpoint result and an open export classification. Reading the pinned ValidatorDataReachable source then showed the empty-slot advance marked assumed not proved, which suggested proving it is the exact remaining code-500 cause on a forward reachable store.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c is the Policy v7 EthLib revision for the pq-evm-blueprints track.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/ValidatorDataReachable.lean",
+        "relationship": "Defines the upstream never-500 theorem with its assumed empty-slot advance; the theorem here proves that advance is the exact code-500 frontier on a forward reachable store.",
+        "title": "EthLib ValidatorDataReachable: attestation data answers on a reachable store"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Same pinned EthLib revision as above.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/ValidatorData.lean",
+        "relationship": "Defines produceAttestationData and its code-500 classification for arbitrary stores, which the proof restricts by forward reachability.",
+        "title": "EthLib ValidatorData: attestation data code-500 classification"
+      }
+    ]
+  },
+  "research_direction": "Consensus Beacon API attestation duty: exact code-500 frontier of pinned EthLib produceAttestationData on forward reachable stores",
+  "schema_version": 3,
+  "title": "Attestation data code 500 on a forward reachable EthLib store is exactly empty-slot advance failure"
+}
