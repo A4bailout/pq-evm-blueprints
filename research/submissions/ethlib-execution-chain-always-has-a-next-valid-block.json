@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The execution chain never locks: from Pectra to the last fork before Glamsterdam, a next block that the state transition accepts always exists",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibChainNeverLocks.result proves the following. Take a chain in EthLib's execution layer whose state holds every code, nonces of at most 2^64 - 1, the four system contracts of EIP-4788, EIP-2935, EIP-7002 and EIP-7251 with their codes, and queue counters of the last two in range. Take any later time that the chain gives to a fork from Pectra up to the last fork before Glamsterdam, any fee recipient, randomness, beacon root and extra data of at most 32 bytes, and any list of at most 16 withdrawals for which the balances have room. If the parent has a gas limit of at least 5000 and the numbers it gives to its child fit their fields, then a block with exactly these choices exists that the full state transition accepts, with the seal check on. It holds no transaction, uses no gas and keeps the gas limit. The state after it meets the same conditions on the state again, the block is the last of the longer chain, and its header has a hash.",
+  "novelty": "EthLib says how the transition can fail: on a sound state it never aborts, so a failure means that the block is invalid. That does not say that some block is valid. A chain could still be stuck, because from Pectra two contract calls at the end of every block must succeed, or no block is valid at all. The library's liveness of the beacon chain takes it as an assumption that the payload passes. This theorem builds the block and proves that it is accepted: the calls at the start and at the end succeed whatever waits in the queues, the withdrawals are paid, every state with bounded nonces has a state root, the block fits the size limit of EIP-7934, and the filled header passes each check. The queues stay in range after the block takes its requests, as 5195 shows for another queue, so the conditions on the state hold again.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1011",
+      "relationship": "Closed: how checked and unchecked system calls fail, for instance on empty code. It is about failures of single calls. No block is shown to be valid."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5534",
+      "relationship": "Open: before Shapella, no block fails by a balance overflow. It rules out one error; it does not give a valid block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5526",
+      "relationship": "Open: the test endpoints that build a block give no internal error on served views. It starts from a build that already succeeded."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4855",
+      "relationship": "Closed: when a filled header passes the checks against the output of a body. Those checks are the last step here, after the body is shown to run. The same holds for 5184."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5195",
+      "relationship": "Open: the system call of the builder exit queue from Glamsterdam keeps the queue bound. One step here proves the same kind of fact for the two queues of Pectra; that step alone is not claimed as new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5236",
+      "relationship": "Closed: adding a request keeps the queue bound when the counters have room. The block here adds no request."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4922",
+      "relationship": "Closed: conditions for the liveness continuation of the beacon chain. It is about the consensus layer; this theorem is about the execution layer."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/NeverAborts.lean",
+      "relationship": "stateTransition_eq_error_invalid: on a sound state the transition fails only with an error that makes the block invalid. This theorem gives a block that does not fail."
+    }
+  ],
+  "research_direction": "Proves the liveness of the execution layer: a valid next block always exists.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for next block, child block, built block, empty block, without transactions, block production, liveness, never stuck, always exists, halt, system call failed, fillHeader, runBody and state root. The hits are about failures of single steps (1011, 2344, 5534), filled headers (4855, 5184), the queue bound (5195, 5236), build endpoints (5526, 2480), base fees of empty blocks (3701, 2358) or the beacon chain (4922). None proves that a valid next block exists.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7002",
+        "title": "EIP-7002: Execution layer triggerable withdrawals",
+        "authors": [
+          "Danny Ryan",
+          "Mikhail Kalinin",
+          "Ansgar Dietrichs",
+          "Hsiao-Wei Wang",
+          "lightclient"
+        ],
+        "relationship": "Makes a block invalid when the call to its contract fails, which is why the calls at the end of a block matter for liveness."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for next block, child block, built block, empty block, without transactions, block production, liveness, never stuck, always exists, halt, system call failed, fillHeader, runBody and state root. The hits are about failures of single steps (1011, 2344, 5534), filled headers (4855, 5184), the queue bound (5195, 5236), build endpoints (5526, 2480), base fees of empty blocks (3701, 2358) or the beacon chain (4922). None proves that a valid next block exists.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7251",
+        "title": "EIP-7251: Increase the MAX_EFFECTIVE_BALANCE",
+        "authors": [
+          "Mike Neuder",
+          "Francesco D'Amato",
+          "Aditya Asgaonkar",
+          "Justin Drake",
+          "Mikhail Kalinin",
+          "lightclient"
+        ],
+        "relationship": "Adds the second call that must succeed at the end of a block."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for next block, child block, built block, empty block, without transactions, block production, liveness, never stuck, always exists, halt, system call failed, fillHeader, runBody and state root. The hits are about failures of single steps (1011, 2344, 5534), filled headers (4855, 5184), the queue bound (5195, 5236), build endpoints (5526, 2480), base fees of empty blocks (3701, 2358) or the beacon chain (4922). None proves that a valid next block exists.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the state transition of the execution layer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the transition that accepts the block."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for next block, child block, built block, empty block, without transactions, block production, liveness, never stuck, always exists, halt, system call failed, fillHeader, runBody and state root. The hits are about failures of single steps (1011, 2344, 5534), filled headers (4855, 5184), the queue bound (5195, 5236), build endpoints (5526, 2480), base fees of empty blocks (3701, 2358) or the beacon chain (4922). None proves that a valid next block exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-execution-chain-always-has-a-next-valid-block.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-execution-chain-always-has-a-next-valid-block.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Forks from Pectra up to the last one before Glamsterdam. The block is one without transactions: the theorem does not say that a given transaction can go in, nor that blocks with transactions keep the conditions on the state. The conditions on the state are premises; that the main network meets them is not proved. The numbers of the parent must fit: the next number, the gas limit and the next base fee below 2^256 and the excess blob gas below 2^64. That proposers publish the block and that the consensus layer accepts it is not covered. It is about EthLib's definitions, not about a deployed client."
+}
