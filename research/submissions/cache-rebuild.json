@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact replay lengths and a single history limit for EthLib gossipsub cache snapshots",
+  "claim": "Given a MessageCache c and a natural number n, the theorem characterizes whether exactly n puts and shifts from the default cache can produce c. Write s for the shift count, w for the number of retained windows and r for the number of entries in them, including repeats. Require w ≤ s+1, a nonempty window list if s=0, and n ≥ s+r with equality when w=s+1. Require EthLib WellFormed and the following converse. Each map entry storing message m at time k has k ≤ s, and window s−k exists and lists this ID first among its occurrences there with topic m.topic. These tests are necessary and sufficient. Every feasible n has a replay of that exact length using w for every shift and using only the final get payload for each ID, or empty bytes for an absent ID. It recovers the entire cache, including every retained occurrence and every map entry.",
+  "novelty": "The native invariant points from windows into the map. The reverse witness pins the newest occurrence even if an ID changes topics within one window. Applying the native invariant in both directions between copies forces equality of timestamps, then first occurrence fixes the topic. The length proof separates histories retaining all windows from histories that lost a window. In the latter every surplus put can go before the retained part. I build the requested windows from oldest to newest, overwrite payloads using final lookup bytes and prove map equality by extensionality. This gives an exact minimum and a same-length normalization for variable history limits, without searching over event lists.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Cache.lean#L32-L94",
+      "relationship": "MessageCache keeps topic windows and a timestamped map. I characterize the images of arbitrary compositions of the native put and shift functions from the default value."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Cache.lean#L103-L175",
+      "relationship": "These results give lifetimes after a put followed by shifts at one positive history length. I allow interleaved overwrites and changes of length, including zero, and recover all possible trace lengths."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Cache.lean#L179-L255",
+      "relationship": "I apply wellFormed_default, wellFormed_put and wellFormed_shift. The key converse compares two well-formed caches in both directions using a witness in the window named by each timestamp."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4230-L4246",
+      "relationship": "The text distinguishes gossip coverage from map contents. I give the missing reverse condition and a replay theorem for the full record including the stored data bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1802",
+      "relationship": "GossipCacheExact collects the single-operation equations and fixed-length lifetime rules. Here an arbitrary proposed final state and exact event count are the inputs. The converse constructs a trace with a single cap and no need for earlier payloads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4076",
+      "relationship": "WantReplies derives cache updates and reply order across an RPC. The present result characterizes the set of possible snapshots for the underlying cache operations independently of the RPC that issued them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4594",
+      "relationship": "The interleaved router theorem concerns seen-cache duplicate suppression. Here the object is the message cache with its ordered topic windows and replacement map."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1521",
+      "relationship": "SeenCacheComposition treats expiry of the separate seen cache, which stores only the latest time. This proof must recover the ordered rows, topic of the latest occurrence, payload and timestamp together."
+    }
+  ],
+  "research_direction": "IV-H. Characterize the reachable message caches of the gossipsub router described in EthLib SOUNDNESS.md, lines 4230–4246.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Cache.lean#L32-L94",
+        "title": "Message cache representation and update rules",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "MessageCache keeps topic windows and a timestamped map. I characterize the images of arbitrary compositions of the native put and shift functions from the default value.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Cache.lean#L103-L175",
+        "title": "Lookup and gossip lifetimes after a single put",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "These results give lifetimes after a put followed by shifts at one positive history length. I allow interleaved overwrites and changes of length, including zero, and recover all possible trace lengths.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Cache.lean#L179-L255",
+        "title": "Preservation of the window to map invariant",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I apply wellFormed_default, wellFormed_put and wellFormed_shift. The key converse compares two well-formed caches in both directions using a witness in the window named by each timestamp.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4230-L4246",
+        "title": "Scope of the cache invariant",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The text distinguishes gossip coverage from map contents. I give the missing reverse condition and a replay theorem for the full record including the stored data bytes.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I checked the pinned cache code, proofs and SOUNDNESS.md, the EthLib pull requests and cache issues, the Blueprints research queue including #1802 and #1521, and the indexed bricks for MessageCache and gossipsub. I found operation equations, lifetime and router results but no characterization of the exact lengths of all histories ending in a supplied snapshot. The search is limited to those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cache-rebuild.json",
+    "reproduce": "Run pnp check research/submissions/cache-rebuild.json --lean. Inspect CacheRebuild.result, authentic, cost_run, lay, at_least, identify and rebuild. Lists fold from the right, so the newest event is first."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I developed the reverse window witness, the trace length bounds and the single-cap reconstruction, and independently enumerated small histories to check the characterization."
+  },
+  "limitations": "This is a theorem about MessageCache operations on EthLib values. IDs, topics, data and shift lengths are arguments to those operations. Replay need not be realizable by a peer or by a whole router with a specific ID derivation, validation rule or heartbeat configuration. It does not recover the original erased records, predict the seen cache or establish a time bound. The measure counts one per put or shift, irrespective of its implementation cost."
+}
