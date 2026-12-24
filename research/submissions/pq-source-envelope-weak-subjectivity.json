@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib funded departure windows, source-envelope drift, and weak-subjectivity safety across Gloas, Heze, and PQ (SOUNDNESS.md L5875-5884, L9342-9515)",
+  "claim": "Over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (0 self-definitions in statement, standard axioms propext/Classical.choice/Quot.sound), PqSourceWeakSubjectivity.result lifts the funded departure window, source-envelope drift, direct source-envelope safety, and Gloas-envelope weak-subjectivity period theorems in Consensus/Proofs/DirectSafety/{IntervalBounds,SourceSafety,WeakSubjectivity}.lean (SOUNDNESS.md:L5875-5884, L9342-9515) across Gloas, Heze, and PQ under the sharp PqUncrossed fork boundary. (1) All-fork arbitrary-end funded departure window (generalizing departure_charges_le_funded_window_of_any_end from y.fork < .glamsterdam and departure_charges_le_funded_windowWith from y.fork < .pq): for any shared run from genesis to x and any run tail from x to y of arbitrary length satisfying PqUncrossed x.fork y.fork, no legacy-key collision on shared, and WithdrawalDelaysOrdered from PQ, departure charges with exit epoch <= h + 1 fit the flagged funded window bound using activeStakeWindowWith, exitRateWith, and consolidationRateWith. (2) All-fork source-envelope observed drift (generalizing derivedDrift_le_sourcesWith and Run.consolidation_credits_le_pool_any_fork from y.fork < .pq to PQ): under PqUncrossed x.fork y.fork, no legacy-key collision, WithdrawalDelaysOrdered, and shared.ConsolidationBacklogsBounded from PQ, tail.balanceEvents h succeeds with derivedDrift h tail <= sourceDriftWith gloas x h (boundaryWindow h tail) events, proved at PQ by lifting active-stake funding, nonaccountable losses via effectiveFall_le_keyLoss_any_fork and departure_charge_site, consolidation pool bounds via Run.pendingConsolidationsOrdered and ConsolidationBacklogsBounded.append, and gains/activations. (3) All-fork direct source-envelope accountable safety (generalizing source_safetyWith from a.fork < .pq and b.fork < .pq to PQ): conflicting finalized checkpoints from x yield either the sourceDriftWith accountable safety bound, HashEvidence, or LegacyKeyCollision shared.legacyKeys. (4) Gloas/Heze/PQ weak-subjectivity period margin (generalizing source_safety_of_weakSubjectivityPeriod_gloasEnvelope from a.fork < .pq and b.fork < .pq across Gloas, Heze, and PQ): within driftHorizon x h <= period - MIN_VALIDATOR_WITHDRAWABILITY_DELAY under EIP-8061 gloasWeightedChurn, conflicting finalized checkpoints satisfy 100 * U <= 300 * A + 3 * SAFETY_DECAY * total + 200 * max (gloasEnvelopeExcess ...) or produce HashEvidence or LegacyKeyCollision shared.legacyKeys.",
+  "novelty": "Checked EthLib@e01e5968 SOUNDNESS.md:L5875-5884 and L9342-9515, DirectSafety/{IntervalBounds,SourceSafety,WeakSubjectivity}.lean, upstream EthLib PRs, and open/merged pq-evm-blueprints PRs on 2026-12-24. In EthLib@e01e5968, departure_charges_le_funded_window_of_any_end stops before Gloas (y.fork < .glamsterdam), while departure_charges_le_funded_windowWith, Run.consolidation_credits_le_pool_any_fork, derivedDrift_le_sourcesWith, source_safetyWith, and source_safety_of_weakSubjectivityPeriod_gloasEnvelope all stop before PQ (y.fork < .pq / a.fork < .pq / b.fork < .pq). Here we lift the full source-envelope weak-subjectivity pipeline to PQ (and arbitrary-end funded departure windows to Gloas, Heze, and PQ) by replacing pre-PQ key-distinctness proofs with Run.pubkeysDistinct_of_keys under LegacyKeyCollision, proving PQ nonaccountable losses directly from public effectiveFall_le_keyLoss_any_fork + Run.departure_charge_site + Run.departure_baseline, proving PQ consolidation-pool exclusion via Run.pendingConsolidationsOrdered and ConsolidationBacklogsBounded.append, and composing the PQ source-envelope drift with accountable_safety and sourceDriftWith_le_gloasEnvelope.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/DirectSafety/{IntervalBounds,SourceSafety,WeakSubjectivity}.lean and SOUNDNESS.md:L5875-5884, L9342-9515",
+      "relationship": "Baseline pre-Gloas arbitrary-end funded window (departure_charges_le_funded_window_of_any_end) and pre-PQ source-envelope drift, source safety, and Gloas-envelope weak-subjectivity period theorems; this submission lifts the entire chain across Gloas, Heze, and PQ under PqUncrossed."
+    },
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/DirectSafety/{Safety,Settled,SourceWindows,ConsolidationPool}.lean and Consensus/Proofs/Transition/PendingConsolidations.lean",
+      "relationship": "Supplies the PQ-capable building blocks (accountable_safety, Run.pubkeysDistinct_of_keys, funding_window_of_stepsWith, funding_step_of_run, effectiveFall_le_keyLoss_any_fork, Run.deposit_credit_le_funding_any_fork, Run.pendingConsolidationsOrdered, Run.ConsolidationBacklogsBounded.append) composed here into all-fork source-envelope weak-subjectivity safety."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #5666 (open)",
+      "relationship": "Lifts the separate frozen-weight active-set change and a priori departure-budget theorems (ActiveSetChange.lean / ActiveSetPeriod.lean, SOUNDNESS.md:L5808-5860); this submission lifts the concrete balance-replay funded departure window, sourceDriftWith observed drift, source_safetyWith, and gloasEnvelopeExcess weak-subjectivity period pipeline (IntervalBounds.lean / SourceSafety.lean / WeakSubjectivity.lean, SOUNDNESS.md:L5875-5884, L9342-9515)."
+    }
+  ],
+  "research_direction": "IV-I EthLib SOUNDNESS.md:L5875-5884 and L9342-9515 closure: funded departure windows and source-envelope weak-subjectivity safety across Gloas, Heze, and PQ",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Direct audit of EthLib@e01e5968 SOUNDNESS.md:L5875-5884, L9342-9515, DirectSafety/{IntervalBounds,SourceSafety,WeakSubjectivity,Safety,Settled}.lean, and Transition/PendingConsolidations.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-source-envelope-weak-subjectivity.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7, ethlibLint: true, 6 independent kernels: leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron). Theorem PqSourceWeakSubjectivity.result over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c; bundle 106,487 B; formal_statement 19,862 B; statement_hash b360c90ab95f9704dc2419949cb765495b95d7268043bfebe8eaf5ead2b74bd2; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization, proof, 6-kernel verification, and duplicate/upstream audit."
+  },
+  "limitations": "Requires PqUncrossed x.fork y.fork (runs ending before PQ or starting at PQ), since upgradeToPq rewrites validator keys and lowers exit epochs of unregistered validators. From PQ, assumes WithdrawalDelaysOrdered (satisfied by mainnet and minimal) and shared.ConsolidationBacklogsBounded for consolidation-pool ordering, and retains LegacyKeyCollision shared.legacyKeys as an explicit disjunct alongside HashEvidence in the safety conclusions, matching EthLib's DirectSafety/Safety.lean and AprioriFork.lean."
+}
