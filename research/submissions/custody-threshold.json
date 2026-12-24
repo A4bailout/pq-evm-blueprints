@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Which committee subscriptions suffice to reach a custody target?",
+  "claim": "Fix a BeaconState, a configuration, a history of committee subscriptions, and an ordered list of offers. Choose a target strictly above both fixed custody floors and a record budget k. Assume the target times the balance per group is at most 2^63 in natural numbers.\n\nCustodyThreshold.subscriptionsCustodyRequirement_reachable_iff proves that some sublist of at most k offers, appended in original order to the history, makes EthLib return a count at least the target exactly under these conditions.\n\n1. The increment is nonzero, the target is at most the group cap, and the sum B of effective balances of distinct old validator indices is below 2^64.\n2. Count each offered index once. Remove indices in the history and those whose individual balance plus B reaches 2^64. Unknown indices have weight zero. Add the k largest remaining weights to B, or all of them if fewer remain. The resulting natural number must cover the target times the increment.\n\nThe first feasible budget therefore gives the minimum number of offered records. This works with empty inputs, repeated indices inside either list, overlap between them, equal balances and any order of duties. The successful list can be shorter than the prefix used for the test.",
+  "novelty": "A budget counts records, while balance accrues only for a previously unseen validator. The highest k weights bound every affordable selection, but taking the whole prefix can overflow checked addition. The proof does not assume that the full offers or even the highest k fit.\n\nIn split_batch I separate distinct old indices from new ones. For necessity I permute any chosen fresh indices into a sublist of the ranked pool and bound their sum position by position. For sufficiency, if the heaviest retained index reaches the goal, it fits individually. Otherwise each remaining weight is below the goal. Before the first crossing the running sum is also below the goal, so their sum is strictly below 2^64 under the half-range hypothesis. Finally realize pulls the chosen indices back through the original offers to one record each in order. The proof uses the pinned checked-sum and clamping lemmas directly.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11274-L11278",
+      "relationship": "From Fulu the node uses the accumulated subscriptions and the finalized state. Unknown validators contribute zero, and a node without subscriptions uses its own floor. I ask which offered duties suffice to reach a higher count."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Preparation.lean#L155-L171",
+      "relationship": "subscribedValidators removes repeated indices. subscriptionsCustodyRequirement handles the empty case separately. I prove the budget criterion on this endpoint for a history followed by a sublist of the offers."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestProposer.lean#L1513-L1552",
+      "relationship": "I use sumEffectiveBalances_eq_ok_iff and getValidatorsCustodyRequirement_eq_ok_iff to turn checked arithmetic on a fixed list into a condition on a natural sum. Neither lemma selects a sublist of subscription records."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Config.lean#L344-L349",
+      "relationship": "The mainnet configuration has floors 4 and 8, a cap of 128, and a unit of 32 billion Gwei. At that cap the target balance is 4096000000000 Gwei, well inside the stated range."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2103",
+      "relationship": "CustodyAdvertisementExact.result concerns arithmetic on given validator indices and the subsequent advertisement. The present theorem starts from unfiltered duty records, quantifies over order-preserving sublists, and gives an exact feasibility test. I inspected the earlier interface with pnp snap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4910",
+      "relationship": "BeaconDutyGossipSubnet.result connects a duty subscription to its gossip subnet. Here the same validator can have many duties, and the endpoint counts its balance once across an entire history."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5688",
+      "relationship": "This open proposal varies the number of groups and follows the sampled columns. My input is a budget of duty records and my output is reachability of a group count before column assignment."
+    }
+  ],
+  "research_direction": "EthLib Beacon API and PeerDAS. Determine the minimum number of additional duty records needed for a given custody requirement.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11274-L11278",
+        "title": "Beacon API committee subscriptions and custody",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "From Fulu the node uses the accumulated subscriptions and the finalized state. Unknown validators contribute zero, and a node without subscriptions uses its own floor. I ask which offered duties suffice to reach a higher count.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Preparation.lean#L155-L171",
+        "title": "The attachment list and the custody endpoint",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "subscribedValidators removes repeated indices. subscriptionsCustodyRequirement handles the empty case separately. I prove the budget criterion on this endpoint for a history followed by a sublist of the offers.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestProposer.lean#L1513-L1552",
+        "title": "Effective balances and the clamped custody count",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use sumEffectiveBalances_eq_ok_iff and getValidatorsCustodyRequirement_eq_ok_iff to turn checked arithmetic on a fixed list into a condition on a natural sum. Neither lemma selects a sublist of subscription records.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Config.lean#L344-L349",
+        "title": "Custody constants in the pinned mainnet configuration",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The mainnet configuration has floors 4 and 8, a cap of 128, and a unit of 32 billion Gwei. At that cap the target balance is 4096000000000 Gwei, well inside the stated range.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I compared the pinned SOUNDNESS.md rule, Preparation and HonestProposer with upstream pq, open EthLib work, other open Blueprints proposals and the brick catalog. I used pnp bricks for both custody functions and inspected the interface of #2103. The comparison covers those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/custody-threshold.json",
+    "reproduce": "Run pnp check research/submissions/custody-threshold.json --lean. Inspect CustodyThreshold.subscriptionsCustodyRequirement_reachable_iff, endpoint, feasible, prefix_witness and realize."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived the budget criterion, proved the ranked upper bound and the first-crossing construction, and connected both directions to the native endpoint."
+  },
+  "limitations": "The target must exceed both fixed floors. The half-range hypothesis bounds the required balance, not the registry total. It covers every above-floor target through the cap of EthLib’s mainnet configuration. No characterization is claimed beyond this range. The state is fixed, with finality supplied by the caller. This theorem compares possible inputs to the endpoint. A node must still account for every subscription it actually received. It does not prescribe dropping requests, model a changing registry, ensure that a duty is valid for gossip, or prove a guarantee about metadata advertisements or sampled columns."
+}
