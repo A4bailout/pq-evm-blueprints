@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib honest mainnet runs from Fulu keep sized states from Gloas, so the slot theorems need no sized premise (RunHypotheses.lean:363, SOUNDNESS L13658)",
+  "claim": "HonestRunsStatesSized.result, over ethereum/EthLib at the pinned commit e01e5968, with no dependency and no definition of its own in the statement. On mainnet (Config.mainnet, Preset.mainnet), take a Run of the liveness model whose steps are honest (Run.Honest, the honest block of LivenessContinuation.lean), from a first state at Fulu or later and before Gloas, under the hypotheses of Run.Honest.advanceSlotAcross_exists_ok_mainnet (HonestRunSlotSteps.lean:234) about the run: ChainHolds at the first state with the mainnet start, step and budget 2^57, a first epoch at most 2^40, the room for a block, the signers at the epoch ends of the run, and the next slot within 6500 epochs. Conjunct 1: from Gloas, the last state is sized (SszType.Sized, every count below 2^256), which is the premise sized of that theorem and of its noExit variant (:281). Conjunct 2: under the four remaining hypotheses of that theorem on the next slot (signers, epoch draws, upgrade draws, paid), the slot step from the last state succeeds with the upgrades due; neither beforePq nor sized is assumed. The argument: on mainnet Heze has the far-future epoch, so a run from before Gloas never leaves Gloas. After a block, the block checked the state root, so the state is sized. After a slot, each of the ten Gloas lists with no limit is short: ChainHolds.of_run at the last state bounds the registry plus the deposit queue by the load 2^22 and gives the registry length to the balances, flags and scores; the consolidation queue has distinct sources in the registry; the builders grow by at most 64 per block (and start below the Fulu deposit queue limit), and the blocks are at most one per slot of the 6500 epochs; ForkedPaymentFacts along the run (copying Run.paymentFacts from a Fulu start) makes each builder withdrawal owe at least 1 Gwei of a balance below 2^64, so they are at most builders times 2^64; and the partial withdrawals are those of the state before the slot, which the slot hashed (or of the Fulu state, within its limit). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "RunHypotheses.lean@e01e5968 L359-363 (docstring of StatesSized, the reason the slot theorems take the premise sized): \"From Gloas the lists that EIP-7688 makes progressive have no limit, so this stays a hypothesis.\" SOUNDNESS.md@e01e5968 L13653: \"At the last state they are the epoch, the signers, the draws and the sized state from Gloas.\" L13658: \"The mainnet form keeps as assumptions the facts of a chain at a first state from Fulu, the room for a block there, the signers, the draws, the sized state from Gloas, and the next slot within the 6500 epochs.\" The same premise and sentences stand at origin/pq f3019e95 (RunHypotheses.lean:363, SOUNDNESS L14741/L14746) and origin/master 4fad6850 (L318, L14419/L14424). Upstream sizes a state only before Gloas (BeaconState.sized_of_lt) or when its root was computed; no theorem bounds the progressive lists of a reachable Gloas state. This record is the first discharge: it bounds all ten unlimited Gloas lists on real honest runs (no hand-built state) from facts the chain already keeps, and composes the result into the mainnet slot theorem, which then also needs no beforePq. The open #5580 (another author) lists \"Gloas and later forks are not covered (their sized-state premise)\" as a limitation. Our #5112 (merged, SOUNDNESS L13619) discharges NoExitAtBoundary on honest runs, the exit condition of the noExit variant; it is not used here and leaves sized open. Duplicates checked 2026-12-24: PR searches (all states) for StatesSized, SszType.Sized, sized state, progressive lists, EIP-7688, L13653, L13658, 13653, 13658, advanceSlotAcross_exists_ok_mainnet; our runs and open PRs; e01e5968..origin/pq and origin/master; open EthLib PRs.",
+  "limitations": "Mainnet only: Heze is out of reach there, so only the Gloas field set is bounded; on a configuration that schedules Heze the PQ registration lists would need their own bound. The first state is at Fulu or later and before Gloas (mainnet today), and the run is honest and keeps the facts of a chain, as the mainnet slot theorem assumes. The other hypotheses of the slot theorem (signers, draws, paid) stay. The noExit variant gets conjunct 1 once its condition gives the signers (Run.signersAtEnds_of_noExitAtBoundary); it is not restated, to keep the statement small. StatesSized itself (Totality/Run.lean, runs of slots from any state) is not restated. SOUNDNESS L8802 (the sized state after the honest proposer's completed block, before its root is known) is not addressed. The bounds are coarse (registry 2^22, builders 2^27 + 64 per block, withdrawals 2^64 per builder); they only need to stay below 2^256.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/RunHypotheses.lean#L363",
+      "relationship": "The docstring of StatesSized gives the reason sizedness stays a hypothesis (from Gloas the progressive lists have no limit); the record discharges the premise sized of the honest slot theorems, not StatesSized itself."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13658",
+      "relationship": "The mainnet slot theorem keeps the sized state from Gloas as an assumption (also L13653). Conjunct 2 removes it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestRunSlotSteps.lean#L234",
+      "relationship": "Run.Honest.advanceSlotAcross_exists_ok_mainnet: the consumer, called in conjunct 2 with the premise sized from conjunct 1."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/ChainRun.lean#L227",
+      "relationship": "ChainHolds.of_run: gives the load, the shape, the consolidation invariant and the block count at the last state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PaymentFactsRun.lean#L152",
+      "relationship": "Run.paymentFacts: its induction is copied for a run from Fulu; ForkedPaymentFacts.chainStep, the builder debt cover and the positive withdrawals bound the builder withdrawals."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Containers/State.lean#L241",
+      "relationship": "BeaconState.sized_of_lt: sizes a state before Gloas only; this record sizes a Gloas state from the counts of its ten unlimited lists."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5112",
+      "relationship": "Our merged record discharging NoExitAtBoundary on honest runs (L13619), the exit condition of the noExit variant. Different premise; not used."
+    }
+  ],
+  "research_direction": "EthLib totality: discharge the per-state hypotheses of the honest run theorems from invariants of real runs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the run model, the honest block, the chain facts and SSZ sizing, and proves the chain, payment and upgrade lemmas used here.",
+        "priority_evidence": "RunHypotheses.lean L363 and SOUNDNESS.md L13658 state the gap open at the pin, at origin/pq f3019e95 and at origin/master 4fad6850."
+      }
+    ],
+    "discovery_basis": "A census of run hypotheses that no theorem discharges, then a search of the Proofs tree and post-pin commits by conclusion."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/honest-runs-states-sized.json",
+    "reproduce": "Run pnp check research/submissions/honest-runs-states-sized.json --lean (Policy v7, EthLib@e01e5968). The axioms of HonestRunsStatesSized.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the sizing and bounding arguments and the submission, written with Claude (Anthropic). The definitions and the chain, payment, upgrade and SSZ lemmas used are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
