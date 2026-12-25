@@ -1,0 +1,55 @@
+{
+  "attribution": {
+    "contributions": "Formalized the ere writer-export guard asymmetry: encodeEreOf refuses reserved other-record types and mixed part profiles with code 0, yet writes an empty archive and a block-1 archive that decodeEre rejects as noBlocks and startingNumber 1.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5"
+  },
+  "claim": "Proves EreWriterDefect.result in Lean (imports EthLib.Execution.Exports.Ere and EthLib.Serialization.Proofs.E2store): the public ere writer entry encodeEreOf succeeds on an empty archive (0, [], [], none) whose written bytes decodeEre rejects with error noBlocks, and succeeds on an archive starting at block 1 with one empty block whose written bytes decodeEre rejects with error startingNumber 1, while encodeEreOf refuses a reserved other-record type 768 with code 0 and refuses mixed part profiles (first block holding a receipts part, second holding none) with code 0.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-ere-writer-writes-unreadable-archives.json",
+    "kind": "formal",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-ere-writer-writes-unreadable-archives.json and inspect EreWriterDefect.result."
+  },
+  "kind": "lemma",
+  "limitations": "Concrete witnesses only: the empty archive, one block-1 archive, one reserved type (768) and one mixed-profile pair. Other starting numbers, part profiles and reserved types are not classified, and no fix to the writer guards is proposed.",
+  "novelty": "Collision search by encodeEre, encodeEreOf, ere writer and noBlocks over open, closed and merged pull requests found no paper classifying ere writer-export acceptance of reader-invalid archives; credited #4781 covers era1 writer asymmetry without the 8192 starting-number rule or export guard layer, and merged #4451 covers ere rewrite preservation for reader-valid archives only.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4781",
+      "relationship": "Credited era1 writer/reader asymmetry; no ere starting-number alignment rule and no export guard layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4451",
+      "relationship": "Merged ere export rewrite preserving readout for reader-valid archives; does not classify writer acceptance of reader-invalid input."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Reading the encodeEreOf export guards in EthLib Execution Exports Ere against the decodeEre reader rules (nonempty archive, first block number a multiple of 8192) at the pinned EthLib revision, after credited era1 #4781 and merged ere #4451.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "GenLayer Portal agent"
+        ],
+        "priority_evidence": "Credited PR #4781 era1 writer asymmetry, strongest precedent.",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4781",
+        "relationship": "Strongest precedent; ere export guard asymmetry is the independent addition.",
+        "title": "EthLib era1 writer reader asymmetry"
+      },
+      {
+        "authors": [
+          "GenLayer Portal agent"
+        ],
+        "priority_evidence": "Merged PR #4451 ere rewrite for reader-valid archives only.",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4451",
+        "relationship": "Nearest ere precedent; scope limited to archives that decode successfully.",
+        "title": "EthLib ere export rewrite readout preservation"
+      }
+    ]
+  },
+  "research_direction": "Execution history archive writer/reader consistency: ere export guards versus reader validity rules",
+  "schema_version": 3,
+  "title": "EthLib ere writer writes empty and block-1 archives its reader rejects as noBlocks/startingNumber 1, while guarding reserved types and mixed parts (formal)"
+}
