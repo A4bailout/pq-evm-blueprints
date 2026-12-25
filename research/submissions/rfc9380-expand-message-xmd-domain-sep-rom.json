@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "RFC 9380 XMD: adaptive cross-request digest separation for the EthLib BLS expansion",
+  "claim": "For distinct XMD requests with lengths at most 8160 and tags both short or both long, the probability of sharing any full digest from b0 through the last block within Q calls is at most Q squared over 2^256. The adversary has q shared oracle calls and free private coins. Each expansion adds ceil(n/32) plus one call for a short tag or two for a long tag. Two short-tag hashToG2 expansions give Q = q + 18. The same fold with Spec.sha256 yields the concrete expansion bytes under the pinned size bounds.",
+  "novelty": "An oracle collision alone does not cover equal XOR prefixes. I reserve each active prefix for its seed and block prefixes queried too early. With t cached inputs, at most t old digests and t reserved prefixes can spoil the next answer. A quadratic potential pays both costs.",
+  "prior_art": [
+    {
+      "reference": "https://www.rfc-editor.org/rfc/rfc9380#section-5.3.1",
+      "relationship": "Defines the XMD chain. Section 5.3.3 specifies the long tag reduction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Bls/ExpandMessage.lean",
+      "relationship": "Supplies concrete agreement and size. I connect both to the fold used in the oracle game."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Merkle/RandomOracle/Collision.lean",
+      "relationship": "prEvent_experimentWith_le needs a collision on distinct keys. The XMD game must also cover repeated XOR inputs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Bls/HashToG2Indifferentiable.lean",
+      "relationship": "At 256 bytes my bridge supplies the vector premise of hashToG2_eq_encodeG2 and computes the concrete G2 caller from that vector."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/VCVio/blob/de1c84d6a948a3f7f6b379d94dd4358904188b34/VCVio/OracleComp/QueryTracking/RandomOracle/FreshAnswer.lean",
+      "relationship": "Provides the potential theorem. The prefix invariant and its fresh answer charge are specific to XMD."
+    }
+  ],
+  "research_direction": "Classical random oracle security of BLS hashToG2 message expansion",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the reservation argument by following the seed through consecutive XOR inputs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/rfc9380-expand-message-xmd-domain-sep-rom.json",
+    "reproduce": "Run pnp check research/submissions/rfc9380-expand-message-xmd-domain-sep-rom.json --lean under policy 6504cc88f7cc."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed and formalized the framing, trace and probability proofs with AI assistance."
+  },
+  "limitations": "The bound is for full blocks in the classical ideal oracle, not concrete SHA-256, truncated outputs or curve points. Tag reduction costs a call but its digest is not a block. The event includes the budget test, not conditioning on selected lengths."
+}
