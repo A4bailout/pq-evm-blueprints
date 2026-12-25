@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Slashing before or after EthLib's EIP-7732 payment step: both orders succeed together and differ exactly in the slashed proposers' released builder payments",
+  "claim": "Theorem SlashingPaymentStep.slashing_payment_step_commutator over EthLib@e01e5968, for every fork from Gloas through PQ, every config, every preset with a positive payment quorum (mainnet and minimal have one, by EthLib's paymentQuorumPositive_presets), every state, and every finite list of slashings run by slashValidator, each with any optional whistleblower. Compare two orders: slash, then run the epoch step processBuilderPendingPayments; or run that step, then slash. (1) One order succeeds exactly when the other does. (2) When they succeed, the two states are equal in every field except the queue of builder withdrawals. (3) Slashed first, the queue gains, in order, the withdrawals of the previous epoch's payments whose weight reaches the quorum and whose proposer is not in the list; paid first, it gains every payment that reaches the quorum. The quorum is the one of the starting state in both orders. (4) In both orders the payments of the current epoch for blocks of the listed proposers become the payment of no bid. (5) The two orders give the same state exactly when no payment of the previous epoch that reaches the quorum is for a block of a listed proposer. So the epoch step is the exact cut-off: a slashing on its near side cancels a builder payment that has already reached the quorum, and one on its far side cancels nothing in that epoch's batch.",
+  "novelty": "No EthLib theorem and no record found relates a slashing to the epoch payment step. EthLib proves that a slashing empties the payments of the slashed proposer (slashValidator_payments) and what the payment step does to a given state (processBuilderPendingPayments_spec); nothing compares the two orders. Three facts are needed beyond those: slashValidator never reads the two builder payment fields, with its errors, so its run can be moved past the payment step (exit queue, churn, slashings vector, proposer lookup and three balance writes); the total active balance, and so the quorum, stays through any list of slashings, although each one sets an exit epoch (EthLib has the total for a whole block); and a cancelled payment has weight 0, so it is never released at a positive quorum. The result is an exact commutator with an iff for when it vanishes, not a normal form of one function. The function cancelProposerPayments is in no credited or open statement found.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Mutators.lean",
+      "relationship": "slashValidator and cancelProposerPayments, the operation studied."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/BuilderPayments.lean",
+      "relationship": "processBuilderPendingPayments, releasedPayments and shiftPayments, the epoch step studied."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Mutators.lean",
+      "relationship": "slashValidator_payments: a slashing empties the payments of the slashed proposer. One operation, no epoch step."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PaymentRelease.lean",
+      "relationship": "PaymentRelease.of_cancel: a step that only empties payments releases none. It does not compare orders or name the lost withdrawals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/638",
+      "relationship": "Credited: when the payment step commutes with the effective-balance refresh of the same epoch. That is another pair of operations, and no slashing."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+      "relationship": "Specifies the pending payments, the quorum and the cancellation on a slashing. It does not state the order comparison."
+    }
+  ],
+  "research_direction": "Order of slashings and epoch steps in EIP-7732 builder payments",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "A coverage map of EthLib's consensus modules against all merged and open records showed cancelProposerPayments in no statement. The agent asked what a slashing changes when it lands on either side of the epoch payment step, and proved the exact difference. Checked merged records, 875 open PRs, rejected titles and EthLib's proofs on 2026-12-23, with the open list refreshed after the proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slashing-builder-payment-step-commutator.json",
+    "reproduce": "pnp check research/submissions/slashing-builder-payment-step-commutator.json --lean at the declared track pin (EthLib@e01e5968)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-6",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found the question from a coverage map and proved the theorem."
+  },
+  "limitations": "(1) The payment step is taken alone: the other stages of processEpoch that run before it are not composed in, and they can change the quorum. (2) The list holds calls of slashValidator; the checks of the slashing operations of a block, which decide who is slashed, are not part of the statement. (3) The errors of the two orders can differ when both fail. (4) A preset built by hand with a zero quorum is excluded: there an emptied payment is released with amount 0. (5) A builder payment settled earlier through the parent payload is already out of the pending payments, and no slashing reaches it."
+}
