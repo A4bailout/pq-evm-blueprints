@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib SOUNDNESS L7428/L7436: honest stores read one vote state and one target, so gossip's reads hold at any honest includer, or HonestCollision",
+  "claim": "GossipAggregateCrossStore.result, over ethereum/EthLib at the pinned commit e01e5968, with no dependency and no definition of its own in the statement. Take an Execution of honestForkChoice (the network model of ForkChoice/HonestDuties.lean) where every honest validator starts from the store of one anchor (getForkchoiceStore), and a time bound last. Either HonestCollision last holds (two honest stores by then hold different blocks at one root, BlockAgreement.lean:477), or both conjuncts hold. Conjunct 1: for the stores of honest u after n and honest w after k events, both by last, and any root that the second holds a block at, the second reads every vote state the first reads (blockStateAtEpoch, any signature checks, any epoch) and every checkpoint block the first reads (getCheckpointBlock, any epoch). Conjunct 2: from Electra to before PQ, if gossip accepts a signed aggregate at the first store (validateAggregateAndProof with the BLS checks) and the second holds the voted block, then both read one vote state for it, and the second reads the aggregate's target root as the checkpoint block of the voted block at the target epoch. These are the premises voteState and voteTarget of Store.ReachableAt.onChainAggregate_checks_of_gossip_of_ancestor (OnChainAggregateStore.lean:125) and Store.ForwardReachableWith.onChainAggregate_checks_of_gossip_of_target (:229) at any honest includer that holds the voted block (for the second theorem, in an execution with the BLS checks); and since every gossip store reads the includer's state, their premise accepted with one common state holds too. The argument: a vote state reads only the held state of the voted block (Handlers.lean:537), a reachable store holds a state of the anchor's fork for each held block, and Execution.blockStates_eq makes those states equal unless honest stores collide. A checkpoint read in a store from the anchor ends at a held block, so never below the anchor block; this discharges the epoch premise of the upstream walk transport Store.getCheckpointBlock_of_same_blocks. Gossip's own target check is read out of acceptance (validateAggregateInCommittee_eq_accessors, voteOutcome, voteAncestryOutcome). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "SOUNDNESS.md@e01e5968 L7427-7428: \"Gossip reads each aggregate at its own store, which the theorem does not assume built by the handlers, and no theorem shows that two stores give the same state for one vote.\" L7435-7436: the target-root check \"for the voted block, gossip made that check at its own store, so this premise is of the same kind\". Both are still open at origin/pq (L8002) and origin/master (L7865). Upstream proves agreement of honest stores for cached checkpoint states (Execution.targetStates_eq_or_collision, BlockAgreement.lean:414) and transports checkpoint reads between reachable stores (Store.getCheckpointBlock_of_same_blocks, Store.getCheckpointBlock_of_shared_origin); nothing transfers the vote state gossip reads to another store, and no theorem gives an includer gossip's target check. Upstream #7115 (post-pin) lifted the on-chain aggregate theorems to PQ and kept both premises. This record proves the two-store theorem the gap asks for and reads gossip's target check out of acceptance, so both store premises hold at an honest includer. luclu's #4969 (merged) transports the finalized checkpoint read to honest heads. Here the checkpoint half follows upstream's walk transport, with its epoch premise derived as upstream does; the new parts are the vote-state transfer between honest stores and gossip's target check read out of acceptance. Our #4220 (merged, L7402-7460) and #5507 (open, L7470) are about joining and canonical votes; luclu's #5625 (open, L7440-7442, L7473) carries votes across upgrades. None removes a store premise; none is used. Duplicates checked 2026-12-24: PR searches for L7428, L7435, L7436, two stores, cross-store, onChainAggregate, blockStateAtEpoch, voteState, getCheckpointBlock, HonestCollision; our runs and open PRs; e01e5968..origin/pq and origin/master since 12-19 by conclusion.",
+  "limitations": "The record states the premises, not the composed checks: the export closure of Store.ReachableAt.onChainAggregate_checks_of_gossip_of_ancestor alone (7.09M lines) runs the nanoda kernel out of memory at 8 GB, so no record that calls it passes the verifier at this pin; plugging conjunct 2 into it is direct (it was built and type-checks). The includer must hold the voted block; the first store theorem's walk premise gives it, the second theorem does not need it otherwise. The includer's own premise on the parent of the including block (parentTarget, walks that meet) stays: it is local to one store. Conjunct 2 is from Electra to before PQ, the range of the two store theorems at the pin. The collision disjunct is upstream's HonestCollision, not a hash-collision bound. All stores are honest stores of one execution, within one time bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7428",
+      "relationship": "The gap sentence closed here: no theorem shows that two stores give the same state for one vote. L7436 names the target check of the same kind, also discharged."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/OnChainAggregateStore.lean#L125",
+      "relationship": "The two store theorems (L125, L229) whose premises voteState, voteTarget and accepted conjunct 2 gives at an honest includer."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockAgreement.lean#L414",
+      "relationship": "Execution.targetStates_eq_or_collision: the agreement-or-collision pattern for cached checkpoint states. This record applies it to vote states and checkpoint reads."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockAgreement.lean#L483",
+      "relationship": "Execution.blocksAgree_or_collision and HonestCollision (L477): the dichotomy and the collision predicate of the conclusion. Execution.blockStates_eq (L161) is used too."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockStates.lean#L958",
+      "relationship": "Store.getCheckpointBlock_of_same_blocks: the walk transport, which needs the epoch start at or after the anchor block; this record derives that from the first store's read."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Gossip/Attestation.lean#L1253",
+      "relationship": "AggregateChecksPass.of_accept and validateAggregateInCommittee_eq_accessors (L921): used to read the vote state and the target check out of acceptance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4969",
+      "relationship": "luclu, merged: cross-store finalized checkpoint read at honest heads. This record transports any checkpoint read and vote states, for gossip's premises."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4220",
+      "relationship": "Our merged record joining gossip-accepted aggregates into one attestation at PQ (L7402-7460). Different gap; not used."
+    }
+  ],
+  "research_direction": "EthLib fork choice: discharge per-store premises of gossip-to-block theorems from the agreement of honest stores",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines gossip, the store, the network model and HonestCollision, and proves the agreement, walk and gossip lemmas used here.",
+        "priority_evidence": "SOUNDNESS.md L7428 states the gap open at the pin, at origin/pq f3019e95 and at origin/master 31d8be66."
+      }
+    ],
+    "discovery_basis": "A census of SOUNDNESS gap sentences at the pin, then a search of the Proofs tree and post-pin commits by conclusion."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gossip-aggregate-cross-store.json",
+    "reproduce": "Run pnp check research/submissions/gossip-aggregate-cross-store.json --lean (Policy v7, EthLib@e01e5968). The axioms of GossipAggregateCrossStore.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the cross-store and target-check arguments and the submission, written with Claude (Anthropic). The definitions, the agreement, walk and gossip lemmas used are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
