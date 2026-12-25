@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib EIP-1186 proof walk fuel exact: no walk runs out iff its budget exceeds the path, so verifyProof and the eth_getProof check never return the fuel error",
+  "claim": "EthLib checks an EIP-1186 Merkle proof with walk (Execution/Trie/Proof.lean L128), a recursion on a budget whose exhaustion returns .missingNode none. Its source comment (L130-132) says: \"Why fuel: each call either returns or consumes at least one nibble of `path`. So a budget of one more than the length of `path` never runs out.\" The doc of ProofError.missingNode (L34) says: \"The hash is none only when a walk runs out of its budget, which no walk does.\" verifyProof gives the walk the budget path.length + 1. No theorem of the pinned library states either claim for proofs that are not honest. TrieProofFuel.result proves, for every hash function:\n(1) exactness: for paths of n nibbles, walk hash fuel node path proof is never .error (.missingNode none), for every node, path of length n and proof, if and only if n < fuel;\n(2) budget independence: two budgets above the length of the path give the same walk, result and nodes left over;\n(3) verifyProof hash root secured key proof is never .error (.missingNode none), for every root, secured flag, key and proof;\n(4) AccountProof.verify, the check of a whole eth_getProof answer against a state root (Execution/State/AccountProof.lean L233), never fails with .account (.missingNode none) nor with .slot i (.missingNode none), for every answer and index i.\nProof. decodeNode never yields an extension with an empty run of nibbles: its emptyExtension check (L81) rejects it, so every recursive call of walk consumes at least one nibble. resolve fails only with .missingNode (some digest), .hashMismatch, .rlp or .invalidReference, never with .missingNode none. Induction on the budget then gives the direction from n < fuel, and (2) by the same induction. For the converse, a chain of fuel branches held inside their parents, each with the next one in all sixteen places and an empty value, decodes as branches and resolves with no proof node, so a walk with a budget of at most n runs out on the path of n zero nibbles. Parts (3) and (4) follow through resolve, verifyAccount, verifySlot, verifySlots and verifyAbsentSlots, whose other errors carry their own constructors. Definitions are used unchanged; the bundle proves facts about them through private copies equal by definition.",
+  "novelty": "The pinned library proves the walk only on honest proofs: walk_honest (Execution/Proofs/Trie/Proof.lean L805) needs a proof built by proofBelow and a budget above the path, and verifyProof_getProof (L1026) is completeness for the proof that getProof builds. verifyProof_sound and the binding theorems (SOUNDNESS.md L3578-3612) treat proofs that verify. None states what the walk returns on every other input, so the two source claims above stay comments. Credited pr-5198 (650) proves the same kind of claim for another function, the snap range check checkSubtree and verifyRange (Execution/Trie/Range.lean), whose budget is the length of the first end plus two; it does not touch walk or verifyProof. Credited pr-1392 (900) classifies the first failure of eth_getProof answers with the trie-proof error as one opaque class; it does not say which ProofError can occur. Credited pr-4062 (225) characterizes the JSON readers of the answer; it leaves the trie check out. Searched 24 Dec 2026, 13:33 to 13:38 UTC: the titles of the evidence index (3,774 entries, every status), the full text of the 1,242 merged records and of the 3,591 records that the heads of pull requests #1000 to #5711 add to them, for missingNode, verifyProof, eth_getProof, fuel and budget. No record states the budget of walk or says that verifyProof never returns .missingNode none. The one record on the budget of a trie check is pr-5198; fuel frontiers of other functions (credited pr-4312, the Engine chain walk; credited pr-4205, the DNS discovery walk) are in other modules.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Trie/Proof.lean#L128",
+      "relationship": "walk (L128), with the comment of L130-132 that part (1) proves exact, decodeNode (L72) with its emptyExtension check (L81), resolve (L99) and verifyProof (L199). All are used unchanged in the statement or the proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Trie/Proof.lean#L34",
+      "relationship": "The doc of ProofError.missingNode: 'The hash is none only when a walk runs out of its budget, which no walk does.' Parts (3) and (4) prove it for verifyProof and for the eth_getProof check."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/State/AccountProof.lean#L233",
+      "relationship": "AccountProof.verify (L233) with verifyAccount (L159), verifySlot (L185), verifySlots and verifyAbsentSlots: the check of an eth_getProof answer, the entry point of part (4)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Trie/Proof.lean#L805",
+      "relationship": "walk_honest (L805) and verifyProof_getProof (L1026): the walk on honest proofs only, with the budget as a hypothesis. decodeNode_branch (L183) and unencoded are used to build the chain of part (1)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L3578",
+      "relationship": "The Merkle Patricia Trie section (L3578-3747), with the binding and soundness of proofs that verify at L3578-3612. No line of the file treats the budget of walk or the error .missingNode none."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5198",
+      "relationship": "Credited 650: the fuel of the snap range check (checkSubtree, verifyRange in Execution/Trie/Range.lean) is exact and verifyRange never returns its fuel error. Same kind of claim on another function and budget; this record treats walk, verifyProof and AccountProof.verify. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1392",
+      "relationship": "Credited 900: first-failure classification of the eth_getProof check, with the error of the trie proof as one class. Part (4) says which error of that class never occurs. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4062",
+      "relationship": "Credited 225: exact characterization of the EIP-1186 JSON readers accountProofOfJson and storageProofOfJson; it does not re-prove the trie check. Not used."
+    }
+  ],
+  "research_direction": "EthLib Merkle proof check: the budget claim of Trie/Proof.lean proved exact for every input, and carried to verifyProof and AccountProof.verify",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Trie/Proof.lean",
+        "title": "EthLib Execution Trie Proof",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The pinned check of a Merkle proof: walk, its budget and the comments that state the claim are the objects of the theorem.",
+        "priority_evidence": "EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c, which the track pins, is public before this record was written. Claimed here: the exact budget of walk on every input, the budget independence, and their transfer to verifyProof and AccountProof.verify, with their Lean proof."
+      }
+    ],
+    "discovery_basis": "The source comments of Trie/Proof.lean (L34, L130-132) state the claim with no theorem. Search limits are in the novelty field."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip1186-proof-walk-fuel-budget-exact.json",
+    "reproduce": "pnp check research/submissions/ethlib-eip1186-proof-walk-fuel-budget-exact.json --lean on the pinned Policy v7 verifier. Selected theorem: TrieProofFuel.result; no dependencies; 2 imports (EthLib.Execution.State.AccountProof, EthLib.Execution.Proofs.Trie.Proof). A run of scripts/verify_full_lean.py in the official image (protocol da044c0f, image open-math-full-lean-v7@sha256:25ea569a, policy 6504cc88, EthLib@e01e5968) on 24 Dec 2026 passes all six checkers, with axioms propext, Classical.choice, Quot.sound and no definition of its own in the statement. Rendered statement 3,132 bytes; with the site's intake probe on at its default budget the statement has 4 parts and none falls."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Written and checked by an AI coding agent (Claude Code, model claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, the contributor of record. Ours: the choice of the target, the duplicate checks, the statement, the induction on the budget, the chain of inline branches for exactness, and the transfer to the eth_getProof check. Definitions and the public theorems used come unchanged from ethereum/EthLib@e01e5968 (CC0-1.0)."
+  },
+  "limitations": "(1) It is about EthLib's specification, for every hash function; no client was run. (2) Part (4) rules out only the error of a spent budget; the other errors of the check are classified by credited pr-1392. (3) The chain of part (1) nests branches inside their parents beyond the 32-byte size of an inline node; EthLib does not check that size (resolve, L102-106), and part (1) is over every node, so the bound is exact for walk as defined. verifyProof gives a budget above the path, where parts (2) and (3) apply. (4) The export eth_trie_verify_proof (Execution/Exports/Trie.lean L81) calls verifyProof but is not in the statement. (5) No defect is claimed: the comments are right, and this record proves them."
+}
