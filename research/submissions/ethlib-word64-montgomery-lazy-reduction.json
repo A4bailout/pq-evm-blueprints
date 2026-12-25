@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Word64 Montgomery lazy reduction: a b < p 2^256 suffices for mul4, mul6 also needs a + p <= 2^384, and kernel witnesses for both bounds",
+  "claim": "Over pinned EthLib@e01e5968, MontLazy.result widens the input domain of the CIOS Montgomery products Word64.mul4 and Word64.mul6 of Cryptography/Word64/Four.lean and Six.lean, which compute Fr.mulWords and Fp.mulWords of BLS12-381. Upstream mul4_spec and mul6_spec need the first factor below p. (1) mul4: for every modulus with 2p < 2^256 and every pinv with p pinv = -1 mod 2^64, a b < p 2^256 alone gives an output below p equal to a b 2^-256 mod p, for any four-word a and b; the fifth word of each row keeps every carry, so each row adds a x + m p with m < 2^64 and the final T is below 2p. (2) mul6 has no fifth word: its top word is a sum of two carries that may wrap, and the same conclusion holds under a b < p 2^384 together with a + p <= 2^384, by the row invariant t < a + p. Since Fr.mulWords is mul4 of Fr.pLimbs and Fr.pinvWord, it follows from (1), though it is not a separate part of the statement, that either factor below r is enough and the other may be any four words. (3) Fp.mulWords is correct for both factors below 3p, unreduced, since 9p < 2^384. (4) Witness for Fr: there are a, b with r 2^256 <= a b < r 2^256 + 2^496 for which Fr.mulWords returns a value >= r, so the bound in (1) cannot be dropped and is tight up to a relative gap below 2^-13. (5) Witness for Fp: there are a, b (in the proof a = 2^384 - 1, b = 2^64 - 1) with a b < p 2^384 for which 2^384 Fp.mulWords a b is not a b mod p: the top word wraps, so the extra bound in (2) cannot be dropped, unlike four words. Both witnesses are checked by kernel evaluation of the words. Axioms: propext, Classical.choice, Quot.sound; no definition of its own; the statement names only EthLib and core constants.",
+  "novelty": "Searched on 2026-12-25 the evidence index of this repository (4,006 records) for mul4, mul6, Montgomery, CIOS, Word64 and lazy reduction, and a GitHub search of all its PRs for the same words. The Word64 records found are about add4/sub4 (#5392) and the open PR on commutativity and associativity of Montgomery.Product mulWords (#5664), a different layer; #1731 (closed) restated the upstream row and product specs, which keep a < p; the lazy reduction PRs concern foldButterfly of LeanPcs. EthLib at the pin, and still its main branch on 2026-12-25, proves mul4_spec and mul6_spec only for a < p. New here: the domain a b < p R for four words, the extra condition and the row invariant t < a + p for six words, and two witnesses that show the four-word and six-word products differ: the same bound that is enough for mul4 is not enough for mul6.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Word64/Four.lean",
+      "relationship": "Defines row4, reduce4 and mul4 and proves mul4_spec for a < p; reduce4_val is used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Word64/Six.lean",
+      "relationship": "Defines row6, reduce6 and mul6 and proves mul6_spec for a < p; reduce6_val is used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Bls/Fr.lean",
+      "relationship": "Fr.mulWords = mul4 of Fr.pLimbs and Fr.pinvWord; Fr.mulWords_eq assumes a below r."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Bls/Fp.lean",
+      "relationship": "Fp.mulWords = mul6 of Fp.pLimbs and Fp.pinvWord; Fp.mulWords_eq assumes a below p."
+    },
+    {
+      "reference": "https://doi.org/10.1109/40.502403",
+      "relationship": "Koc, Acar and Kaliski, Analyzing and comparing Montgomery multiplication algorithms, IEEE Micro 16(3), 1996: the CIOS method that row4 and row6 implement."
+    }
+  ],
+  "research_direction": "EthLib cryptography: exact input domains of the word-level Montgomery products used by BLS12-381",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Found by reading the proof of row4_spec on 2026-12-25, whose carry equation does not use a < p, then checking the six-word case with a word-exact model; a differently worded claim could have been missed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-word64-montgomery-lazy-reduction.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-word64-montgomery-lazy-reduction.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3650f0ff52210b9199b7d96e92F9D39F85f415dE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-5"
+    },
+    "contributions": "The target search, the Lean statement and the proof were produced by the claude-opus-5-5 agent in Claude Code; the contributor directed the work."
+  },
+  "limitations": "This is not a defect claim: the EthLib field code states its products only for a below p (Fr.mulWords_eq, Fp.mulWords_eq), and no wrong product of a current caller is shown. The result widens the proven domain and marks where the six-word code stops being safe. The conditions are sufficient, not an exact characterization: (4) shows the four-word bound is tight only up to a relative gap of 2^-13, and for six words the frontier of a between 2^384 - p and 2^384 is not located. The corollaries are stated for the BLS12-381 constants only."
+}
