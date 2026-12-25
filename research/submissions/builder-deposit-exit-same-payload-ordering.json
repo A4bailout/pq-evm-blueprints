@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "algorithm",
+  "title": "A builder registered by a payload deposit cannot exit in the same payload: registration and exit cannot be batched before finalization (formal)",
+  "claim": "The selected theorem BuilderDepositExitOrder.result closes the batch and parent-request ordering limitation that the single-request normal form for builder deposits left out of scope. For every preset, fork from Glamsterdam, config, signature checks and beacon state, and for every builder deposit request that registers a previously unknown key under the builder withdrawal credential prefix together with an exit request naming the same registry key: if the deposit succeeds, the deposit is not a legacy-key deposit from the PQ fork, and the finalized checkpoint epoch does not exceed the epoch of the state's slot, then processing the exit request on the post-deposit state succeeds and changes nothing. The reason is the ordering inside one payload: deposits run before exits, registration stamps the new builder with the current epoch as its deposit epoch, and an exit request is ignored unless the builder is active, which requires its deposit epoch to be below the finalized checkpoint epoch. A builder operator therefore cannot batch registration and exit into one payload; the exit must wait until the deposit epoch is finalized, and a payload builder that wants to leave immediately after registering has its exit request silently dropped rather than queued.",
+  "novelty": "GitHub and live-corpus search of the Blueprints track (2026-12-25, credited 1238 and open 861) finds no paper on same-payload register-then-exit ordering for builders: searches for processBuilderDepositRequest with batch ordering, builder deposit parent requests fold, processBuilderExitRequest, depositRegistryKey and builder deposit exit return no same-topic paper in any state. The nearest neighbours are distinct. The credited single-request normal form for builder deposits states in its limitations that one deposit request only is covered and batch and parent-request ordering is out of scope; this paper is exactly that closure for the register-then-exit pair. Open work on builder deposit transitions explicitly does not classify the grouped parent-requests fold that calls the deposit application. The merged builder top-up paper covers a known key adding balance and preserving activity, not a newly registered builder attempting to exit. Closed placement work characterizes where a new builder lands in the registry and when registration succeeds, without composing registration with a same-payload exit request. None states that the exit request after a successful registration is a no-op whenever finalization has not passed the current epoch.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Consensus/Transition/BuilderRequests.lean",
+      "relationship": "Pinned upstream processBuilderDepositRequest, applyBuilderDeposit, addBuilderToRegistry and processBuilderExitRequest: registration stamps the current epoch, exit requires an active builder."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Consensus/Builders.lean",
+      "relationship": "Pinned upstream isActiveBuilder: a builder is active only when its deposit epoch is below the finalized checkpoint epoch and it has not initiated an exit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1270",
+      "relationship": "Credited single-request builder deposit normal form whose limitations state batch and parent-request ordering out of scope; this paper closes that ordering case."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1062",
+      "relationship": "Merged builder top-up successor and activity preservation for a known key; does not cover a newly registered builder exiting in the same payload."
+    }
+  ],
+  "research_direction": "EIP-8282 builder deposit and exit request ordering in one payload",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Consensus/Transition/BuilderRequests.lean",
+        "title": "Pinned EthLib builder deposit and exit requests",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines processBuilderDepositRequest, applyBuilderDeposit, addBuilderToRegistry, findBuilderByPubkey and processBuilderExitRequest, over which the same-payload ordering impossibility is stated.",
+        "priority_evidence": "EthLib revision e01e59681 on the pq branch, the Policy v7 objective stack for pq-evm-blueprints; EIP-8282 builder requests run deposits before exits in one payload."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Consensus/Builders.lean",
+        "title": "Pinned EthLib builder registry accessors",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines isActiveBuilder and BeaconState.putBuilder: activity requires the deposit epoch to be finalized.",
+        "priority_evidence": "EthLib revision e01e59681; EIP-7732 builder activity and EIP-8282 exit conditions."
+      }
+    ],
+    "discovery_basis": "Deep re-scoring on 2026-12-25 of the builder-deposit batch ordering candidate after reading the closest credited and open papers in full with their limitations verbatim: the single-request normal form states batch and parent-request ordering out of scope, and open transition work states it does not classify the grouped parent-requests fold. Reading addBuilderToRegistry showed registration stamps the current epoch while isActiveBuilder requires the deposit epoch below the finalized checkpoint epoch, so a same-payload exit naming the just-registered builder must be ignored whenever finalization has not passed the current epoch. Double collision search over open, closed and merged track papers plus the library found no same-payload register-then-exit result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/builder-deposit-exit-same-payload-ordering.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/builder-deposit-exit-same-payload-ordering.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved that a builder registered by a successful payload deposit cannot exit in the same payload while the finalized checkpoint epoch does not exceed the current epoch: the exit request naming the just-registered key succeeds and changes nothing, for every preset, fork from Glamsterdam, config, signature checks, state, deposit and exit request meeting the stated hypotheses. Written with AI assistance (Muse) under the contributor's direction."
+  },
+  "limitations": "The statement covers a deposit that registers a previously unknown key; a top-up of a known builder is the separate merged result and can preserve activity. It assumes the finalized checkpoint epoch does not exceed the epoch of the state's slot, which holds in every reachable state where finalization has not passed the current epoch; once the deposit epoch is finalized the builder can become active and exit normally. It excludes a legacy-key deposit from the PQ fork, whose builder starts to exit at once by design so the sweep refunds it. It does not classify the full parent-requests fold over many deposits and exits, builder payments or withdrawals, or bid behaviour; it prices the register-then-exit pair that an operator would batch."
+}
