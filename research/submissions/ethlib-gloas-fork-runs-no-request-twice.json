@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Across the Gloas fork no execution request runs twice: the first Gloas block carries none, or its request roots give a SHA-256 collision",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibGloasForkRequestsOnce.result proves the following. Take the state that the upgrade to Gloas makes from a Fulu state, or that state after any slots with no block. Let a Gloas block pass processBlock on it. Then the bid of the block builds on the latest payload of Fulu, so the block runs the parent payload step for a parent of Fulu. Yet the block carries no execution request of any type, and that step writes one availability bit, at the slot of the latest Fulu block, and leaves the rest of the state as it is. The only other case is a SHA-256 collision, which a search over two hash trees finds: that of the carried requests and that of no requests. This holds for every configuration, preset, signature check and execution engine.",
+  "novelty": "Until Fulu a block runs the execution requests of its own payload. From Gloas a block runs those of its parent. So at the fork the last Fulu payload could be read by both rules, and its deposits, withdrawals and consolidations could run a second time. The upgrade guards against this only by one root that it writes in the latest bid. The first Gloas block cannot avoid that step: its bid must build on the latest payload, which makes its parent count as full. EthLib has theorems on the fields that the upgrade writes, and separate theorems on the parent payload step from a given bid. No theorem joins the two into a fact on the first Gloas block, and SOUNDNESS.md does not mention it. The proof also shows that no builder payment appears: the payment window stays empty through any slots and epochs with no block, and the bid of the upgrade has no value.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Upgrade.lean",
+      "relationship": "Proves which payment fields and block hashes the upgrade to Gloas writes. This proof starts from them and carries them to the first block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3134",
+      "relationship": "Closed: the stages of upgradeToGloas in order, with the carried fields. It stops at the upgraded state and does not speak of a block after it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1228",
+      "relationship": "Merged: from PQ a block on a full Gloas parent is refused because its requests are hashed in the form of Heze. It is about another fork and a refused block, not about requests run again."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2751",
+      "relationship": "Merged: when the parent is empty, the parent step passes only without requests. At the first Gloas block the parent always counts as full, which is the case proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/557",
+      "relationship": "Merged: the first PQ block discards the PQ registrations of the last Heze payload. That is a loss of requests at a later fork, not a repeat at Gloas."
+    }
+  ],
+  "research_direction": "Shows that moving execution requests from the block to its child at Gloas cannot run the requests of the last Fulu payload a second time.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for upgradeBidToGloas, upgradeToGloas, first Gloas block, processParentExecutionPayload, parentExecutionRequests, executionRequestsRoot, root of no requests and requests run twice, and the current SOUNDNESS.md of EthLib. The nearest hits are 3134, 1228, 2751 and 557. None follows the requests across the fork from Fulu to Gloas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/ParentPayload.lean",
+        "title": "EthLib, the step of the parent payload",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines processParentExecutionPayload, which runs the requests of the parent when their root is the one in the latest bid."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for upgradeBidToGloas, upgradeToGloas, first Gloas block, processParentExecutionPayload, parentExecutionRequests, executionRequestsRoot, root of no requests and requests run twice, and the current SOUNDNESS.md of EthLib. The nearest hits are 3134, 1228, 2751 and 557. None follows the requests across the fork from Fulu to Gloas.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Upgrade.lean",
+        "title": "EthLib, the upgrades of the state",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines upgradeToGloas, which writes a latest bid with the root of no requests."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for upgradeBidToGloas, upgradeToGloas, first Gloas block, processParentExecutionPayload, parentExecutionRequests, executionRequestsRoot, root of no requests and requests run twice, and the current SOUNDNESS.md of EthLib. The nearest hits are 3134, 1228, 2751 and 557. None follows the requests across the fork from Fulu to Gloas.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Moves the payload and its execution requests out of the block, so that the next block runs them."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for upgradeBidToGloas, upgradeToGloas, first Gloas block, processParentExecutionPayload, parentExecutionRequests, executionRequestsRoot, root of no requests and requests run twice, and the current SOUNDNESS.md of EthLib. The nearest hits are 3134, 1228, 2751 and 557. None follows the requests across the fork from Fulu to Gloas."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gloas-fork-runs-no-request-twice.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gloas-fork-runs-no-request-twice.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It covers the first Gloas block after the upgrade from Fulu, on the upgraded state or after slots with no block at Gloas, not a run that reaches Heze before that block. It is about blocks that pass, and does not show that such a block exists. It does not prove that the last Fulu block ran its own requests, which is the rule of that fork. The collision case is stated, not excluded, as for any result on roots."
+}
