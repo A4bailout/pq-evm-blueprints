@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Pinned EthLib Fusaka reserve-regime trajectory: exact quotient-slope growth, finite horizon, sharp freeze frontier",
+  "claim": "Over pinned EthLib@e01e5968, at a fixed Fusaka-or-later fork and blob schedule with a constant u blob gas per block and a fixed base fee f, any trajectory E satisfying the reserve-regime step law has, for every block n while BelowReserve holds up to n: exact linear growth E n = e + n * (u * (max - target) / max); monotonicity e <= E n; the bound E n <= e + n * u; slope at most u; the sharp freeze frontier E n = e iff n = 0 or u * (max - target) < max; and the two quotient bounds max * slope <= u * (max - target) < max * (slope + 1). The pinned one-step update is connected: BelowReserve at e gives calcExcessBlobGas k s e u f = E 1. The horizon is finite because the reserve condition cannot hold for all n when the slope is positive.",
+  "novelty": "Credited work covers the pre-Fusaka Lindley frontier (#3677, explicitly outside the reserve branch), the one-step reserve threshold (#3982, a single-step dichotomy, not iterated), the empty-block reserve drain (#681), and one-step reserve switching (#436). No credited result iterates the Fusaka reserve-branch update: the quotient slope u * (max - target) / max is a different increment law from the pre-Fusaka subtraction, and this is the first all-n exact trajectory for it, with the finite horizon forced by the fact that a positive slope makes the reserve premise vacuous for all n. The one-step three-branch form (#1740) was rejected; this is the iterated trajectory, not a one-step restatement.",
+  "prior_art": [
+    {
+      "reference": "ethlib-excess-blob-gas-lindley-frontier (credited #3677)",
+      "relationship": "Abstract-E Lindley frontier for the pre-Fusaka subtraction law; its one-step connection requires the non-reserve condition, so the reserve branch is explicitly outside it. This candidate is the reserve-branch counterpart with the quotient-slope law."
+    },
+    {
+      "reference": "ethlib-reserve-excess-threshold-dichotomy (credited #3982)",
+      "relationship": "One-step threshold BelowReserve iff 16 * fee < f. Not claimed here; this candidate iterates the reserve update instead of restating the threshold."
+    },
+    {
+      "reference": "ethlib-eip7918-reserve-cannot-freeze-blob-excess (credited #681)",
+      "relationship": "Empty-block coupled base-fee drain from Fusaka; constant nonzero load trajectories are not covered."
+    },
+    {
+      "reference": "blob fee switch direction at child blob gas cap (credited #436)",
+      "relationship": "One-step reserve switch direction; no iterated trajectory or freeze frontier."
+    },
+    {
+      "reference": "eip7918-blob-excess-envelope (credited)",
+      "relationship": "One-step sharp envelope across a schedule change; no iterated constant-load reserve trajectory."
+    },
+    {
+      "reference": "ethlib-fusaka-reserve-ratchet (invalid #4284)",
+      "relationship": "Stage 1 invalid (no_self_defs, recursive def in the statement). Its all-n premise is vacuous when the slope is positive; this candidate restates it with a finite horizon, drops the threshold conjunct (already credited as #3982), and proves the package for an abstract trajectory instead of a recursive definition."
+    },
+    {
+      "reference": "rejected #1740 (one-step three-branch calcExcessBlobGas)",
+      "relationship": "One-step branch equations, rejected as unfolding. This candidate is the all-n iterated trajectory with induction, not a one-step restatement."
+    }
+  ],
+  "research_direction": "EL blob fee schedule dynamics over pinned EthLib calcExcessBlobGas: iterated Fusaka reserve-regime trajectory.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Duplicate scan: credited research-branch slugs and evidence reports (blob-gas family ledger), closed-unmerged PRs and their evidence reports, brother PR reports (incl. pr-5360), GitHub open+merged PR titles. Re-scan on submission day."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-fusaka-reserve-trajectory-finite-horizon.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-fusaka-reserve-trajectory-finite-horizon.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x705108e983BD4b598FF734a6CECb61500BC0E448",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored formal proof with human direction: candidate selection, duplicate scan, proof and submission."
+  },
+  "limitations": "Fixed Fusaka-or-later fork, schedule, base fee, and constant blob gas per block. The trajectory law is assumed only up to block n (finite horizon); no claim is made once BelowReserve stops holding. No schedule changes, no varying load, and no base-fee value corollary (excess only). The freeze frontier is exact within the horizon."
+}
