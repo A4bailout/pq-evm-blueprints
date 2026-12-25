@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "QUIC TLS extension block exact classification: duplicate type masks every length failure, sharp uint16 frontier (EthLib@e01e5968)",
+  "claim": "Exact classification of the EthLib QUIC TLS extension-block codec (Networking/Quic/Tls/Messages.lean: uniqueExtensions, repeatedKind, encodeExtensions and readExtensions) at pinned EthLib@e01e5968, in one theorem. The uniqueness check passes exactly when the extension types are nodup, as RFC 9846 section 4.3 requires. If a type repeats, encoding at every enclosing-message minimum fails with duplicateExtension naming repeatedKind, and that named type occurs at least twice; duplicate detection therefore masks every payload-size and block-length failure. Encoding succeeds, with output length exactly two plus the sum over extensions of four plus data size, exactly when the types are nodup, every opaque extension data field is at most 65535 bytes, and that same payload sum lies between the caller minimum and 65535. Finally the codec is exact in both directions: every successful encoding reads back as the same ordered extensions leaving arbitrary trailing bytes unchanged, and every accepted read has nodup types and is exactly one successful encoding followed by its returned suffix.",
+  "novelty": "New exact family for the track: the whole RFC 9846 section 4.3 extension block, rather than an individual extension payload or handshake placement rule. It joins the nodup characterization of uniqueExtensions, duplicate-error precedence and the at-least-twice witness for repeatedKind, the sharp success frontier for encodeExtensions (per-extension uint16 data bound plus the caller minimum and uint16 block bound on the exact payload sum), and both read/write reconstruction directions for readExtensions. Identifier searches in MuncleUscles/pq-evm-blueprints on 2026-12-23 returned zero open or closed issue/PR hits for uniqueExtensions, repeatedKind, encodeExtensions and readExtensions at EthLib@e01e5968; duplicateExtension returned only the distinct libp2p TLS certificate-extension work in open PR #5083.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e5968 EthLib/Networking/Quic/Tls/Messages.lean",
+      "relationship": "Directly imported pinned definitions of Extension, uniqueExtensions, repeatedKind, readExtensions and encodeExtensions; the statement classifies their joint success, duplicate-error and reconstruction behaviour."
+    },
+    {
+      "reference": "RFC 9846 section 4.3: Extensions",
+      "relationship": "Normative source of the extension form and the rule that an extension block must not contain more than one extension of the same type."
+    },
+    {
+      "reference": "RFC 9846 section 3.4: Vectors",
+      "relationship": "Normative source of the length-prefixed vector bounds instantiated here as opaque extension data below 2^16 bytes and an extension block below 2^16 bytes, with the caller-supplied minimum."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#5186",
+      "relationship": "Open QUIC TLS extension-payload frontier for PayloadForm encodePayload/decodePayload type fibres and payload bounds; it does not classify the ordered extension block, duplicate-type precedence, or readExtensions/encodeExtensions reconstruction."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#5004",
+      "relationship": "Open QUIC TLS Wire blob/encodeBlob first-failure frontier for a single length-prefixed vector; it does not state the extension-block nodup condition, repeated-kind witness, payload-sum frontier, or block round trip."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#1502",
+      "relationship": "Closed QUIC TLS extension placement and offered-extension classification; placement in handshake contexts is disjoint from encoding and reading the extension block itself."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum#1258",
+      "relationship": "Gate nearest-brick match only through the generic word extension; it concerns WHIR fold-map linearity and has no QUIC TLS extension-block content."
+    }
+  ],
+  "research_direction": "QUIC TLS extension-block soundness and exact codec classification over pinned EthLib",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Quic/Tls/Messages.lean",
+        "title": "EthLib TLS 1.3 handshake message codecs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported pinned implementation of the extension block codec.",
+        "priority_evidence": "Pinned Policy v7 EthLib revision e01e5968."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Quic/Tls/Wire.lean",
+        "title": "EthLib TLS presentation-language fields",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned length-prefixed vector and duplicate-extension error definitions used by the block codec.",
+        "priority_evidence": "Pinned Policy v7 EthLib revision e01e5968."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc9846#section-4.3",
+        "title": "RFC 9846 section 4.3: Extensions",
+        "authors": [
+          "RFC 9846 authors"
+        ],
+        "relationship": "Normative extension-block uniqueness rule cited by the pinned definitions.",
+        "priority_evidence": "RFC text linked from the pinned EthLib module."
+      },
+      {
+        "reference": "https://www.rfc-editor.org/rfc/rfc9846#section-3.4",
+        "title": "RFC 9846 section 3.4: Vectors",
+        "authors": [
+          "RFC 9846 authors"
+        ],
+        "relationship": "Normative length-prefixed vector bounds cited by the pinned wire definitions.",
+        "priority_evidence": "RFC text linked from the pinned EthLib module."
+      }
+    ],
+    "discovery_basis": "Target scan on 2026-12-23 at EthLib@e01e5968 avoiding occupied blueprint families: batch and individual identifier searches in MuncleUscles/pq-evm-blueprints returned zero hits for uniqueExtensions, repeatedKind, encodeExtensions and readExtensions. Closest work was checked separately: open #5186 covers extension payload forms, open #5004 covers the single Wire vector, and closed #1502 covers extension placement; none states the extension-block classification proved here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-quic-tls-extension-block-exact-classification.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib-quic-tls-extension-block-exact-classification.json --lean` on the pinned Policy v7 verifier (EthLib@e01e5968, ethlibLint); selected theorem is `QuicTlsExtensionBlockExact.result`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8B2264129eEccd9D7458584457d77ab6e3659c08",
+    "contributions": "Produced by an AI coding agent (Muse) run by the PR author, who is the contributor of record and credit recipient. The agent selected the unoccupied QUIC TLS extension-block theme, wrote the Lean proof and drafted this record.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5",
+      "harness": "muse"
+    }
+  },
+  "limitations": "Codec level only: extension payload semantics, handshake placement, negotiation policy and CRYPTO reassembly are out of scope; the statement classifies uniqueness, duplicate-error precedence, exact encode success and length, and read/write reconstruction of one extension block."
+}
