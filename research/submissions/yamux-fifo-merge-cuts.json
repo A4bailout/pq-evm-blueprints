@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "When can two ordered Yamux queues finish? An exact cut test for EthLib and every accepted prefix",
+  "claim": "Fix an EthLib Yamux session and two FIFO lists of valid flagless Data and Window Update frames, one sent and one received. All used stream IDs are nonzero and initially refer to acknowledged streams open in both directions. Choose any successful run consuming prefixes of the two lists. The remaining lists have a joint successful continuation exactly when the following condition holds on the original lists. At every pair of prefixes except the terminal pair, at least one remaining head is an update or its data length plus preceding data in its direction and stream fits the initial window plus all grants in the opposite prefix for that stream. This includes the empty prior run and ranges over every pair of cuts, including unreachable ones.",
+  "novelty": "An ordering problem is left open by accounting for fixed traces. An update is always affordable and helps only the opposite queue. Advancing any legal head transports the full cut test both ways. Cuts before that head are covered by grant monotonicity, while later cuts translate exactly into the updated session. This proves that any accepted prefix preserves the possibility of completion even with several interacting stream IDs. All per-stream tests may pass separately while the two global FIFO lists cannot start.",
+  "research_direction": "Exact schedule feasibility for flow-controlled session traces",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4375",
+      "relationship": "Two-endpoint accounting for a given history with data and grants in flight on one stream. Here one session must realize two ordered projections with no prescribed cross-direction order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4193",
+      "relationship": "Outgoing data segmentation on a single stream lacks the reciprocal credit dependencies of two mixed queues."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5355",
+      "relationship": "The local debit and credit laws are routine. We use those rules to transport a universal condition on all pairs of cuts across any successful head."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5023",
+      "relationship": "Optimizes the acknowledgment backlog for new streams. Here every named stream is already open and acknowledged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4668",
+      "relationship": "Mplex independent opener projections admit serial representatives. Yamux projections here interact through credit. A successful merge can require switching directions more than once."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5016",
+      "relationship": "Mplex two-endpoint FIFO delivery starts from successful logs. Our equivalence includes queues with no possible successful interleaving."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5627",
+      "relationship": "Batch deferrals use transport admission limits. Here the resource is the remaining per-direction byte window on established streams."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1822",
+      "relationship": "Session classification supplies the context for step rules. The new result concerns existence and continuation of whole runs."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Libp2p/YamuxSession.lean#L191-L336",
+        "title": "Yamux stream and session transitions",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Uses the actual step, Stream.apply and run functions.",
+        "priority_evidence": "Public EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c, pinned in Policy v7."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Libp2p/YamuxSession.lean#L1015-L1044",
+        "title": "Successful-run window accounting",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "One-sided bound on an already successful run.",
+        "priority_evidence": "Public EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c, pinned in Policy v7."
+      }
+    ],
+    "discovery_basis": "Compared the pinned module and its proofs with public PRs on Yamux, windowUpdate, Stream.apply, interleavings and Mplex, including the given-history transit problem. These searches can miss work described using other terms. No priority claim for abstract scheduling mathematics."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/yamux-fifo-merge-cuts.json",
+    "reproduce": "Run pnp check research/submissions/yamux-fifo-merge-cuts.json --lean using the Policy v7 verifier. The selected theorem is QueueMerge.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6"
+    },
+    "contributions": "AI-assisted research with OpenAI Codex. Codex wrote the theorem, Lean proof, tests and draft. Two separate Codex sessions were used for technical reproduction and a prior-art review."
+  },
+  "limitations": "One session, two fixed FIFO projections, arbitrary finite input and established streams only. No handshake, flags, resets, transport timing, eventual delivery or remote application behavior is modeled. Blocked means a particular head cannot be accepted in the current session. A different order within one FIFO is a different input. This does not assert that every attempted interleaving succeeds, or that a live network deadlocks."
+}
