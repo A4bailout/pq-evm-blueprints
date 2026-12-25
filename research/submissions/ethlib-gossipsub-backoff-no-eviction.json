@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib gossipsub backoff table defect exact: n PRUNEs leave n ended entries, no heartbeat ever evicts one (formal)",
+  "claim": "Contribution.result over pinned EthLib@e01e5968. From a fresh router joined to one topic, n PRUNEs from n distinct peers (backoff 1s at time 0) leave the backoff table exactly those n entries in reverse arrival order, each ending at 1000 ms, length exactly n. Every entry is then inert: backoffEnd is 1000 for each pruned peer and graftable at any now>=1000 is exactly the negation of negative standing. Yet nothing evicts them: one heartbeat under any parameters, choices, selector, rank, standing and time leaves at least n entries still holding every pruned peer key with end at least 1000, and any number k of heartbeats in a row still leaves at least n entries. The heartbeat expires the seen cache and IDONTWANT caches but only ever extends backoffs, so one entry per (topic, peer) pair ever pruned is retained forever with no bound a remote peer cannot exceed from fresh identities.",
+  "novelty": "Resource-retention defect at a top-level router entry point, proved as an exact census plus a no-eviction invariant over the maintenance step itself: the same heartbeat that expires the seen and IDONTWANT caches provably never shrinks a distinct-key backoff table, never drops a key, and only moves ends later, for arbitrary parameters and times and any iteration count. Prior gossipsub work proves GRAFT/PRUNE gate acceptance and that backoff is never shortened; none states the unbounded growth or the heartbeat no-eviction law.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5168",
+      "relationship": "Closed unmerged 2026-12-22 by its author before any merit verdict; exact n-entry census only, no successor open at the 2026-12-23 check. This reserve strengthens that surface with the graftable-inert exact form, the single-heartbeat no-eviction law and the arbitrary-iteration heartbeat bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3872",
+      "relationship": "Merged GRAFT/PRUNE backoff frontier: six-gate acceptance iff and backoff never shortened. Distinct claim: gate acceptance of one step, not table growth or eviction under heartbeat."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5616",
+      "relationship": "Open adjacent gossipsub claim: Valid behaviour-penalty decayToZero threshold frontier. Distinct statement: penalty-score decay, not PRUNE backoff-table retention or heartbeat eviction; disclosed to separate the surfaces."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5574",
+      "relationship": "Open adjacent gossip claim: EthLib Snappy block output-size frontier for gossip data. Distinct statement: compression expansion cap, not gossipsub backoff-table growth or heartbeat eviction; disclosed to separate the surfaces."
+    }
+  ],
+  "research_direction": "EthLib gossipsub router resource bounds: unbounded retained state reachable by remote PRUNE traffic, upstream-ready for ethereum/EthLib.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Router.lean",
+        "title": "EthLib gossipsub Router receivePrune, graftable, heartbeat (pinned e01e5968)",
+        "authors": [
+          "ethereum EthLib contributors"
+        ],
+        "relationship": "Pinned definitions: receivePrune records a backoff per pruned (topic, peer); heartbeat expires seen/IDONTWANT caches and only extends backoffs of removed mesh peers, keeping ended backoffs.",
+        "priority_evidence": "Pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c on ethereum/EthLib; local Lean 4.36.0 compile re-run 2026-12-23 against the EthLib dependency chain at this pin: exit 0, axioms exactly [propext, Classical.choice, Quot.sound], canonical-gate v2 PASS predicted ~3888B."
+      }
+    ],
+    "discovery_basis": "Anti-duplicate checked fresh 2026-12-23, four layers. Open+closed+merged PR search in MuncleUscles/pq-evm-blueprints for gossipsub backoff, backoff table, backoff evict and backoff unbounded returns only #5168 (closed 2026-12-22 by its author before merit, no successor), merged #3872 (gate frontier, distinct) and closed graftable/mesh classifications. Slug ethlib-gossipsub-backoff-no-eviction absent from the research branch. Queued heads #4365/#4366/#5001 and reserve pending-getproof were not touched; this is a reserve behind pending-getproof in the blueprints refill order."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gossipsub-backoff-no-eviction.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gossipsub-backoff-no-eviction.json --lean. Reserve bundle built 2026-12-23; local Lean 4.36 compile exit 0, axioms [propext, Classical.choice, Quot.sound], canonical-gate v2 PASS predicted ~3888B; see SUBMIT-LOG.md beside the bundle."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5E558BD7778d2A66EAAE8f13892D52Cf59EEC21C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "Reserve hunt, strengthened theorem statement (heartbeat no-eviction + iteration bound) and Lean proof authored this session."
+  },
+  "limitations": "Statement is over EthLib's pure router model as pinned: it shows retained backoff state grows one entry per distinct pruned (topic, peer) pair and no heartbeat evicts any of it. It does not measure memory in a deployed client, and a caller that resets router state externally is outside the model."
+}
