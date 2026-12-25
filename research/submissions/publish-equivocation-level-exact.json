@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Beacon API publishing: consensus_and_equivocation refuses nothing that consensus broadcasts on any EthLib node whose blocks came after their seen key",
+  "claim": "Theorem PublishLevels.publish_equivocation_level_exact over EthLib@e01e5968, for every preset, with no definition of its own in the statement. A client that publishes a block through the Beacon API picks a level: consensus_and_equivocation is consensus plus a check that the fork choice store holds no other block of the same slot and proposer. (1) Take any node state (store, seen gossip keys) reached from any anchor store by any number of these steps, at any forks: publishBlock at any level with any context; onBlock of a block whose slot and proposer key was already seen and whose held parent has an earlier slot; and any other step that keeps the blocks and forgets no key, such as ticks, votes, envelopes and other gossip. Then for every block, publishBlock gives the same answer, store and seen keys at the two levels. (2) On any store whatever, the two levels differ exactly when gossip accepts the block, its consensus checks pass and the store holds another root with its slot and proposer; then the upper level answers 400 and the lower one broadcasts it, with 200 or 202. So the extra level can matter only on a node that holds a block whose gossip key it never recorded. EthLib's export node preloads blocks with no seen key, so it lies outside (1), and its Python suite exercises the rival case of (2); (1) shows that a node whose every block came by publication or after its gossip key can never reach it. Proof: along the steps, each held block either has its key seen or is at the least slot of the store. A block that gossip accepts has a fresh key and a held parent at an earlier slot, so a rival fits neither case.",
+  "novelty": "EthLib proves facts about one call: publishBlock_noRival says that the upper level leaves no rival, and hasRival_iff describes a rival. EthLib's export node (apiPostOf, Consensus/Exports/BeaconApiPost.lean L252) preloads blocks with no seen key, and its Python suite runs that store with a held rival (SOUNDNESS L12034), so upstream does reach a rival there. No upstream theorem says which nodes can come to such a store, and so what the upper level adds on them. This theorem answers it, part (1) first: on the paths where every block enters by publication or after its gossip key, the upper level adds nothing at all, even when equivocating blocks with a seen key are imported; and in general it adds exactly the refusal of a block with a held rival. The invariant is new and needs no finality or signature assumption. It must exempt the anchor block, whose key no gossip recorded, and the exemption holds because gossip only accepts a block above a held parent. Closed #1869 and #1951 stated the one-call frontier of the levels, which part (2) restates from EthLib's `levelFailure_eq_none_iff`, `hasRival_iff` and `publishBlock_of_pass`; open #5445 uses the levels only for import events. No record, open, merged or closed, says when a node can hold a rival, which is part (1). #4412 is about the keys after one recording, and #2655 about the export that reads requests.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Publish.lean",
+      "relationship": "publishBlock, levelFailure and hasRival, the functions studied."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Publish.lean",
+      "relationship": "One-call theorems publishBlock_gossip, publishBlock_integrated, publishBlock_broadcastNotIntegrated and hasRival_iff (used)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Reachable.lean",
+      "relationship": "onBlock_same_or_insert: an accepted block enters at its root (used)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4412",
+      "relationship": "Credited: recording a block adds exactly its slot and proposer key, which masks a second block in gossip. One recording; no store, no publish levels."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2655",
+      "relationship": "Open: classifies the exported POST entry and its gates. It does not compare levels."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5445",
+      "relationship": "Open: which import events publishing emits. It does not treat the levels or rivals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1869",
+      "relationship": "Closed (withdrawn by its author, unverified): the one-call frontier of the levels; a block with a held rival is refused only at the highest level and broadcast at both lower ones. Part (2) restates it with the statuses; it has no reachable store."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1951",
+      "relationship": "Closed (failed verification): exact classification of the publish entries, including the rival check of the highest level. One call; no reachable store."
+    }
+  ],
+  "research_direction": "What the broadcast validation levels of the Beacon API publish endpoints add on reachable EthLib nodes",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The agent mapped every function of EthLib's client-interface modules against the text of all merged records and 896 open PRs on 2026-12-23, and found the publish levels in none. Reading validateBeaconBlock next to hasRival, it saw that the gossip check at every level already refuses a seen slot and proposer, asked when a rival can be held with its key unseen, and proved the invariant. Checked merged records, open PRs and EthLib's proofs again after the proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/publish-equivocation-level-exact.json",
+    "reproduce": "pnp check research/submissions/publish-equivocation-level-exact.json --lean. Locally: pass at pnp.fun da044c0f (image 25ea569a, EthLib@e01e5968), 6 checkers, statement_hash f24ccd5a6d323b2f1caf6071c20e6f343e5e772d65f94a397ff8eb479e05d6c1, bundle 78e147b31b34199f05e24c82abe86995ae8b5715e74285853c61549ee56457bc; theorem PublishLevels.publish_equivocation_level_exact; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-6",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent posed the question, found the invariant and proved the theorem."
+  },
+  "limitations": "(1) Part (1) covers steps that record the key before the import. A node that syncs blocks by range or root without recording keys is outside it, and so is EthLib's export node, which preloads blocks with no seen key; part (2) says what the upper level then does, and the export's Python suite exercises it. Pruning, which removes blocks, is not among the listed steps. (2) The import step assumes a held parent at an earlier slot; EthLib proves this for linked stores (parentSlot_of_onBlock), and here it is a premise. (3) Only the block endpoint: the upper level of the envelope endpoint looks for a rival of a block already held, which can exist. (4) No concrete store with a rival is built; EthLib's Python suite runs one. (5) The rule follows EthLib's reading of an equivocation, which the API source does not define."
+}
