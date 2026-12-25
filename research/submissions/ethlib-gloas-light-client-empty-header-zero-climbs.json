@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gloas light client: the empty header passes exactly when Capella, Deneb and Gloas all start after genesis; from Capella on, no valid header is the empty one",
+  "claim": "EthLib's light client (Consensus/LightClient/Sync.lean) checks a header of a fork from Gloas by climbing its execution block hash through its execution branch to the beacon body root, at the index that the epoch of its slot selects: 2856 (11 levels) from GLOAS_FORK_EPOCH, else 812 (9) from DENEB_FORK_EPOCH, else 412 (8) from CAPELLA_FORK_EPOCH; before all three it asks for a zero block hash and a zero branch. For a slot before Gloas, getLcExecutionRoot rebuilds the root of the execution payload header, but for the empty header (LightClientHeader.empty, every field zero) it returns the root of the empty payload header whatever the body. So the binding theorem getLcExecutionRoot_payloadHeaderRoot takes the premise that the header is not the empty one. SOUNDNESS.md L8165-8169 says that when Capella starts at genesis the header check should still rule the empty header out, that no theorem states that neither climb ends at zero, and that in that case only the theorem with its premise applies. LcEmptyHeader.result settles it for every preset, every config and every fork from Gloas:\n(1) isValidLightClientHeader config (LightClientHeader.empty preset fork) = .ok (CAPELLA_FORK_EPOCH != 0 && DENEB_FORK_EPOCH != 0 && GLOAS_FORK_EPOCH != 0): the check never fails with an error on the empty header, and rejects it exactly when one of the three forks starts at genesis;\n(2) every header that passes the check at a slot from Capella, Deneb or Gloas has sameSszValue with the empty header false;\n(3) for such a header at a slot before Gloas, from Capella or Deneb, getLcExecutionRoot is the rebuild from its block hash and branch with the empty flag false, so the empty-header path is never taken;\n(4) getLcExecutionRoot_payloadHeaderRoot holds with no premise on the empty header: from Capella and before Gloas, the rebuilt root is the root of the payload header of every Capella to Fulu body under the header, or a search over the last four nodes of the two branches names a SHA-256 collision.\nProof. The kernel evaluates EthLib's SHA-256 on the three climbs of the zero hash by zero nodes, at 412, 812 and 2856 (8 + 9 + 11 = 28 hashes of 64 bytes); none ends at zero. A header with the SSZ value of the empty header is the empty header: its beacon fields, its block hash and each node of its branch are read back from the SSZ value. So a valid one makes all three fork epochs nonzero, while its slot, zero, would be from one of them. Parts (3) and (4) then apply getLcExecutionRoot_rebuild and getLcExecutionRoot_payloadHeaderRoot.",
+  "novelty": "The pinned library rules the empty header out only when CAPELLA_FORK_EPOCH is not zero (LightClientHeader.sameSszValue_empty_eq_false_of_capella_ne_zero, getLcExecutionRoot_payloadHeaderRoot_of_capella_ne_zero), and SOUNDNESS.md L8167 names the missing fact. This record proves it for every config, also when Deneb or Gloas starts at genesis (the Gloas climb, 11 levels, is not named there), and gives the exact verdict of the check on the empty header. Credited pr-3969 (225) states when isValidLightClientHeader passes, with the climb left as a condition; it does not evaluate the climbs of the zero hash, so it does not decide the empty header when a fork starts at genesis. Credited pr-3851 (150) compares the execution roots of two Gloas-format headers before Gloas and assumes that both give the same answer to the empty-header test; it does not decide that test. Credited pr-4180 (225) bounds a depth-choosing branch adversary in the random-oracle model; it does not touch the empty header. Rejected pr-4702 (the branch window of the rebuild) and pr-5235 (mixed Capella and Deneb headers at node 25), and open pr-3413 (completeness of computeMerkleProof branches) and pr-5612 (finality binding, one finalized header empty), are about other steps. Searched 23 Dec 2026, 20:44 to 22:01 UTC: the titles of the evidence index (3,583 entries, every status), the titles and claims of the 1,174 merged records, and those of the 651 records at the heads of the open pull requests without a verdict (up to #5534, still the newest at 22:01 UTC), for empty header, LightClientHeader.empty, sameSszValue, getLcExecutionRoot, rebuildLcExecutionRoot, payloadHeaderRoot, zero hash, zero branch, climb and genesis. None of them states the verdict of the check on the empty header or removes the premise. Searched again 25 Dec 2026, 07:38 UTC (1,311 merged records, 347 at heads #5535 to #5886): same result. The pinned library's pq and master heads, fetched 23 Dec 2026, still carry the line of SOUNDNESS.md.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L8160",
+      "relationship": "The gap (L8160-8169): getLcExecutionRoot_payloadHeaderRoot takes the premise that the header is not the empty header; when Capella starts at genesis 'the header check should still rule the empty header out', and 'No theorem states that neither climb ends at zero.' Parts (1) and (2) state it, at every config; part (4) is the theorem without its premise."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/LightClient/Sync.lean#L345",
+      "relationship": "isValidLightClientHeader (L345), getLcExecutionRoot (L304), rebuildLcExecutionRoot (L286), whose empty flag returns the root of the empty payload header, LightClientHeader.empty (L269) and sameSszValue (L244). All are used unchanged in the statement."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Execution.lean#L1375",
+      "relationship": "getLcExecutionRoot_payloadHeaderRoot (L1375) with its premise full, getLcExecutionRoot_rebuild (L1219) and getLcExecutionRoot_payloadHeaderRoot_of_capella_ne_zero (L1446). Parts (3) and (4) apply the first two with the premise discharged by part (2); the third is the case CAPELLA_FORK_EPOCH != 0 only."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Sync.lean#L61",
+      "relationship": "LightClientHeader.sameSszValue_empty_eq_false_of_capella_ne_zero (L61) and beacon_eq_of_sameSszValue (L39): the pinned way out of the premise, which needs CAPELLA_FORK_EPOCH != 0. Part (2) needs no condition on the config. beacon_eq_of_sameSszValue is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3969",
+      "relationship": "Credited 225: the frontier of isValidLightClientHeader across fork regimes; from Gloas the climb of the block hash stays a condition of the frontier. It does not evaluate the climbs of the zero hash, so it leaves the verdict on the empty header open when a fork starts at genesis. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3851",
+      "relationship": "Credited 150: two Gloas-format headers at one slot before Gloas, with the same answer to the empty-header test and one block hash, have one execution root when their branches agree on the slice the rebuild reads. It assumes the empty-header test; part (2) decides it for valid headers. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4180",
+      "relationship": "Credited 225: a depth-choosing adversary against the block hash branch (depths 8, 9 and 11) in the random-oracle model. Same three depths, other question: it bounds forgeries, while this record computes the climbs of the zero hash by zero nodes. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5235",
+      "relationship": "Rejected with 0 points on 24 Dec 2026 and closed: two valid headers of one fork from Deneb to Fulu, one at a slot before the Deneb fork epoch and one from it, at node 25. It excludes forks from Gloas, the only ones this record treats. Not used."
+    }
+  ],
+  "research_direction": "EthLib Gloas light client: the empty-header premise of the execution payload binding, discharged at every config by the three zero climbs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/LightClient/Sync.lean",
+        "title": "EthLib Consensus LightClient Sync",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The pinned light client: the header check, the execution root rebuild and the empty header are the objects of the theorem. SOUNDNESS.md of the same commit names the open fact.",
+        "priority_evidence": "EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c, which the track pins, is public before this record was written. Claimed here: the verdict of the check on the empty header at every config, the removal of the premise, and their Lean proof."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md L8167 names the fact as open. Search limits are in the novelty field."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gloas-light-client-empty-header-zero-climbs.json",
+    "reproduce": "pnp check research/submissions/ethlib-gloas-light-client-empty-header-zero-climbs.json --lean on the pinned Policy v7 verifier. Selected theorem: LcEmptyHeader.result; no dependencies; 1 import (EthLib.Consensus.Proofs.LightClient.Execution). A run of scripts/verify_full_lean.py in the official image (protocol da044c0f, image open-math-full-lean-v7@sha256:25ea569a, policy 6504cc88, EthLib@e01e5968) on 23 Dec 2026 passes all six checkers, with axioms propext, Classical.choice, Quot.sound and no definition of its own in the statement. Statement 17,695 bytes, statement hash a8c5450e9ffd9be0e1c90f4dca502e9838c7a60299daf9562164b81ef8b03625; with the intake probe on, 4 parts and none falls."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "claude-code"
+    },
+    "contributions": "Written and checked by an AI coding agent (Claude Code, model claude-opus-5-5) working for the owner of the GitHub account brilliantnodes, the contributor of record. Ours: the choice of the target, the duplicate checks, the statement, the kernel climbs, the read-back of the empty header from its SSZ value and the case split on the fork epochs. Definitions and the public theorems used come unchanged from ethereum/EthLib@e01e5968 (CC0-1.0)."
+  },
+  "limitations": "(1) The climbs are known answers of SHA-256 on fixed inputs, evaluated by the kernel (the whole bundle elaborates in about 40 s). The pinned CONTRIBUTING.md keeps known answers out of the default build, in the KernelVectors library; here they are private lemmas of the bundle. (2) When Capella, Deneb and Gloas all start after genesis the empty header passes the check, at slot zero, before Capella; part (1) states this and does not call it a fault. (3) Only header forks from Gloas, where the header carries a block hash; for the Capella to Fulu formats, which carry the payload header, nothing is claimed. (4) Parts (3) and (4) apply pinned theorems with part (2). (5) The finalized header of an update may be the empty header by design; validateLightClientUpdate_finalizedHeader_valid keeps its premise and is not addressed. (6) It is about EthLib's specification; no client was run."
+}
