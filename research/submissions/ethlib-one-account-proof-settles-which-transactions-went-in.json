@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Did my transaction go in? One account proof settles it both ways: a transaction is in the blocks exactly when its nonce is below the proven nonce",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibNonceProofSettlesInclusion.result proves the following. Take blocks that EthLib accepts one after another, each at a fork from Paris on and before Hegota, and an account with a nonce n of at least 1 and no code that signs no EIP-7702 authorization in them. A wallet keeps a list of all transactions that the account signed, with one for each nonce, and trusts the state root after the blocks. Let any server send an answer to eth_getProof for the account that passes EthLib's check against that root. Then for each transaction on the list with a nonce of at least n, the transaction is in the blocks exactly when its nonce is below the nonce in the answer. Otherwise a search over the keys of the state, or over the proofs that were sent and those of the state, returns two different inputs with one hash.",
+  "novelty": "EthLib proves that an account proof that passes gives the account of the state, or a collision. It proves that a transaction carries the nonce of its sender and that later ones carry higher nonces. It has no statement that reads the nonce of an account as an answer about its transactions. That needs the other half: that nothing else moves the nonce. The theorem proves it for the messages, creations, system calls, withdrawals and requests of every block, so the final nonce is n plus the number of transactions that the account sent. Then one proven number shows inclusion and also absence, which no proof against a transactions root of a single block can show.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/State/AccountProof.lean",
+      "relationship": "verifyAccount_sound_state and verifySlot_sound_storage: one check against the value in one trie. Used here for the answer."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/State/AccountProofOfState.lean",
+      "relationship": "verify_ofState: the answer that a state gives passes. That is the other direction. Its collision search is reused here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Replay.lean",
+      "relationship": "ChainRun.nonce_lt and ChainRun.eq_of_nonce_eq: later transactions of a sender have higher nonces, so none runs twice. No statement about gaps, the final nonce or a proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4893",
+      "relationship": "Merged: over a chain without a signature of an account without code, its ether and nonce stay. Here the account does sign, and its transactions are counted."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1392",
+      "relationship": "Merged: the first failure of an account proof check. It does not say what an answer that passes shows of a state or of the blocks."
+    }
+  ],
+  "research_direction": "Proves that a wallet can settle with one account proof which of its transactions are in the chain.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for getTransactionCount, transaction count, was included, is included, pending transaction, dropped transaction, settled, nonce and account proof, and the nonce and account proof theorems of EthLib. The hits are about the first failure of a proof check (1392), a closed case split of the account view answers (1944), pool lookups (5057) or an account that signs nothing (4893). None links the nonce in a proof to the transactions in the blocks.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-1186",
+        "title": "EIP-1186: RPC-Method to get Merkle Proofs - eth_getProof",
+        "authors": [
+          "Simon Jentzsch",
+          "Christoph Jentzsch"
+        ],
+        "relationship": "Defines the answer with its proofs, so that a client without the state can check it."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for getTransactionCount, transaction count, was included, is included, pending transaction, dropped transaction, settled, nonce and account proof, and the nonce and account proof theorems of EthLib. The hits are about the first failure of a proof check (1392), a closed case split of the account view answers (1944), pool lookups (5057) or an account that signs nothing (4893). None links the nonce in a proof to the transactions in the blocks.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/State/AccountProof.lean",
+        "title": "EthLib, the check of an eth_getProof answer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines AccountProof.verify, the check of the theorem."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for getTransactionCount, transaction count, was included, is included, pending transaction, dropped transaction, settled, nonce and account proof, and the nonce and account proof theorems of EthLib. The hits are about the first failure of a proof check (1392), a closed case split of the account view answers (1944), pool lookups (5057) or an account that signs nothing (4893). None links the nonce in a proof to the transactions in the blocks.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the state transition of the execution layer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "stateTransition, the function that the run of blocks repeats."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for getTransactionCount, transaction count, was included, is included, pending transaction, dropped transaction, settled, nonce and account proof, and the nonce and account proof theorems of EthLib. The hits are about the first failure of a proof check (1392), a closed case split of the account view answers (1944), pool lookups (5057) or an account that signs nothing (4893). None links the nonce in a proof to the transactions in the blocks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-one-account-proof-settles-which-transactions-went-in.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-one-account-proof-settles-which-transactions-went-in.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The wallet must get the state root from a source that it trusts, such as a light client, and the answer speaks only of the blocks up to that root. The transaction is in the blocks, but it may have reverted; the theorem says nothing about its result. The list must hold every transaction that the account signed, with one for each nonce, so a replacement with a higher fee is outside the premise. The account must have a nonce of at least 1 and no code at the start and must sign no EIP-7702 authorization in the blocks, since one raises its nonce without a transaction of its own. Forks before Paris and from Hegota are not covered. A proof may lead to a collision instead, which the theorem names but does not rule out. The theorem is about EthLib's definitions, not about a deployed client."
+}
