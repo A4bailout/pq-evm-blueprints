@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib forked-runs Casper FFG accountable safety, departure-queue slack, and active-set agreement across PQ (SOUNDNESS.md L8318-8425, L8549)",
+  "claim": "Over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c (0 self-definitions in statement, standard axioms propext/Classical.choice/Quot.sound), PqFfgAccountableSafety.result lifts the end-to-end forked-runs Casper FFG accountable safety stack in Consensus/Proofs/Transition/{DepartureQueue/Charges,DepartureQueue/Window,FfgSlackChurn,FfgSlackActive}.lean and Consensus/Proofs/DirectSafety/{FfgWeightChange,FfgAccountableSafety}.lean (SOUNDNESS.md:L8318-8425, L8549) across the PQ fork under the sharp PqUncrossed fork boundary. Given a genesis state g, a shared prefix run shared from g to x with .pectra <= x.fork and no LegacyKeyCollision on shared, and two validated continuations toLeft : Run x left and toRight : Run x right with PqUncrossed x.fork left.fork and PqUncrossed x.fork right.fork that finalize conflicting checkpoints in [lo, hi] with (getCurrentEpoch x.state).toNat <= lo, SlackStepBounds on both runs, active-set agreement on late jointly-weighed epochs, RunWindowBounds on both tails, and any branch drift cap driftCap bounding stateDrift x u <= driftCap for PQ-uncrossed continuations u up to epoch hi + 1 (satisfied in one line by upstream EthLib's already-PQ DirectSafety.stateDrift_le_forkDrift with driftCap = Apriori.forkDrift x hi): there exist shared active-set maps V, U agreeing with activeSetAt left.state and activeSetAt right.state on every weighed checkpoint of each run, and slack-justified checkpoints l, r in [lo, hi] (each either genesis or weighed) such that stake balX unslX <= 3 * stake balX ({v in V l cap V r | Models.Ffg.Slashable vU v} cap unslX) + 2 * (driftCap + slashed + 2 * (max (exitCap + big) (x.state.exitBalanceToConsume electra).toNat + max (cap + big) (x.state.consolidationBalanceToConsume electra).toNat + inherited + rise)).",
+  "novelty": "Checked EthLib@e01e5968 SOUNDNESS.md:L8318-8425 and L8549, DepartureQueue/{Charges,Window}.lean, FfgSlackChurn.lean, FfgSlackActive.lean, FfgWeightChange.lean, FfgAccountableSafety.lean, upstream EthLib PRs, and open/merged pq-evm-blueprints PRs on 2026-12-24. In EthLib@e01e5968, Run.exit_inherited_or_charged (DepartureQueue/Charges.lean:466), Run.exitingActiveStake_le (DepartureQueue/Window.lean), stake_sdiff_activeSetAt_le_of_rates (FfgSlackChurn.lean), Run.slackFinalized (FfgSlackActive.lean), change_le_forkDrift_of_chainSteps (FfgWeightChange.lean), exists_forkedSets, and accountable_safety_slack_of_forked_runs (FfgAccountableSafety.lean) all stop before PQ (y.fork < .pq / last.fork < .pq / left.fork < .pq / right.fork < .pq). The core obstacle at PQ is that a legacy pending deposit creates a validator with exitEpoch = currentEpoch != FAR_FUTURE_EPOCH, breaking Run.exit_inherited_or_charged for arbitrary indices. Here we prove a new PQ fresh-validator suffix invariant (FreshAt / FreshKept across processPendingDeposits, processEffectiveBalanceUpdates, processEpoch, advanceSlot, and every non-crossing Step) showing that any validator newly appended at PQ has activationEpoch = FAR_FUTURE_EPOCH and exitEpoch in {FAR_FUTURE_EPOCH} union [0, currentEpoch], so an uncharged newly appended validator cannot be active at any epoch with exitEpoch = epoch + 1; this yields run_exit_inherited_or_charged_of_active under PqUncrossed and lifts DepartureQueue/Window and FfgSlackChurn to PQ. We also lift Run.slackFinalized to all forks (Phase 0 through PQ) via activeKept_upgradeNext_before, lift FfgWeightChange directly to stateDrift under PqUncrossed + LegacyKeyCollision, lift exists_forkedSets to PQ, and compose the complete forked-runs Casper FFG accountable safety theorem across PQ.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/Transition/{DepartureQueue/Charges,DepartureQueue/Window,FfgSlackChurn,FfgSlackActive}.lean, DirectSafety/{FfgWeightChange,FfgAccountableSafety}.lean, and SOUNDNESS.md:L8318-8425, L8549",
+      "relationship": "Baseline pre-PQ Casper FFG accountable safety stack (stopping at y.fork < .pq / last.fork < .pq / left.fork < .pq / right.fork < .pq); this submission lifts the end-to-end forked-runs accountable safety stack across PQ under PqUncrossed."
+    },
+    {
+      "reference": "EthLib@e01e5968 Consensus/Proofs/DirectSafety/{AprioriFork,FfgWeightChange}.lean and Consensus/Proofs/Transition/ActiveKept.lean",
+      "relationship": "Supplies the PQ-capable primitives (DirectSafety.change_le_stateDrift, DirectSafety.stateDrift_le_forkDrift, activeSetAt_eq_of_chainSteps, activeKept_upgradeNext_before, Run.pubkeysDistinct_of_keys) composed with the new PQ departure-origin invariant here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #553 (merged), PR #4527 (merged), PR #5702 (open)",
+      "relationship": "PR #553 lifted FfgSlackActive justified/finalized links; PR #4527 lifted the two-run root preorder; PR #5702 remains strictly pre-PQ (last.fork < .pq). None lifts the departure-queue active-exit origin, FfgSlackChurn, FfgWeightChange, exists_forkedSets, or accountable_safety_slack_of_forked_runs across PQ."
+    }
+  ],
+  "research_direction": "IV-I EthLib SOUNDNESS.md:L8318-8425 and L8549 closure: Casper FFG departure-queue slack, weight change, and forked-runs accountable safety across PQ",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Direct audit of EthLib@e01e5968 SOUNDNESS.md:L8318-8425, L8549, Transition/{DepartureQueue/Charges,DepartureQueue/Window,FfgSlackChurn,FfgSlackActive,ActiveKept,EpochPending,EpochDecomposition,EpochUpdates,Operations}.lean, and DirectSafety/{FfgWeightChange,FfgAccountableSafety,AprioriFork}.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-ffg-accountable-safety.json",
+    "reproduce": "pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7, ethlibLint: true, 6 independent kernels: leanchecker, leanchecker-paranoid, lean4lean, nanoda_bin, con-leche, con-ron). Theorem PqFfgAccountableSafety.result over pinned EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c; bundle 62,068 B; formal_statement 17,470 B; statement_hash cbbab891936dcbab4594408499ec084d9426e10694d0aa9bfe69f98da51d4ecf; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x24703E5E21a479DEbc4897e0B86DAcc1dA34182f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted formalization, proof, 6-kernel verification, and duplicate/upstream audit."
+  },
+  "limitations": "Requires PqUncrossed x.fork left.fork and PqUncrossed x.fork right.fork (branches ending before PQ or starting at PQ), since upgradeToPq rewrites validator keys and lowers exit epochs of unregistered validators. Parameterizes the branch drift cap driftCap over stateDrift x u <= driftCap rather than inlining upstream DirectSafety.stateDrift_le_forkDrift directly, because stateDrift_le_forkDrift already supports PqUncrossed in EthLib@e01e5968 and its standalone export (~393 MB / ~7.45M nodes) exceeds the 384 MiB / 6M-node Policy v7 ceiling; instantiating driftCap := Apriori.forkDrift x hi via DirectSafety.stateDrift_le_forkDrift is a one-line application."
+}
