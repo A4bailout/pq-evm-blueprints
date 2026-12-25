@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact budget intervals and checkpoint replay for EthLib pending deposits",
+  "claim": "Fix a successful passPendingDeposits call in EthLib with initial expenditure u and count n. Let P be its final expenditure. Fix the inputs apart from the budget b and, for the restart law, the count. For b at least u and unchanged count, b below P forces successful churn stop with a longer unconsumed suffix. At b at least P the entire pass result remains equal unless churn stopped the reference pass and b covers P plus the first unconsumed amount. In that case any successful rerun leaves a strictly shorter suffix. For b at least P and any new initial count m at most n, rerunning from the start equals resuming from the saved state, expenditure, postponed deposits and suffix with count m plus the number of consumed entries. This equality of Except results includes the precise error, after mapping away the length proof.",
+  "novelty": "The theorem couples two runs on an arbitrary queue through changing intermediate states. It identifies the exact interval of equal pass results and shows how to reuse a successful prefix even when the continuation can fail. Postponement and credit outside churn advance the cursor without charging the budget. A restart therefore needs the consumed count as well as the stored expenditure.",
+  "limitations": "This concerns the internal pass under a fixed starting state, checks, stop predicate and epoch. The normal caller starts at zero count, so strict count relaxation applies only to internal calls. The caller derives its budget from state. A changed budget here is a simulation parameter. Equal pass results need not give equal carry balances or equal final states. A shorter suffix need not shorten the reassembled queue. No measured speedup, defect or multi-epoch guarantee is claimed.",
+  "research_direction": "Consensus state transition semantics for EIP-7251 pending deposits and the fork-dependent churn allowance in EIP-8061.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2351",
+      "relationship": "Classifies processing branches and the epoch transition. This result compares executions with different budgets and initial counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3406",
+      "relationship": "A clearance bound over variable churn supplies. This result concerns one saved execution and the exact restart threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1249",
+      "relationship": "Derives waiting time across epochs for a deposit beyond the churn limit. This result fixes one input state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1316",
+      "relationship": "Examines the count cap and carry for an exiting-target prefix. The restart here works with mixed targets and the evolving registry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4262",
+      "relationship": "Deals with appending to the pending queue. The present argument follows an arbitrary already consumed prefix and relates two runs."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/EpochPending.lean",
+        "title": "EthLib pending-deposit transition",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Defines the internal pass, caller and final carry update.",
+        "priority_evidence": "In the track-pinned EthLib revision e01e5968 before this contribution."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/EpochPending.lean",
+        "title": "EthLib pending-deposit properties",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Prior single-execution bounds and partition facts for the same pass.",
+        "priority_evidence": "In the track-pinned EthLib revision e01e5968 before this contribution."
+      }
+    ],
+    "discovery_basis": "Compared the pinned implementation and proof module with prior queue and churn submissions. The claimed contribution is the two-run coupling and restart law. The review is targeted and does not establish exhaustive priority."
+  },
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pending-deposit-pass-budget-replay.json",
+    "reproduce": "Run pnp check research/submissions/pending-deposit-pass-budget-replay.json --lean in the pinned research checkout. The root theorem is passPendingDeposits_budget_replay."
+  },
+  "attribution": {
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Devin produced the Lean proof and simulation examples. Codex reviewed the result, checked reduced models, shortened the theorem documentation and prepared this submission record.",
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0"
+  }
+}
