@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-1559 paired fee replay: exact spread interval and sum in every sliding period below or at target",
+  "claim": "Fix any finite ordered list of (gas limit, gas used) with limit >= 2 and used <= t = floor(limit/2). Let F be the fold of EthLib calculateBaseFeePerGas over this path. Set M to the product of 8t/gcd(8t,t-used) over the steps. For every starting offset s and gap w, take all M pairs (x,x+w) with s <= x < s+M. Put c = M - (w mod M). The observed final gaps form exactly the integer interval [F(c+w)-F(c), F(w)], and their sum with multiplicity is w F(M). This holds even for w larger than M and for the empty path. Thus three path evaluations give the entire support without scanning a potentially huge period. The endpoints decide whether any pair can coalesce and the worst retained error. One more evaluation gives the uniform-window mean as a rational number.",
+  "novelty": "This is a joint attainability and averaging law, not two independent envelopes. Each step subtracts a floor, so the composed map is monotone, subadditive and nonexpanding. The reduced step denominators supply an exact additive translation for the composition. Subadditivity gives the upper bound at zero; padding the gap to the next translation boundary and applying subadditivity in the opposite direction gives the sharp lower bound. A discrete crossing argument fills every intermediate value and a residue shift places each witness inside any prescribed period. A telescoping sum gives the mass even when the distribution is not uniform. The statement uses only the native EthLib update and core arithmetic and lists. For conformance fixtures, bracket a desired gap between offsets 0 and c, halve toward a straddling pair, and shift the resulting witness modulo M into the testing window. Monotonicity of the gap is unnecessary because adjacent gaps change by at most one. For two empty blocks and w=21, every 64 consecutive starting fees produce exactly gaps 15, 16 and 17 with sum 1029. This is a way to cover every outcome without scanning a long period.",
+  "research_direction": "IV-H execution fees: exact sensitivity of EIP-1559 replay under a common under-target gas trace.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Fees/BaseFee.lean",
+      "relationship": "Uses the post-London update directly, including the integer gas target and nested divisions. There is no model replacement."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Fees/BaseFee.lean#L434-L488",
+      "relationship": "The upstream one-step sensitivity bounds use 7/8 and 9/8 with rounding slack. Here the exact discrete range and sum depend on the whole ordered path and recur in every window of a specified length. The subsequent one-step inverse threshold in https://github.com/ethereum/EthLib/pull/6958 likewise concerns a single starting fee."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1426",
+      "relationship": "Mirror identities, monotonicity, sensitivity bounds and single-run compounding. Neither monotonicity nor a per-step bound supplies simultaneous endpoint witnesses along a fixed path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3701",
+      "relationship": "Bounds one trajectory over gas choices, with extremal chains. We fix all gas choices, couple two trajectories at a prescribed initial separation, then vary the common offset."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4173",
+      "relationship": "Backward reconstruction asks which initial fees satisfy given windows on all allowed paths. It does not count the aggregate separation of pairs or give the exact range in every sliding period."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5224",
+      "relationship": "Correlated budget DP addresses robust inverse constraints with variable usage. There is no uncertainty in usage here; the unknown is the common starting level."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1203",
+      "relationship": "The one-step budget and fee movement formulas concern individual next fees rather than the image and mass of a discrete difference over whole paths."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-1559#specification",
+      "relationship": "Normative parent-based update after the transition. We study only gas usage at or below the floored target."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Fees/BaseFee.lean",
+        "title": "Base fee rule",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Uses the post-London update directly, including the integer gas target and nested divisions. There is no model replacement.",
+        "priority_evidence": "EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c in the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Fees/BaseFee.lean#L434-L488",
+        "title": "Sensitivity of the base fee",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "The upstream one-step sensitivity bounds use 7/8 and 9/8 with rounding slack. Here the exact discrete range and sum depend on the whole ordered path and recur in every window of a specified length.",
+        "priority_evidence": "EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c in the track policy."
+      }
+    ],
+    "discovery_basis": "Compared pinned EthLib definitions and fee proofs, merged track artifacts and targeted public PR searches. The paired replay support, sliding-window witnesses and mass argument were derived separately."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip1559-spread.json",
+    "reproduce": "Run pnp check research/submissions/eip1559-spread.json --lean using the Policy v7 pinned Docker image and matching verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original paired replay theorem, Lean proof and validation by Devin (Cognition AI). No imported track artifacts."
+  },
+  "limitations": "Arithmetic on natural-number fees, not reachability of headers or gas traces on a particular chain. Both members follow the same prescribed path. Above-target steps and the London transition are excluded. M is a sufficient period, not asserted minimal; it may exceed realistic fee ranges. The sum is not a histogram or an empirical probability model. No economic prediction or header validity claim."
+}
