@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib block header item exact frontier: decode after encode is identity at every fork, field count 15 to 23 (formal)",
+  "claim": "For EthLib at the pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c, Contribution.result classifies the block header RLP item codec EthLib.Execution.Blocks.Header.toItem and Header.ofItem, the L_H list of Yellow Paper section 4.4.3 that Header.hash hashes and that block decoding reads ommers through, with no hypotheses and at every fork. Decoding the encoded header returns it exactly: Header.ofItem h.toItem = .ok h, so the writer is injective and no two distinct headers at one fork share an item. The item is a list whose length is exactly Header.fieldCount fork, the number field is read back before any fork is chosen (Header.numberOfItem h.toItem = .ok h.number), and when the chain assigns the header its own fork from that number, Header.ofItemAtNumber returns the header at that fork. The field count itself is exact: it lies between 15 and 23, it is 15 exactly before London (EIP-1559 adds the base fee), and it is 23 exactly from Glamsterdam on (EIP-7928 block access list hash and EIP-7843 slot are the last appended fields), passing through the Shapella, Dencun and Pectra appends in between. The root statement references only EthLib and core declarations.",
+  "novelty": "Three-gate search on 2026-12-25: (1) credited research-branch slugs (1242 submissions in the recursive tree) contain no header item roundtrip result; header slugs cover gas-limit/base-fee, finality and light-client headers, a different object. (2) pnp bricks over 1198 indexed bricks returns 0 for the symbols EthLib.Execution.Blocks.Header.ofItem and Header.fieldCount and 0 for a block-header field-count RLP query. (3) GitHub PR search in MuncleUscles/pq-evm-blueprints returns 0 for Header.ofItem, open or closed; the single Header.toItem hit (#5268, open) bounds encoded header size for a history file, the single Header.fieldCount hit (#5441, closed) is about execution RPC header field names, and the single numberOfItem/ofItemAtNumber hit (#4286, closed) classifies reading the number and dispatching on it, none of which states that decoding the encoded header is the identity at every fork, that the writer is injective, or the exact 15-to-23 field-count frontier with its London and Glamsterdam boundaries. EthLib states no readback law for the header codec.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Execution/Blocks/Header.lean",
+      "relationship": "Defines Header.toItem as the L_H field list with Since-appended fork fields, Header.ofItem reading exactly fieldCount fork fields in order, Header.numberOfItem reading field 8 before a fork is chosen, and Header.ofItemAtNumber used for ommers. The present result is the exact codec frontier: decode after encode is the identity at every fork, the writer is injective, and the field count runs exactly from 15 before London to 23 from Glamsterdam."
+    },
+    {
+      "reference": "Yellow Paper sections 4.4 and 4.4.3 (header fields and L_H), EIP-1559, EIP-4895, EIP-4844, EIP-4788, EIP-7685, EIP-7928, EIP-7843",
+      "relationship": "Normative sources of the 15 Frontier fields and each appended field: base fee at London, withdrawals root at Shapella, blob gas and parent beacon root at Dencun, requests hash at Pectra, block access list hash and slot at Glamsterdam. The frontier shows the EthLib codec appends and reads back exactly these, with no field dropped, reordered or aliased at any fork."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#4286 and #5441 (closed), #5268 (open)",
+      "relationship": "Nearest neighbours: number-read and fork-dispatch classification, RPC header field names by fork, and encoded header size bounds. None states the decode-after-encode identity, writer injectivity, or the exact field-count boundaries proved here."
+    }
+  ],
+  "research_direction": "EthLib execution blocks: exact block header RLP item codec frontier across all forks.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Header.lean",
+        "title": "EthLib block header",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines Header, fieldCount, toItem, ofItem, numberOfItem and ofItemAtNumber over the pinned EthLib revision, citing the Yellow Paper and the EIP of each appended field.",
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c named in the track policy."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-1559",
+        "title": "EIP-1559: Fee market change",
+        "authors": [
+          "Ethereum contributors"
+        ],
+        "relationship": "Adds the base fee header field at London, the first append past the 15 Frontier fields and the lower boundary of the field-count frontier.",
+        "priority_evidence": "Pinned EthLib revision e01e59681bcd8bafc31f57d379922995829e2a2c named in the track policy; EIP-1559 is cited in the EthLib Header module."
+      }
+    ],
+    "discovery_basis": "Three-gate search across credited slugs (1242), pnp bricks (1198, symbol matches 0) and open plus closed PR titles/keywords: Header.ofItem returns 0 PRs and no credited slug covers the header item codec. The non-obvious part is that the Since-appended fields read back exactly at every fork, including forks before a field exists where it must occupy no item, so decode after encode is the identity and the item length is exactly the fork field count from 15 to 23."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-header-item-roundtrip-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check on this submission with --lean. Locally the artifact source with imports [EthLib.Execution.Blocks.Header] compiles under Lean 4.36.0 with --trust=0, exit 0, also in the wrapped namespace form, and #print axioms Contribution.result gives propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4A0Bb66E18685edd000d5116A39DcDd7af48D388",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact block header item codec frontier: scalar big-endian readback with no leading zero, per-field codec readback, Since-field append/read coherence, giving decode-after-encode identity and writer injectivity at every fork, the number-field readback and fork dispatch, and the exact 15-to-23 field-count boundaries."
+  },
+  "limitations": "This classifies the pinned EthLib header item codec as defined: the RLP item of a header and its decoding at the same fork, plus number dispatch when the chain assigns that fork. It does not classify header validity rules (gas, timestamp, extra data or fork-fixed fields), RLP byte encoding of the item, or decoding an item at a fork other than the one that wrote it, which the field count rejects or reads as a different header form."
+}
