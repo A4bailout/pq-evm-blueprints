@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib: every state reached from genesis keeps the structural run facts at every fork; holds of ten totality theorems needs only its bounds (SOUNDNESS L13664)",
+  "claim": "ReachableRunHolds.result, over ethereum/EthLib at the pinned commit e01e5968, with no dependency and no definition of its own in the statement. Take a genesis built from deposits (Genesis config checks g: initializeBeaconStateFromEth1 succeeds) and any Run of slot steps and signed-block steps from g to x, at any fork. Assume the preset facts that the totality theorems already take: CapOrder, a positive inclusion delay, a positive withdrawal delay and MIN_SEED_LOOKAHEAD + 2 < EPOCHS_PER_HISTORICAL_VECTOR; from PQ only, Config.WithdrawalDelaysOrdered and the run's ConsolidationBacklogsBounded. The only premise on x is the bounds of the run there after zero epochs (RunBounded config start budget 0 x.state). Then (1) RunHolds config start budget (epoch x) x.state; (2) if effectiveBalanceSum x.state <= budget, ChainHolds config start step budget (epoch x) 0 x.state for every block step; (3) the room premise at blocks = 0, which is arithmetic (SOUNDNESS: \"The room holds when no block is counted\") and is stated so that the three conclusions are the consumers' premises verbatim. These are the premises holds and room of processSlotsAcross_exists_ok_of_run and _mainnet (Run.lean:383, :425), advanceSlotAcross_exists_ok_of_run and its noExit form, processSlotsAcross_exists_ok_of_chain and _mainnet (ChainRun.lean:325, :396, :583, :892), and Run.Honest.advanceSlotAcross_exists_ok and its three variants (HonestRunSlotSteps.lean:100, :162, :234, :281). The argument: one induction over the run, from genesis, proves the shape, the resolved and the voted pending attestations and the early justified checkpoints at every state, through every slot step with its upgrades and every block step; the genesis base gives empty pending lists, equal checkpoints and capped effective balances. The invariant, the slashed exits, the ordered consolidations, the well-formed attestations and the active flags follow from run-level lemmas upstream. With the run starting at the epoch of x the two quiet facts ask nothing. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "SOUNDNESS.md@e01e5968 L13664: \"No theorem gives the facts of a chain at a state from Fulu, nor the signers or the draws along an honest Run: the witnesses of the facts of a run are at states before Altair or at the Altair fork epoch, and no witness covers a run across the Electra fork epoch.\" This record closes its first clause for every state reached from genesis, up to the bounds of that state; the clause on the signers and the draws stays open. L13536-13537: the Altair witness \"is a valid state under the mainnet preset, but no mainnet genesis leads to it\"; \"No witness yet covers a run across the Electra fork epoch.\" Same text at origin/pq f3019e95 (L14752, L14617) and origin/master d4c84c74 (L14481, L14343). New here: (a) the first theorem that a state reached from genesis meets the facts of a run and of a chain from its own epoch, at every fork (so at Fulu and after every run across Electra), with the bounds of that one state as the only state premise; (b) the shape, the resolved and voted pending attestations and the early checkpoints need no hypothesis on the run: upstream carries them only inside ChainHolds (ChainHolds.of_run, ChainRun.lean:227), with the bounds, from an assumed first state and under the chain conditions, signers, block limits and spend allowance; separated from the bounds, they are an invariant of every run from genesis, proved here by one induction; (c) the genesis base for them (no genesis lemma states the shape, resolved or voted). It removes the structural part of holds from all ten totality theorems, leaving only magnitudes of one state, and supplies what the concrete witnesses #5506 (\"does not establish reachability from genesis\") and #5580 leave out: the facts at states real chains reach. It also discharges the premise of the open #5503, which assumes that a state reached from genesis keeps the facts of a bounded run. Duplicates checked 2026-12-25 (PRs of all states, e01e5968..origin/pq and origin/master, open EthLib PRs): none.",
+  "limitations": "The bounds of the run at x (RunBounded after zero epochs) stay a premise: they are observable magnitudes of that one state (supply, effective sum, load, scores, exit epochs, history, churns, slashed sum), which no genesis-level theorem bounds for every run. The signers, draws, sizes and the other per-run hypotheses of the totality theorems are not addressed. The preset facts are those the totality theorems take, and hold on mainnet and minimal; from PQ the backlog of the run must fit, as upstream's ordered-consolidation lemma requires. The genesis is one built from deposits at Phase 0, as Genesis defines it. Conjunct 3 is arithmetic. With the mainnet start of the mainnet consumers (RunStart.mainnet, budget 2^57) the premise asks, among its bounds, that every inactivity score at x be 0.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13664",
+      "relationship": "Its first clause is closed here for every state reached from genesis, up to the bounds of that state: no theorem gives the facts of a chain at a state from Fulu. The clause on the signers and the draws stays open."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13537",
+      "relationship": "Context: no mainnet genesis leads to the Altair run witness (L13536), and no witness covers a run across Electra. This record is a theorem, not a witness: it gives the structural facts at every reachable state, after Electra included."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/Run.lean#L28",
+      "relationship": "RunHolds, the facts concluded; runHolds_emptyGenesisState (L463) is the only genesis-side witness, for the empty state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestRunSlotSteps.lean#L234",
+      "relationship": "Run.Honest.advanceSlotAcross_exists_ok_mainnet: one of the ten consumers of holds and room."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/ChainRun.lean#L227",
+      "relationship": "ChainHolds.of_run carries the facts of a chain along a Run from an assumed first state, under the chain hypotheses; the structural facts are proved here without them, from genesis. Not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/SlashedExit.lean#L162",
+      "relationship": "run_slashed_exit_assigned, with Run.invariant, flagsActive_of_chainSteps and Run.pendingConsolidationsOrdered: run-level lemmas used for the other fields."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5506",
+      "relationship": "Concrete Dencun witness across Electra; its limitation: does not establish reachability from genesis. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5580",
+      "relationship": "Concrete Fulu-epoch witness of the facts of a run and a chain. Not used."
+    }
+  ],
+  "research_direction": "EthLib totality: discharge the per-state hypotheses of the run and chain theorems from invariants of real runs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib, pq branch at e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines Genesis, Run, RunHolds and ChainHolds and proves the per-step and run-level lemmas used here.",
+        "priority_evidence": "SOUNDNESS.md L13664 and L13537 state the gap open at the pin, at origin/pq f3019e95 and at origin/master d4c84c74."
+      }
+    ],
+    "discovery_basis": "A census of the premises of the headline totality theorems, then a search of the Proofs tree and post-pin commits by conclusion."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/reachable-run-holds.json",
+    "reproduce": "Run pnp check research/submissions/reachable-run-holds.json --lean (Policy v7, EthLib@e01e5968). The axioms of ReachableRunHolds.result are propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x215BF2d21A85010E3C2Fa20ca50E45dF476993CC",
+    "contributions": "The statement, the run induction, the genesis base and the submission, written with Claude (Anthropic). The definitions and the per-step and run-level lemmas used are upstream's (EthLib contributors).",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
