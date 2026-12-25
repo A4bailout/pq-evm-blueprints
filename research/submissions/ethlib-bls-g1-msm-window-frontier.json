@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact BLS12-381 G1 Pippenger MSM window frontier over pinned EthLib: digit reconstruction, sharp max bit length, exact window count",
+  "claim": "For pinned EthLib's BLS12-381 G1 Pippenger multi-scalar multiplication (G1.msm, behind the EIP-2537 G1MSM precompile and BLS aggregate verification), the 8-bit scalar windows G1.windowVal satisfy an exact frontier. The first nW windows reconstruct exactly s mod 256^nW, hence s itself iff s < 256^nW. Window k of s is zero iff s mod 256^(k+1) < 256^k. G1.msmMaxBits is the sharp maximum bit length of the scalar values: every value is below 2^msmMaxBits, and either msmMaxBits = 0 or some value is at least 2^(msmMaxBits-1). The window count (msmMaxBits+7)/8 used by G1.msm is exact: every window at or above it vanishes for every scalar, and when some scalar is nonzero the top window is attained nonzero.",
+  "novelty": "Function-name searches for windowVal, msmDigits, msmMaxBits, msmBuckets, msmRunning, msmCombine and Pippenger return no pq-evm-blueprints PRs (total 0 each, 2026-12-24), and upstream EthLib's proof development proves MSM correctness through a private window-sum model without stating the public digit reconstruction iff, the window-zero dichotomy, sharpness of msmMaxBits, or exactness (attainment) of the (msmMaxBits+7)/8 window count. This is the first exact frontier for the scalar-window layer of EthLib's G1 MSM: reconstruction threshold, zero-window classification, sharp bit length, and minimal window count with top-window attainment.",
+  "prior_art": [
+    {
+      "reference": "EthLib upstream Cryptography/Proofs/Bls/G1Msm.lean (private windowSum/msmAcc model, MSM correctness)",
+      "relationship": "Proves the Pippenger MSM computes the scalar sum through private window-sum lemmas; the public reconstruction iff, window-zero dichotomy, msmMaxBits sharpness and window-count attainment are never stated."
+    },
+    {
+      "reference": "pq-evm-blueprints #2746 (open, EIP-2537 G1MSM/G2MSM/pairing precompile classification)",
+      "relationship": "Classifies the precompile entry surface (lengths, errors, gas); it does not classify the scalar windows, digit reconstruction or window count inside G1.msm."
+    },
+    {
+      "reference": "pq-evm-blueprints #1736/#5103 (closed, EIP-2537 MSM gas discount frontier)",
+      "relationship": "Exact gas pricing of MSM by pair count; orthogonal to the digit/window decomposition of the scalars themselves."
+    },
+    {
+      "reference": "pq-evm-blueprints #5581 (open, this account, secp256k1 wNAF recoding frontier)",
+      "relationship": "Signed-digit recoding step of a different curve's GLV multiplication; different digit system (signed wNAF vs unsigned 8-bit Pippenger windows), different module and mechanism."
+    },
+    {
+      "reference": "Pippenger 1989 / EIP-2537 (classical MSM window method)",
+      "relationship": "Classical algorithm; no Lean statement about pinned EthLib's windowVal/msmDigits/msmMaxBits definitions or their exact thresholds."
+    }
+  ],
+  "research_direction": "EthLib BLS12-381 G1 Pippenger MSM scalar-window exactness over pinned EthLib (EIP-2537 G1MSM / aggregate verification)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched pinned EthLib upstream proofs for windowVal/msmDigits/msmMaxBits characterizations (only a private window-sum model inside MSM correctness) and track open/closed PRs by windowVal, msmDigits, msmMaxBits, msmBuckets, msmRunning, msmCombine, Pippenger and G1MSM (window functions total 0, 2026-12-24). Pin-face check: at EthLib@e01e5968 the definitions of windowVal, msmDigits and msmMaxBits in Cryptography/Bls/G1.lean are identical to the local checkout (file fetched at the pin and diffed; only structure-instance notation and mulModulus/mulGroupOrder naming differ elsewhere in the file)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-bls-g1-msm-window-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-bls-g1-msm-window-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8f4452ffb1C9F494F9B91a811c0471C1F8E2baeB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclassified scalar-window layer of EthLib's G1 Pippenger MSM, stated the exact frontier, and proved it in Lean 4.36.0 against pinned EthLib with only the allowed axioms."
+  },
+  "limitations": "The result classifies the scalar-window layer (windowVal/msmDigits/msmMaxBits and the window count) of G1.msm: it does not by itself prove bucket/running-sum correctness, point addition formulas, or EIP-2537 precompile soundness, which upstream already proves. Window values are stated on the natural-number scalar values fed to the windows; no constant-time claim."
+}
