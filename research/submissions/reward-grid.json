@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One increasing percentile list decides fee history reward agreement between two blocks",
+  "claim": "For any two EthLib BlockRecords, two ChainConfigs and exponent e, construct one nonempty, strictly increasing request at precision e within [0,100]. Its length is at most one plus the combined lengths of the two sorted tip lists, counting an empty side as one. Equality of the two BlockRecord.rewards rows on this request is equivalent to equality on every increasing in-range request whose exponents are at most e. If 100 times 10^e is at least the least common multiple of the two gas denominators, the same test decides equality at every precision.\n\nFor each tip k from either side, compute the last integer grid position whose reward is at most k by taking the floor of the scaled cumulative gas fraction. With zero total, use a unit mass at the first tip, defaulting to zero for an empty list. The request contains zero and the larger of the two positions at each k, sorted and deduplicated. The proof also characterizes agreement by equality of first tips and equality of these cumulative positions for every key.",
+  "novelty": "The main step inverts the actual recursive tipAt scan. For a positive in-range numerator, the returned tip is at most k exactly when the numerator is at most the cumulative endpoint for k. This gives a witness when endpoints differ by querying the larger endpoint. Conversely each answer lies in the combined support, so applying the cuts at the two answers forces equality. Zero has a separate first-tip test, including a leading zero-weight entry. The batch construction preserves all witnesses under sorting and deduplication and proves percentilesIncreasing. Decimal padding handles coarser requests. Rescaling both cumulative fractions to their common denominator shows that flooring on a sufficiently fine grid reflects order, so equality there lifts to every exponent without a divisibility assumption on the grid size.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4154",
+      "relationship": "The closest result establishes decimal comparison, membership, first crossing, monotonicity and scaling for individual tip queries. This proof uses the comparison and membership facts directly, then derives a cumulative inverse law and constructs one complete batch for comparing two rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3839",
+      "relationship": "This earlier exact scaled comparison and monotonicity proof concerns pointwise behavior. The finite comparison needs the reverse implication from row agreement to equality of every cumulative endpoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4597",
+      "relationship": "Reconstructs a block reward row from receipts. Here the two records and configurations are independent, and a single list suffices to decide agreement on an entire class of lists."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Fees.lean#L30-L174",
+      "relationship": "Defines the comparison, strictly increasing list check, tipAt, sortedTips and rewards used in the statement and proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Fees.lean#L200-L410",
+      "relationship": "Provides the reference first-reaching, membership and order results. The new equivalences quantify over two records and compare threshold numerators even when totals, lengths or precision differ."
+    }
+  ],
+  "research_direction": "EthLib execution RPC. Compare gas-weighted eth_feeHistory reward rows with one finite list of decimal percentiles.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4154",
+        "title": "eth_feeHistory reward percentile exact frontier: scaled comparison, first-crossing tip, monotonicity and gas-scaling invariance",
+        "authors": [
+          "sarihrag"
+        ],
+        "relationship": "The closest result establishes decimal comparison, membership, first crossing, monotonicity and scaling for individual tip queries. This proof uses the comparison and membership facts directly, then derives a cumulative inverse law and constructs one complete batch for comparing two rows.",
+        "priority_evidence": "Credited head 8ce87fa7a8eeab9ece52fc2c0a9a72bf44400b9c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4597",
+        "title": "Reconstruct an eth_feeHistory reward row from its block receipts",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Reconstructs a block reward row from receipts. Here the two records and configurations are independent, and a single list suffices to decide agreement on an entire class of lists.",
+        "priority_evidence": "Credited head b07a72bfe163d0f07e3b2899c287c6d7f5b7c7ab."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Fees.lean#L30-L174",
+        "title": "EthLib decimal percentiles and block reward rows",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Defines the comparison, strictly increasing list check, tipAt, sortedTips and rewards used in the statement and proof.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Fees.lean#L200-L410",
+        "title": "EthLib fee history percentile laws",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Provides the reference first-reaching, membership and order results. The new equivalences quantify over two records and compare threshold numerators even when totals, lengths or precision differ.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Checked the pinned EthLib fee implementation and proofs, searched the credited bricks and submissions for tipAt, rewards and fee history, and compared open Blueprints titles. This search is limited to those sources. The new result combines a two-row finite decision test, request legality and a sufficient precision bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/reward-grid.json",
+    "reproduce": "Run pnp check research/submissions/reward-grid.json --lean. Inspect price_le, identify, determines, finer, complete, batch_ok and RewardGrid.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4154-8ce87fa7a8ee-b1fa534de9fe",
+      "use": "The scan and price membership proofs use Contribution.result.2.2.2.1. The crossing test rewrites with its first conjunct, and increasing uses the second conjunct for strict percentile order.",
+      "importance": "Decimal comparisons connect tipAt to integer grid positions. Membership restricts threshold comparisons to the two finite supports and justifies early termination above a key."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I designed the endpoint test, proved the inverse scan, request construction and precision lift in Lean, and checked direct use of the credited comparison and membership theorem."
+  },
+  "limitations": "This statement concerns the EthLib BlockRecord.rewards field. It assumes neither equality of complete fee histories nor matching receipt lists. Legality means the pinned increasing-list check and the mathematical [0,100] bound, without a client-specific request size cap or JSON round trip. The precision condition is sufficient. I do not claim minimal precision, a minimum probe count, or a fast implementation of repeated prefix sums."
+}
