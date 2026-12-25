@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact replay of an EthLib deposit snapshot, including the capacity exception",
+  "claim": "DepositRestart.result starts from successful insertion into DepositTree.new followed by a successful finalize. A snapshot exists at the voted count and reloads. For any journal supplied to the reload and any later deposits supplied to the live finalized tree, the complete pushLeaves results are equal iff the journal is exactly the unfinalized suffix followed by those later deposits, or both resulting counts would exceed MAX_DEPOSIT_COUNT. In the former case successful recovery preserves the entire sparse tree, its block, length and all getProof replies. In the latter case two different lists can both return treeFull at the same limit.",
+  "novelty": "A common future root and the ability to reissue the snapshot leave open which sparse constructors and which explicit leaves the node holds. I prove by height induction that decoding a fully pruned prefix reconstructs its exact shape, and that inserting outside a fixed cut commutes with pruning. A separate traversal reads the ordered explicit leaves without expanding finalized subtrees. A successful batch appends exactly its input to that traversal, so cancellation recovers the journal even with duplicate values. The error direction uses the existing mapped-root capacity law.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4896",
+      "relationship": "This gives a successful snapshot and reload, the held prefix and count. I identify the exact sparse tree, then characterize all journals that recover the complete result of the live node."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-4881",
+      "relationship": "The reference implementation describes replaying remaining deposits to serve a proof. I prove an exact equality criterion for the returned EthLib trees and errors."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DepositTree.lean#L1207-L1276",
+      "relationship": "The future root equality projects both sides through getRoot. I prove equality before that projection and necessity of the journal for every successful continuation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/DepositTree.lean#L377-L510",
+      "relationship": "These are the public operations on the sparse deposit tree. Structural equality preserves the proof branch at every index, the mixed length and the recorded block."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5485-L5490",
+      "relationship": "The stated guarantees cover later roots and the snapshot round trip. I characterize when replay recovers the entire node state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4421",
+      "relationship": "Batch composition on a fixed starting tree. I prove a different law by induction with an arbitrary continuation, moving insertion through a fixed pruned prefix. This work is cited as prior art only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3393",
+      "relationship": "Describes individual getProof calls. I compare two node states before any request, so the same proof replies are available for every index after a restart."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5272",
+      "relationship": "Studies the deposit contract root after pushes from empty. My starting states are a finalized live tree and a snapshot reload. Both may have collapsed subtrees."
+    }
+  ],
+  "research_direction": "IV-H. EthLib SOUNDNESS.md characterization of EIP-4881 snapshot recovery.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4896",
+        "title": "EthLib DepositTree finalize, fromSnapshot and getSnapshot exact fiber over reachable snapshots (formal)",
+        "authors": [
+          "koplokoplokoplo"
+        ],
+        "relationship": "This gives a successful snapshot and reload, the held prefix and count. I identify the exact sparse tree, then characterize all journals that recover the complete result of the live node.",
+        "priority_evidence": "PR head 3d20b0f3f6961075c61e536343020ee54a54a04d."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-4881",
+        "title": "EIP-4881 Deposit Contract Snapshot Interface",
+        "authors": [
+          "Mark Mackey"
+        ],
+        "relationship": "The reference implementation describes replaying remaining deposits to serve a proof. I prove an exact equality criterion for the returned EthLib trees and errors.",
+        "priority_evidence": "EIP-4881, reference implementation, created 2021-01-29."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/DepositTree.lean#L1207-L1276",
+        "title": "DepositTree.getRoot_fromSnapshot",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The future root equality projects both sides through getRoot. I prove equality before that projection and necessity of the journal for every successful continuation.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/DepositTree.lean#L377-L510",
+        "title": "DepositTree.pushLeaves, finalize, getSnapshot, fromSnapshot and getProof",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "These are the public operations on the sparse deposit tree. Structural equality preserves the proof branch at every index, the mixed length and the recorded block.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Searched the proof index by DepositTree, the research tree and open proposals for deposit and snapshot work. Checked the pinned implementation, both deposit proof modules, SOUNDNESS.md and EIP-4881. Other names or unpublished work could escape this search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/deposit-restart.json",
+    "reproduce": "Run pnp check research/submissions/deposit-restart.json --lean. Inspect DepositRestart.result, commute, decodePrefix, batchTrace, align and compareRuns. See the PR for a separate executable replay on the pinned EthLib."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4896-3d20b0f3f696-55c4dc413769",
+      "use": "The last clause of Contribution.result supplies the successful snapshot, the successful reload, the prefix held by the reload and its count.",
+      "importance": "The public theorem requires no extra snapshot success assumptions. These witnesses support align and the Holds invariant supplies the precondition for compareRuns."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived both directions, proved exact reconstruction and journal cancellation, checked the verified dependency and wrote an independent executable replay."
+  },
+  "limitations": "One finalization of a tree built from empty on EthLib@e01e5968. Equality is on the full Except result. The theorem does not recover discarded prefix leaves or authenticate a snapshot, and makes no claim about network delivery, general reorgs or repeated finalizations. It assumes no hash injectivity."
+}
