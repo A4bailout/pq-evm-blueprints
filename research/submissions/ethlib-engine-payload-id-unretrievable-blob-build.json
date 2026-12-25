@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "algorithm",
+  "title": "Engine payload ID issued by forkchoiceUpdated is unretrievable when the build fails or carries blob transactions (formal)",
+  "claim": "The selected theorem PayloadIdUnretrievable.result shows that the payload ID engine_forkchoiceUpdated issues is not a retrievable promise in the pinned EthLib Engine node. For every node, builder, method version, request and fresh payload ID, Node.storeBuild either stores nothing under that ID, when the attributes do not decode, the head has no valid post state, or the build itself fails, or stores the built block with an empty blobs bundle and no builder override, because the builder interface hands over payload-form transactions without their blob sidecars. In the first case engine_getPayload answers unknown payload at every version. In the second case every payload actually retrieved at version 3 or later carries no blob versioned hashes, and a built block carrying blob transactions is never retrieved at those versions, since the bundle check compares its hashes against the empty bundle. The second arm composes this with Node.forkchoiceUpdatedBuildStep: the ID the update issues is exactly such a fresh-ID store on the node the update leaves behind, so a consensus-layer proposer issued that ID must either miss the slot after a failed build or exclude every blob transaction from its build to retrieve anything at all. Blob transaction senders and L2 sequencers relying on local block building therefore cannot have their transactions included through this path.",
+  "novelty": "GitHub and live-corpus search of the Blueprints track (2026-12-25, credited 1238 and open 861) finds no paper on the retrievability of an issued payload ID: searches for payloadId with blob bundle and getPayload, and for eth_blobBaseFee, return nothing. The nearest neighbours are distinct. Closed #4728 classifies proposal retrieval and resubmission on the assumption that getPayload succeeds, so it never asks when retrieval is impossible. Closed #5145 bounds payload ID collisions between distinct builds. Open #1544 classifies payload building itself, not the store-then-retrieve round trip. Closed #2035 classified the node entry and noted in passing that a build is stored with an empty bundle, without composing the store with the version-3 bundle check or the unknown-payload answer to derive that an issued ID is unretrievable after a failed or blob-carrying build. None states the dichotomy for every builder and request, nor the consequence that retrieved payloads under a fresh ID carry no blob versioned hashes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Engine/Node.lean",
+      "relationship": "Pinned upstream Node.storeBuild, forkchoiceUpdatedBuildStep and getPayloadStep: ID issued before the build runs, empty bundle stored, nothing stored on failure."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Engine/GetPayload.lean",
+      "relationship": "Pinned upstream getPayload: unknown payload for a missing store entry, version-3-and-later validateBlobs bundle check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4728",
+      "relationship": "Closed proposal retrieval and resubmission classification that assumes getPayload succeeds; does not cover when an issued ID cannot be retrieved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2035",
+      "relationship": "Closed node-entry classification noting empty-bundle storage in passing; does not compose store with retrieval or state the unretrievability dichotomy."
+    }
+  ],
+  "research_direction": "Engine API payload ID issuance and getPayload retrievability",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Engine/Node.lean",
+        "title": "Pinned EthLib Engine node steps",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines storeBuild, forkchoiceUpdatedBuildStep, payloadStore and getPayloadStep, over which the issued-ID dichotomy is stated.",
+        "priority_evidence": "EthLib revision e01e59681 on the pq branch, the Policy v7 objective stack for pq-evm-blueprints; Engine API forkchoiceUpdated and getPayload."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681/EthLib/Engine/GetPayload.lean",
+        "title": "Pinned EthLib engine_getPayload",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines getPayload, StoredPayload and the version-3-and-later bundle validation that rejects a blob-carrying block stored with an empty bundle.",
+        "priority_evidence": "EthLib revision e01e59681; Engine API getPayloadV3 blobs bundle and EIP-4844 blob transactions."
+      }
+    ],
+    "discovery_basis": "Deep defect hunt on 2026-12-25 over EthLib and EIP headline promises for the Blueprints stock gap (own-open 2/5, streak 2), replacing incremental credited-limitations scans. Reading Node.storeBuild showed the stored build carries an empty blobs bundle by construction while getPayload validates the bundle against the block blob versioned hashes from version 3, and forkchoiceUpdatedBuildStep issues the ID before the build result is known; double collision search over open, closed and merged track papers plus the library found no issued-ID retrievability result, with closest neighbours #4728, #5145, #1544, #5653 and #2480 read and distinguished."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-engine-payload-id-unretrievable-blob-build.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-engine-payload-id-unretrievable-blob-build.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2161258CDde4065182C83A6e792b6e5841cCB7B5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the issued payload ID dichotomy for every builder and request: nothing stored and unknown payload after a failed build, empty bundle and no override after a successful build, retrieved payloads at version 3 or later carrying no blob versioned hashes, blob-carrying builds never retrieved, composed with forkchoiceUpdatedBuildStep issuance. Written with AI assistance (Muse) under the contributor's direction."
+  },
+  "limitations": "The statement is about the pinned EthLib Engine node model, whose builder interface supplies payload-form transactions without blob sidecars; a production execution client with a transaction pool holding sidecars could populate the bundle, so the result is an impossibility inside this model and a specification gap it exposes, not a claim about every client. It covers a fresh payload ID only: an ID already present in the store keeps its earlier build, which the freshness hypothesis excludes. Retrieval is classified at version 3 and later, where the bundle check runs; versions 1 and 2 do not validate blobs. It does not model payload ID generation, build timing across slots, or the external-builder override market."
+}
