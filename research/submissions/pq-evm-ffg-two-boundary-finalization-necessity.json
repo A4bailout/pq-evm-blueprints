@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Casper FFG: finalizing an epoch at the next boundary requires both on-time tests, late votes cannot replace the first quorum",
+  "claim": "Proves ffg_two_boundary_finalization_necessity directly over pinned ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c weighJustificationAndFinalization. Take a weighing at the end of epoch e whose current justified checkpoint is still older than e, and a second weighing one epoch later carrying the justified checkpoints the first weighing left, with the finalized checkpoint still older than e. If the second weighing finalizes a checkpoint of epoch e, then the current-epoch two-thirds test passed at the first boundary and at the second, the first weighing justified epoch e on time, and the checkpoint finalized is exactly the one the first weighing justified. Contrapositively, votes for e counted only at the second boundary cannot replace the first quorum: with the first test failed, no second weighing finalizes epoch e.",
+  "novelty": "The pinned EthLib SOUNDNESS.md states the gap verbatim: the finalization rule finalizes e at the end of e + 1 only if e was justified at the end of e, and no theorem states this necessity. Upstream proves the sufficiency direction (two on-time quorums finalize) and single-step bit and checkpoint facts, but no necessity across two consecutive boundaries and no late-vote impossibility. That necessity, with the finalized checkpoint identified as the one justified on time, is the new step; plausible liveness arguments consume exactly this direction, since they must know a missed first quorum cannot be repaired one epoch later.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib SOUNDNESS.md at e01e59681bcd8bafc31f57d379922995829e2a2c, finalization discussion near L8598; Consensus/Proofs/Transition/EpochJustification.lean: weighJustificationAndFinalization_bits, _checkpoints, _currentJustified; FfgTwoEpochs / IncludedJustification sufficiency",
+      "relationship": "Upstream names the necessity as unstated and proves only sufficiency plus single-step facts. No upstream theorem chains two boundaries into the necessity or the late-vote impossibility."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #5476 (closed unmerged 2026-12-24, no tracker, no merit verdict): Casper FFG one weighing admits either input bit, consecutive boundaries require both on-time tests",
+      "relationship": "Same observable family, withdrawn by its author before adjudication, disclosed proactively. No credited result exists on this necessity; this package is an independent, narrower formalization (necessity and checkpoint identity only, no rule census, no paired-input ambiguity)."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #812 (merged 2026-12-11): justification weighing defect exact; PR #1733 (open, stale since 2026-12-15): exact epoch justification classification",
+      "relationship": "Neighbours on the single weighing step, disclosed proactively. Neither states the two-boundary necessity or that late votes cannot replace the first quorum."
+    }
+  ],
+  "research_direction": "EthLib Casper FFG: two-boundary finalization necessity",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Pinned SOUNDNESS.md names the necessity as an unstated gap. GitHub search 2026-12-24 by function name (weighJustificationAndFinalization: 6 PRs, no open or merged same-topic), plain-word forms (finalization necessity: only closed #5476; late votes finalize justified: 0), and the pinned upstream Proofs tree (single-step facts and sufficiency only, no necessity superset).",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "EthLib Consensus Transition EpochJustification and SOUNDNESS.md at the pinned revision",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "weighJustificationAndFinalization and its single-step theorems are the pinned declarations the theorem is about; the two-boundary necessity is new.",
+        "priority_evidence": "The pinned EthLib tree at the commit above contains EpochJustification.lean and the SOUNDNESS.md gap statement; no priority is claimed over those definitions, only over the necessity proved here."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-evm-ffg-two-boundary-finalization-necessity.json",
+    "reproduce": "Lean 4.36.0: prepend the artifact import (EthLib.Consensus.Proofs.Transition.EpochJustification) to the artifact source and compile with lean --trust=0 -DwarningAsError=true; exit 0. Locally verified both with only the declared import (faithful stub of the pinned declarations and upstream single-step theorems) and at Mathlib.Tactic strength."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdfcaF7fA80a9565FcCE3AC2F3373BB7a8463211a",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formalized the two-boundary finalization necessity for Casper FFG over the pinned EthLib specification: finalizing epoch e at the next boundary requires both on-time two-thirds tests, so late votes cannot replace the first quorum."
+  },
+  "limitations": "Necessity at the weighing-step interface: the second weighing is assumed to carry the justified checkpoints the first weighing left and to sit one epoch later, the interface the upstream run lemmas provide between boundaries. It does not reprove the sufficiency direction, vote counting, or accountable safety."
+}
