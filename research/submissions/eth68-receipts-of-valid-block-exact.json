@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "eth/68 receipts of a valid block: exactly one item list completes against its header, or a named Keccak-256 collision",
+  "claim": "Theorem Eth68Receipts.eth68_receipts_of_valid_block over EthLib@e01e5968, with no definition of its own in the statement. Take any block that passes stateTransitionWith on any chain at any fork, with any protocol verifiers and no observer, and let R be the receipts of its body run. Then there is a list `items` with one item per receipt: the RLP list of a legacy receipt, and the byte string type || rlp (encodeReceipt) of any other receipt. (1) receiveReceiptsPart at eth/68, against the receiptRoot of the header, completes with `items` exactly when nothing is held, the first index is 0, the incomplete flag is clear and the received items are `items`. The gas limits, the block gas limit and the reported sizes do not matter. (2) Every list that completes on eth/68 against that header, whatever the peer sent, is `items`. Otherwise findIndexedCollision, run on the encodings of the two receipt lists, returns two different trie nodes with one Keccak-256 hash. So an eth/68 peer that serves a valid block in this form is never dropped, and no other list is kept without that collision. Proof: each transaction type of a body that runs exists at its fork, and each receipt has the form of its type, so decodeReceipt reads back every typed receipt. The root check makes every receipt encode. Two eth/68 items that read as one receipt are equal: a list by the canonical RLP decoder, a byte string by encodeReceipt_of_decodeReceipt. The receipts root binding gives the rest.",
+  "novelty": "Closes a gap that EthLib states in SOUNDNESS.md, section 'The receipts of the eth protocol' (e01e5968 L5016, still there on master and pq on 2026-12-23). receiveReceiptsPart_of_stateTransitionWith (honest receipts complete) and receiveReceiptsPart_binding_of_stateTransitionWith (a completed list is the wire forms) both assume version != eth68: 'The first two statements do not cover eth/68.' The form differs there: eth/68 sends the consensus encoding with its Bloom filter, as an RLP list or a byte string by type. The WireReceipt argument of eth/69 does not apply, and a typed receipt reads only if the fork has its type, which the upstream receipt lemmas do not state. The only upstream result that reaches eth/68 is about the bytes of a list that already completed; it does not say that any list completes. Credited #703 binds execution to wire receipts for eth/69 to eth/72 only.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Network/ReceiptBinding.lean",
+      "relationship": "The eth/69 and later theorems, each with the premise version != eth68. This record is the missing eth/68 case."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+      "relationship": "States the open point: the first two statements do not cover eth/68."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Network/Receipts.lean",
+      "relationship": "consensusOfItem, receiptsMatch and receiveReceiptsPart (the objects)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Roots.lean",
+      "relationship": "receiptsRoot_binding (used for the collision alternative)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/703",
+      "relationship": "Credited: execution-to-wire receipt binding for eth/69 to eth/72. It leaves eth/68 out."
+    }
+  ],
+  "research_direction": "Execution-to-wire receipt correctness on the eth/68 protocol version, over EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read SOUNDNESS.md of EthLib@e01e5968 (receipts of the eth protocol) and ReceiptBinding.lean, then searched the text of all submissions and artifacts of merged records and of the 875 open BP PRs on 2026-12-23 for eth68, receiveReceiptsPart and receiptsMatch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eth68-receipts-of-valid-block-exact.json",
+    "reproduce": "pnp check research/submissions/eth68-receipts-of-valid-block-exact.json --lean. Locally: pass at pnp.fun da044c0f (image 25ea569a, EthLib@e01e5968), 6 checkers, statement_hash 4f4d4ad64617afd58e40c893130a78f6ce970bc55363342edcb7eb6237fb6db4, bundle 706b473468e8739717219310f7b9708b2732c2db49b64363fc6141f7e4a05275; theorem Eth68Receipts.eth68_receipts_of_valid_block; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-6",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found the gap in SOUNDNESS.md, characterized the eth/68 item of a receipt, proved that every receipt type of a body exists at its fork, and derived existence, exact completion and uniqueness."
+  },
+  "limitations": "(1) The collision alternative is a pair that the upstream search returns on the two concrete byte lists; its probability is not bounded here. (2) The receipts root is that of a block that passed its transition; a node that syncs headers first must check the block separately. (3) eth/69 and later are upstream and are not restated. (4) The message envelope and the request ID are not covered."
+}
