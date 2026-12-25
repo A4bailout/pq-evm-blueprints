@@ -1,0 +1,50 @@
+{
+  "attribution": {
+    "contributions": "Formulated and proved the exact level-sum formula for pinned EthLib subtreeCost by depth induction with the capped-ceiling term identity, verified against a stand-in mirroring the pinned recursion (exit 0, axioms propext/Classical.choice/Quot.sound), and prepared the submission bundle.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x8e12FC3c54456B2a17aa7c015960173eEF1FE3FD"
+  },
+  "claim": "Selected theorem `SszSubtreeCostExact.subtree_cost_exact` over ethereum/EthLib@e01e5968. For every chunk array, depth d and start offset inside the data, the pinned EthLib `subtreeCost chunks d start` equals exactly the level sum over i < d of min (2^i) ((s-1)/2^(d-i) + 1), where s = chunks.size - start is the nonempty data window: at each level the cost is the number of internal nodes meeting the data, capped by the level width. This is the exact frontier behind the upstream bounds subtreeCost_le_width (cost + 1 <= 2^d), subtreeCost_saturated (full subtree) and subtreeCost_lt (under twice the chunk count plus log capacity): all three are shadows of this formula, which has no slack at any depth, size, or start offset, including windows larger than the subtree width where every level saturates at its cap. Proof by induction on depth, splitting the window at the half-width; the level term identity min (2A) ceil(s/k) = min A ceil(s/k) + min A ceil((s-Ak)/k) is exact because Ak is a multiple of k.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ssz-subtree-cost-exact.json",
+    "kind": "formal",
+    "reproduce": "Run `pnp check research/submissions/ssz-subtree-cost-exact.json --lean` on the pinned Policy v7 verifier (EthLib@e01e5968); selected theorem `SszSubtreeCostExact.subtree_cost_exact`. Imports are listed in the artifact imports array, not in the source. Locally the proof was verified against a stand-in mirroring the pinned EthLib declaration names/signatures (exit 0, axioms [propext, Classical.choice, Quot.sound]); the real EthLib import compiles only in the hosted checker."
+  },
+  "kind": "lemma",
+  "limitations": "This counts hashes in the pinned subtreeCost recursion only: it does not measure wall-clock, memory, or the cost of computing zero-subtree roots, and it assumes a nonempty window (start inside the data; past-the-end windows cost 0 by definition). The EthLib import was verified locally only against a stand-in mirroring subtreeCost/Bytes with the same recursion; final compilation, including subtreeCost.eq_def unfolding, is the hosted checker.",
+  "novelty": "Search log (2026-12-15): merged research/submissions (573 files) contain 'subtree' only in w3c-merkle-subtree-extractor-qrom and no SSZ merkleization cost formula; upstream EthLib proves only the three bounds named in the claim, never the exact level sum. Open+merged PR search: 'subtreeCost' 0, 'subtree_cost_exact' 0, 'subtreeCost exact' 0; PR #2527 covers zero-cache/dependence-window/capacity-fiber laws for bounded merkleization, not its hash cost. The new content is the exact capped-ceiling level formula for the pinned subtreeCost at arbitrary offset. Rechecked 2026-12-24: no open/closed/merged PR states the subtreeCost level-sum; nearest open #5250 is subtreeAtM query bounds, a different pinned declaration and result. Swap-test: without pinned subtreeCost the statement is meaningless; its recursion shape (halving window, one hash per internal node meeting data) is exactly what fixes each level term min (2^i) ceil(s/2^(d-i)), the hash-cost frontier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/Merkle/MerkleizeCost.lean",
+      "relationship": "Pinned subtreeCost with upstream bounds subtreeCost_le_width, subtreeCost_saturated and subtreeCost_lt; this theorem gives the exact level-sum formula those bounds are shadows of."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2527",
+      "relationship": "Open reserve on bounded-merkleization zero-cache, dependence window and capacity fiber; it does not state any hash-cost formula."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5250",
+      "relationship": "Open PR on subtreeAtM/rehash query bounds (data-dependent call counts for the oracle computation); it does not state the exact level-sum formula for the pinned subtreeCost recursion proved here."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Replacing the Mathlib-only union-bound gate (no EthLib anchor) after the 2026-12-14 intake rule: reading pinned MerkleizeCost showed subtreeCost has only upper/saturated bounds upstream and zero competing PRs. Counting internal nodes level by level suggested the capped-ceiling sum; the half-width split makes the induction exact.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib commit in Policy v7 libraries.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/Merkle/MerkleizeCost.lean",
+        "relationship": "Pinned subtreeCost definition and upstream bounds completed to an exact formula.",
+        "title": "EthLib SSZ MerkleizeCost at e01e5968"
+      }
+    ]
+  },
+  "research_direction": "EthLib SSZ merkleization: exact subtreeCost frontier by level",
+  "schema_version": 3,
+  "title": "Exact hash cost of EthLib SSZ bounded merkleization at every depth and offset"
+}
