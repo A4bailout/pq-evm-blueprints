@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Before Glamsterdam, traceTransfers in EthLib's eth_simulateV1 only adds 0xee..ee transfer logs between the receipt logs of each call",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibTracedTransfers.result proves the following. Take any eth_simulateV1 request on any chain view, at any forks, and compare its answers with traceTransfers on and off. First, the request fails with the flag exactly when it fails without it, and with the same error. Second, take any call of any block of the simulation. One list of marked logs gives both reports. With the flag the call reports the whole list. Without it the call reports the marked logs, in the same order. Each log without a mark is the transfer log of a positive amount from the address 0xee..ee, and it occurs only in a block before Glamsterdam. So the flag never drops, changes or reorders a log of a receipt, through nested calls, creations, reverts and SELFDESTRUCT. No premise is taken on the state, the overrides or the calls.",
+  "novelty": "EthLib proves that the flag changes nothing when every block with calls is from Glamsterdam. Its proofs stop there (SOUNDNESS.md L10629-10642), and the current SOUNDNESS.md of EthLib says that when the first planned block with calls is before Glamsterdam, no theorem relates the two answers. That is the only case in which the flag does anything. This proof covers it. It carries a new relation between the two lists of logs through every step of the EVM, the message calls, the transaction, the block body and the simulation, at every fork, and it shows that building the answer fails alike both ways.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/SimulateCalls.lean",
+      "relationship": "simulate_traceTransfers and its variants: the same answer both ways when each block is from Glamsterdam or has no transactions. simulateBlocks_traceTransfers, used here: the blocks do not read the flag."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/SimulatedLogs.lean",
+      "relationship": "simulatedLogs_processMessage: from Glamsterdam, equal lists of logs stay equal. The induction here follows its shape with a weaker relation that holds at every fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4911",
+      "relationship": "Merged: the first planned block with calls decides whether the flag is irrelevant. It covers the case from Glamsterdam, not the earlier one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4153",
+      "relationship": "Merged: the logs of the call tracer against the receipt logs. Another tracer; it does not read the logs that a simulation reports."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3010",
+      "relationship": "Open: the cases of the JSON answer of a simulation. It does not relate the two lists of logs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/530",
+      "relationship": "Closed: a transfer log fixes its fields, and a comparison of one push before and from Glamsterdam. No run of a call."
+    }
+  ],
+  "research_direction": "Shows what a wallet may conclude from traced simulation logs before Glamsterdam: receipt logs are kept, only transfer logs are added.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for traceTransfers, eth_simulateV1, simulateBlock and transfer logs, and the current SOUNDNESS.md of EthLib. The nearest hits are 4911, 4153, 3010 and 530. None relates the traced and the untraced logs of a call before Glamsterdam.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Simulate/Blocks.lean",
+        "title": "EthLib, the blocks and the answer of eth_simulateV1",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines callLogs, the call results and the answer."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for traceTransfers, eth_simulateV1, simulateBlock and transfer logs, and the current SOUNDNESS.md of EthLib. The nearest hits are 4911, 4153, 3010 and 530. None relates the traced and the untraced logs of a call before Glamsterdam.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/TransferLog.lean",
+        "title": "EthLib, the transfer logs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the transfer log and when a move of ether adds one."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for traceTransfers, eth_simulateV1, simulateBlock and transfer logs, and the current SOUNDNESS.md of EthLib. The nearest hits are 4911, 4153, 3010 and 530. None relates the traced and the untraced logs of a call before Glamsterdam."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-traced-transfers-only-add-transfer-logs.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-traced-transfers-only-add-transfer-logs.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It does not say that every move of ether gets a log; EthLib gives none to CALLCODE or to a move of 0 wei. It does not say that a log from 0xee..ee is always an added one: state overrides can put code at that address, whose own logs are then marked. The logIndex numbers count all reported logs, so they shift with the flag, and the theorem does not state by how much. The theorem is about EthLib's definitions, not about another client."
+}
