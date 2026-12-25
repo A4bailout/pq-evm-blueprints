@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "In every accepted Electra or Fulu block, the deposits of the beacon chain are exactly the logs of the deposit contract: none is invented, lost or moved",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibBeaconDepositsAreTheContractLogs.result proves the following. Take a signed beacon block at Electra or Fulu that EthLib's beacon chain accepts, on a node that runs EthLib's execution layer of a chain. Then the execution layer makes a block from the payload and runs its body on the state of the chain. That run has exactly one log of the deposit contract for each deposit request in the beacon block, and the log at each position holds the 192 bytes of the deposit at that position: its key, credentials, amount, signature and index. The only other cases are named SHA-256 collisions: two different request lists of the two sides with one digest, or the joined digests of the two sides, different and with one hash.",
+  "novelty": "EthLib shows for its Engine API method that the requests a payload produces are the requests given with it, as lists of bytes. It does not carry this to a beacon block, and it does not say what the bytes mean on the two sides. This theorem starts at a block that the beacon chain accepts and ends at single deposits. The steps in between are new: the active fork of the execution layer is Pectra or later whenever the block is accepted, the list with the type byte of a deposit is unique on each side and stands for no deposit when it is missing, and the SSZ bytes of the typed list split into the same 192 byte pieces as the logs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/NewPayloadRequests.lean",
+      "relationship": "requests_eq_or_collision_of_newPayloadOnChain: the produced and the given lists of bytes agree, or SHA-256 collides, for a call of the Engine API. This theorem is about an accepted beacon block and about each deposit."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Requests.lean",
+      "relationship": "eq_or_collision_of_requestsHash_eq and depositRequestOfEvent_eq_extract_of_depositRequests: the comparison of two requests hashes, and the piece of each log. Used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4725",
+      "relationship": "Merged: from the request bytes of a run of deposit calls one recovers the calls. It leaves the acceptance of blocks out of its scope, and that is the subject here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4003",
+      "relationship": "Merged: when the parser of deposit logs succeeds and how long its output is."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1170",
+      "relationship": "Merged: how the beacon chain queues the deposit requests of a block. It starts from the requests, and this theorem says where they come from."
+    }
+  ],
+  "research_direction": "Proves that the beacon chain takes in exactly the deposits made in the deposit contract.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for 6110, 7685, deposit request, deposit log, deposit contract, depositRequests, isDepositLog, pending deposit, beacon deposit, request lists, requests hash, executionRequests, getExecutionRequestsList, wrongRequestsHash and payloadBlock. The hits are about the parser of the logs (4003), the calls behind the bytes (4725), the lists of the request contracts (4769), the queue of the beacon chain (1170, 787) or the exports (2606). None joins an accepted beacon block to the logs of the block that the execution layer runs.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-6110",
+        "title": "EIP-6110: Supply validator deposits on chain",
+        "authors": [
+          "Mikhail Kalinin",
+          "Danny Ryan",
+          "Peter Davies"
+        ],
+        "relationship": "Moves deposits into the execution block, so that no vote on the deposits is needed."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for 6110, 7685, deposit request, deposit log, deposit contract, depositRequests, isDepositLog, pending deposit, beacon deposit, request lists, requests hash, executionRequests, getExecutionRequestsList, wrongRequestsHash and payloadBlock. The hits are about the parser of the logs (4003), the calls behind the bytes (4725), the lists of the request contracts (4769), the queue of the beacon chain (1170, 787) or the exports (2606). None joins an accepted beacon block to the logs of the block that the execution layer runs.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7685",
+        "title": "EIP-7685: General purpose execution layer requests",
+        "authors": [
+          "lightclient"
+        ],
+        "relationship": "Defines the request lists and the requests hash that ties the two layers."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for 6110, 7685, deposit request, deposit log, deposit contract, depositRequests, isDepositLog, pending deposit, beacon deposit, request lists, requests hash, executionRequests, getExecutionRequestsList, wrongRequestsHash and payloadBlock. The hits are about the parser of the logs (4003), the calls behind the bytes (4725), the lists of the request contracts (4769), the queue of the beacon chain (1170, 787) or the exports (2606). None joins an accepted beacon block to the logs of the block that the execution layer runs.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/ExecutionEngine.lean",
+        "title": "EthLib, the execution engine",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the execution layer that a beacon node asks about a payload."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for 6110, 7685, deposit request, deposit log, deposit contract, depositRequests, isDepositLog, pending deposit, beacon deposit, request lists, requests hash, executionRequests, getExecutionRequestsList, wrongRequestsHash and payloadBlock. The hits are about the parser of the logs (4003), the calls behind the bytes (4725), the lists of the request contracts (4769), the queue of the beacon chain (1170, 787) or the exports (2606). None joins an accepted beacon block to the logs of the block that the execution layer runs.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Requests.lean",
+        "title": "EthLib, the requests of a block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the deposit logs, their requests and the requests hash."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for 6110, 7685, deposit request, deposit log, deposit contract, depositRequests, isDepositLog, pending deposit, beacon deposit, request lists, requests hash, executionRequests, getExecutionRequestsList, wrongRequestsHash and payloadBlock. The hits are about the parser of the logs (4003), the calls behind the bytes (4725), the lists of the request contracts (4769), the queue of the beacon chain (1170, 787) or the exports (2606). None joins an accepted beacon block to the logs of the block that the execution layer runs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-beacon-chain-deposits-are-the-deposit-contract-logs.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-beacon-chain-deposits-are-the-deposit-contract-logs.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Electra and Fulu only: from Gloas the requests come in the envelope of the payload, on another path. The node is modelled with EthLib's execution layer of a chain, not an arbitrary one. The theorem is about the logs that the run of the block gives and does not say which calls made them, which is the subject of other work. It stops at the deposits in the beacon block: whether a deposit later makes a validator depends on its signature and on the queue. Withdrawal and consolidation requests are bound by the same hash but are not stated here. It is about EthLib's definitions, not about a deployed client."
+}
