@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Execution.Rpc.Raw"
+  ],
+  "theorem": "RawResourceError.ofBlock_eq_error_of_unresolved",
+  "dependencies": [],
+  "source": "namespace RawResourceError\n\nopen _root_.EthLib.Base (Hash32)\nopen _root_.EthLib.Execution.Rpc\nopen _root_.EthLib.Execution.Rpc.ChainView\nopen _root_.EthLib.Serialization.JsonRpc (RpcError)\n\nset_option maxHeartbeats 1000000\n\n/-- A parameter the view cannot resolve to a block answers every raw block getter alike: the\nunknown-block error, whatever getter function is asked for. -/\ntheorem ofBlock_eq_error_of_unresolved {α : Type} (v : ChainView) (p : BlockParam)\n    (f : BlockRecord → Except RpcError α) (hres : v.resolve p = .ok none) :\n    v.ofBlock p f = .error (unknownResourceError \"block\") := by\n  unfold ChainView.ofBlock\n  simp [hres, bind, Except.bind, throw, throwThe, MonadExceptOf.throw]\n\n/-- A parameter the view resolves to a block answers every raw block getter with that getter\nfunction's own answer on the resolved block, never the unknown-block error. -/\ntheorem ofBlock_eq_of_resolved {α : Type} (v : ChainView) (p : BlockParam)\n    (f : BlockRecord → Except RpcError α) (r : BlockRecord) (hres : v.resolve p = .ok (some r)) :\n    v.ofBlock p f = f r := by\n  unfold ChainView.ofBlock\n  simp [hres, bind, Except.bind]\n\n/-- A hash naming no transaction of any canonical block answers `rawTransaction` with the same\nunknown-resource error `ofBlock` gives an unresolved block, never an encoding failure. -/\ntheorem rawTransaction_eq_error_of_unknown (v : ChainView) (hash : Hash32)\n    (hfind : v.findTransaction hash = none) :\n    v.rawTransaction hash = .error (unknownResourceError \"transaction\") := by\n  unfold ChainView.rawTransaction\n  simp [hfind]\n\nend RawResourceError\n"
+}
