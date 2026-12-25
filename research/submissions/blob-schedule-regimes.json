@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Blob schedules form exact regimes: last-witness split, reached counts, constancy",
+  "claim": "At EthLib@e01e5968, the blob schedules of a chain config form exact regimes along the chain. At any block the schedule entries partition into reached and unreached, and between two blocks the reached count grows by exactly the entries newly reached in between, so it never falls. The schedule in force is characterized by a last-witness split of the entry list: blobScheduleAt is some s exactly when the list splits as front ++ e :: back with e reached, every entry of back unreached, and s the schedule of e; it is none exactly when no entry is reached. Hence the schedule is constant between change points: if no entry becomes newly reached between two blocks the schedule in force does not change, any change is witnessed by a newly reached entry, and once some schedule holds, some schedule holds at every later block. In an ordered config no time-activated entry precedes a block-activated one, and within each kind reached entries form a prefix of the list order: an earlier entry of the same kind as a reached entry is reached too, so each kind switches on in list order. Clients that cache the blob schedule, schedule its updates, or reconcile it across blocks may therefore rely on exact change points instead of re-reading the whole list.",
+  "novelty": "Duplicate scan completed 24/12/2026 (github search_issues + search_code, repo:MuncleUscles/pq-evm-blueprints): 'blobScheduleAt', 'blob schedule regimes' and 'blob-schedule-regimes' all 0 hits in search_issues; 'blobScheduleAt' 0 hits in search_code. Upstream EthLib Base/Proofs/ChainConfig/Basic.lean proves blobScheduleAt_eq_none_iff, mem_of_blobScheduleAt_eq_some and blobScheduleAt_append_of_reached, and Proofs/ChainConfig/Activation.lean proves reached_mono; none states the last-witness split characterization, the reached/unreached count partition with exact newly-reached flow, regime constancy with change witnesses and persistence, or the ordered-config kind order and same-kind prefix property. This submission proves those consequences from the pinned definitions, importing only EthLib.Base.ChainConfig.Basic.",
+  "prior_art": [
+    {
+      "reference": "EthLib Base/ChainConfig/Basic.lean ChainConfig.blobScheduleAt, Ordered; Base/ChainConfig/Activation.lean Activation.reached/le (pinned source)",
+      "relationship": "Pinned EthLib@e01e5968 source supplying the definitions characterized here. The definitions are prior work; the regime consequences are original to this submission."
+    },
+    {
+      "reference": "EthLib Base/Proofs/ChainConfig/Basic.lean (upstream, in pin): blobScheduleAt_eq_none_iff, mem_of_blobScheduleAt_eq_some, blobScheduleAt_append_of_reached; Proofs/ChainConfig/Activation.lean: reached_mono",
+      "relationship": "Prior work on absence, membership, append behaviour and reached monotonicity. None states the last-witness split iff, the reached-count partition and exact flow, constancy between change points with change witnesses, persistence, or ordered kind order with same-kind prefix; those are original here and proved from the definitions without importing the upstream Proofs modules."
+    }
+  ],
+  "research_direction": "Chain-config blob schedule regimes: last-witness characterization, exact reached-entry accounting, constancy between change points, ordered kind prefix",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib@e01e5968 Base/ChainConfig/{BlobSchedule,Activation,Basic}.lean and upstream Proofs/ChainConfig. blobScheduleAt searches the reversed entry list for the first reached entry, i.e. the last reached entry in list order, which gives a front/e/back split with back unreached; reached is monotone in block number and timestamp, so reached counts only grow by newly reached entries and the in-force schedule can only change at a newly reached entry. Ordered is pairwise activation order, and time activations never precede block activations in that order, giving kind order and same-kind prefix. Duplicate scan 24/12/2026 as listed in novelty (0 hits, as listed in novelty)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/blob-schedule-regimes.json",
+    "reproduce": "Run pnp check research/submissions/blob-schedule-regimes.json --lean under the current Blueprints policy 6504cc88f7cc8deded79537d689cf04199d62fd8b2262e92f6ae7ae0ff33160c, Lean 4.36.0, EthLib@e01e5968. Select BlobScheduleRegimes.result. Artifact SHA-256 79302828c177517fa709d528e934d0522176892487d1a9645ba1b6d1f88bcf62."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original characterization and Lean proof by the contributor (AI-assisted, disclosed): four-conjunct theorem covering the reached/unreached count partition with exact newly-reached flow, the last-witness split characterization of blobScheduleAt and its absence, regime constancy between change points with change witnesses and persistence, and ordered-config kind order with same-kind reached prefix, proved from the pinned definitions (single import EthLib.Base.ChainConfig.Basic). Compiled green at EthLib@e01e5968, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "limitations": "The characterization is for an arbitrary entry list: entries need not be ordered for the count, split, constancy and persistence laws, and duplicate or shadowed entries are accounted exactly as listed (a later reached entry shadows earlier ones, and the split names the last reached entry). The same-kind prefix property needs the Ordered hypothesis; across kinds an ordered config can have a reached time entry while an earlier block entry is still unreached, which the statement does not hide. No implementation defect is claimed: the value is the exact regime structure of the in-force blob schedule."
+}
