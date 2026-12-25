@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact replay cutoff and observable equivalence of EthLib gossip caches through router traces",
+  "claim": "GossipReplay.result uses the EthLib MessageCache and RouterState at e01e59681bcd8bafc31f57d379922995829e2a2c. A log lists the newest round first. Each round shifts at its own history length and puts the messages in its batch, newest listed first. Start from the default cache. To find the live prefix, start at depth zero and process rounds from oldest to newest, updating depth to 1 + min(length - 1, depth) with natural subtraction. In that prefix, get returns the first message with the requested ID. gossipIds keeps all occurrences on the requested topic within the gossip horizon, in order.\n\nTwo replayed caches have equal get and gossipIds functions exactly when substituting them into the same router preserves the full output list, all final fields other than the cache and the final cache reads for every finite sequence of receiveRpc, publish and heartbeat actions. Each action may use its own inputs and parameters. In particular, keeping only the newest k rounds is equivalent exactly when all the live batches omitted by that cut are empty.",
+  "novelty": "I relate the timestamped tree map to the first occurrence of an ID at every depth. This includes depth zero and the empty window list after a zero-length shift. A successful prefix lookup returns the same payload as the unrestricted lookup. The topic lists determine whether the prefix lookup succeeds. These two facts make current reads sufficient for all later cache operations. I lift this relation through message validation, the GRAFT and PRUNE folds, IWANT replies, local publication, gossip before the heartbeat shift and the answer counts retained afterwards. Necessity of the cut uses list cancellation on the topic of a discarded entry, even when that ID was advertised more recently.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1802",
+      "relationship": "Classifies cache operations and a single put followed by fixed shifts. Here the history length can change between batches, IDs can repeat, and the conclusion covers arbitrary router traces after a replay."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4076",
+      "relationship": "My earlier result computes IWANT replies and counters for one receiveRpc invocation. Its source calls an older receiveMessage interface. This proof works directly with the pinned router and relates two runs, including heartbeat and publish."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2974",
+      "relationship": "Characterizes IHAVE emission from a given cache. This result computes which histories preserve the complete router transcript, including gossip before each shift and the counters after it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Cache.lean#L35-L90",
+      "relationship": "Defines the map, windows and four cache operations."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Cache.lean#L166-L244",
+      "relationship": "I use preservation of WellFormed and the gossipIds readout. The new invariant also determines the newest payload in each prefix of the windows."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Router.lean#L710-L1205",
+      "relationship": "Defines the three actions whose complete outputs are compared."
+    }
+  ],
+  "research_direction": "EthLib networking. Determine which heartbeat batches a router can discard on replay without changing any later RPC, publication or heartbeat output.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1802",
+        "title": "Exact classification of EthLib gossip caches",
+        "authors": [
+          "stephanbananine122-code"
+        ],
+        "relationship": "Classifies cache operations and a single put followed by fixed shifts. Here the history length can change between batches, IDs can repeat, and the conclusion covers arbitrary router traces after a replay.",
+        "priority_evidence": "Compared the open contribution at 2329c6fbe5a40ac4b02b4483e6729510577fd876."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4076",
+        "title": "feat(gossip): derive ordered IWANT replies and quotas from the incoming RPC",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "My earlier result computes IWANT replies and counters for one receiveRpc invocation. Its source calls an older receiveMessage interface. This proof works directly with the pinned router and relates two runs, including heartbeat and publish.",
+        "priority_evidence": "Compared the merged contribution at df2ea5e25a9b15178b1ca13e7f91197c90ee020f."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Cache.lean#L166-L244",
+        "title": "EthLib cache invariants",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use preservation of WellFormed and the gossipIds readout. The new invariant also determines the newest payload in each prefix of the windows.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Router.lean#L710-L1205",
+        "title": "EthLib gossipsub router",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Defines the three actions whose complete outputs are compared.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I checked the pinned EthLib cache definitions, cache proofs and router. I compared the credited proof register and open Blueprints and EthLib PRs for MessageCache, gossipIds, IWANT and gossip cache histories. I found operation and single-RPC results. This search is limited to those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cache-windows.json",
+    "reproduce": "Run pnp check research/submissions/cache-windows.json --lean. Inspect replay_model, agree_iff, exact_cut, receive, beat, transcript and GossipReplay.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived the replay cutoff and the prefix invariant, proved the equivalence for arbitrary router action lists and prepared executable replay examples."
+  },
+  "limitations": "A round shifts before its batch. The log is a supplied history of cache operations. The theorem concerns read equivalence and the three named actions in the Lean router. It makes no equality claim about absolute shift counters or internal tree representations. The same starting router fields and the same action functions are used on both sides. It does not model wall-clock time, the transport or a client implementation."
+}
