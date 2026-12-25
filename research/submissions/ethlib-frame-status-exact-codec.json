@@ -1,0 +1,47 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib frame status codec: ofNat classification and code saturation",
+  "claim": "For every natural n and every EthLib FrameStatus s, FrameStatus.ofNat n is failure exactly when n=0, success exactly when n=1, and skipped exactly when 2<=n; FrameStatus.code (FrameStatus.ofNat n) = min n 2 exactly, so every code at or above two saturates to the skipped code; and FrameStatus.ofNat (FrameStatus.code s) = s exactly for every status.",
+  "novelty": "Complete exact codec law for the pinned EthLib FrameStatus ofNat/code pair at every natural and every status: three-way iff classification with sharp boundaries at 0, 1 and 2, saturation code(ofNat n)=min n 2, and exact left inverse ofNat(code s)=s. Duplicate search 2026-12-25, status 200 incomplete_results false, paged full: blueprints search FrameStatus ofNat total 0; FrameStatus total 3 (closed #570/#574/#578, frame receipt status and skip provenance discipline over FrameProcess/FrameValidity, no ofNat/code codec law). No open, closed or merged record states this classification, saturation or inverse law.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/570",
+      "relationship": "Closed frame receipt status, skip provenance and log discipline over FrameProcess/FrameValidity. It does not state the FrameStatus.ofNat/code classification, saturation or inverse law proved here."
+    }
+  ],
+  "research_direction": "EthLib EIP-8141 frame transactions: exact codec laws for the frame status enumeration.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/570",
+        "title": "EthLib frame receipt status discipline",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Nearest prior frame-status record; the imported FrameStatus.ofNat and code definitions are proved here unchanged.",
+        "priority_evidence": "Pinned EthLib FrameStatus.ofNat/code definitions predate this proof; nearest prior record #570 covers receipt discipline only."
+      }
+    ],
+    "discovery_basis": "Reviewed the pinned Settlement FrameStatus definitions. Duplicate search FrameStatus ofNat total 0 and FrameStatus total 3 (closed #570/#574/#578 receipt discipline), both status 200 incomplete_results false, paged full; no codec classification, saturation or inverse law found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-frame-status-exact-codec.json",
+    "reproduce": "Run the official hosted six-checker preflight. Selected theorem: Contribution.result, importing EthLib.Execution.Transactions.Settlement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93A138dFF5c2C45A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse",
+      "workflow": "Proved the exact codec law and checked the proof in Lean 4.36.0."
+    },
+    "contributions": "Original Lean proof of the exact FrameStatus ofNat/code classification, saturation and inverse law over the unchanged pinned EthLib definitions, with duplicate search and local Lean 4.36.0 verification."
+  },
+  "limitations": "Exact codec law for the pinned EthLib FrameStatus model only. It does not prove frame receipt discipline, skip provenance, gas accounting, or any frame transaction execution claim."
+}

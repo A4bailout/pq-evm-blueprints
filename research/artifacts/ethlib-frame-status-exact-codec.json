@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Execution.Transactions.Settlement"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n\nnamespace Contribution\n\nopen EthLib.Execution.Evm\n\n/-- Exact frame status coding for every natural and status: ofNat is\nfailure exactly at zero, success exactly at one and skipped exactly\nat two or above; code after ofNat is exactly min n 2; and ofNat after\ncode is exactly the identity on every status. -/\ntheorem result (n : Nat) (s : FrameStatus) :\n    (FrameStatus.ofNat n = FrameStatus.failure ↔ n = 0) ∧\n    (FrameStatus.ofNat n = FrameStatus.success ↔ n = 1) ∧\n    (FrameStatus.ofNat n = FrameStatus.skipped ↔ 2 ≤ n) ∧\n    FrameStatus.code (FrameStatus.ofNat n) = min n 2 ∧\n    FrameStatus.ofNat (FrameStatus.code s) = s := by\n  by_cases h0 : n = 0\n  · subst h0; cases s <;> decide\n  by_cases h1 : n = 1\n  · subst h1; cases s <;> decide\n  have h2 : 2 ≤ n := by omega\n  have hof : FrameStatus.ofNat n = FrameStatus.skipped := by\n    unfold FrameStatus.ofNat\n    simp [h0, show ¬ n ≤ 1 from by omega]\n  have hcode : FrameStatus.code FrameStatus.skipped = 2 := rfl\n  rw [hof, hcode]\n  refine ⟨by simp [h0], by simp [h1], by simp [h2], by omega, ?_⟩\n  cases s <;> decide\n\nend Contribution\n",
+  "theorem": "Contribution.result",
+  "dependencies": []
+}
