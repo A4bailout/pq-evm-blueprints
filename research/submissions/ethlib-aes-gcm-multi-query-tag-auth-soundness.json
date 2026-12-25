@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "SP 800-38D AES-GCM nonce-respecting multi-query tag authentication soundness across all supported tag lengths in EthLib",
+  "claim": "Fix t in Gcm.tagLengths (16, 15, 14, 13 or 12 bytes) and a GHASH input cap m >= 1 including the length block. For 96-bit IVs (iv.size = 12) passing checkLengths, the tag and text counter addresses avoid zeroBlock and uniquely determine the IV and counter index. For distinct (AAD, ciphertext) pairs with each string below 2^64 bits, the first t bytes of the XOR of their GHASH values under a uniform subkey equal any specified target with probability at most the longer padded block count divided by 2^(8*t). The game iterates EthLib encrypt for qE legal requests with distinct 96-bit IVs. Each of qV tests uses a 96-bit IV and specifies a round, ciphertext, AAD and tag. The round and input must be fixed by the encryption replies available at that round. Under the cap m on both kinds of input, the probability that decrypt accepts any test other than a previous (IV, ciphertext, AAD, tag) reply is at most qV*m/2^(8*t) for a uniform function on blocks. For a uniform permutation the bound is qV*m/2^(8*t) + Q*(Q-1)/2^129, where Q bounds the sum of two calls plus one per text block over all requests and tests on every path. Probabilities are exact rational fractions of finite populations.",
+  "novelty": "The pinned GHASH result counts subkeys for a full block difference. It does not account for information in adaptive encryption replies. The proof counts completions of a truncated difference and resamples one block while keeping the entire encryption history before each test fixed. For a fresh IV this block is its mask. For a previously encrypted IV it is the hash subkey, with compensating changes to all prior masks that preserve even the untruncated tags. Counter separation keeps ciphertexts fixed. A double count bounds successful replacements and a union bound covers the tests. A separate count compares function and permutation extensions of the same adaptively selected cipher inputs, charging the birthday cost only once. The contribution is the Lean proof for the pinned byte operations and transcript game, not a new security claim about AES.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L1117-L1128",
+      "relationship": "Identifies the gap between a uniform subkey count and a tag acceptance guarantee that accounts for the cipher."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Aes/Gcm.lean",
+      "relationship": "Defines the supported tag lengths, byte checks, pre-counter, GHASH framing and actual encryption and decryption used in the theorem."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Aes/Universal.lean",
+      "relationship": "Provides the full block root count card_ghash_xor_le and separation of padded inputs. The new proof counts prefix fibers and connects them to verification in an adaptive interaction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Aes/Gcm.lean",
+      "relationship": "Proves functional decryption properties and bounds counters within a message. The new proof separates addresses across IVs and connects counter bounds to transcript preservation."
+    },
+    {
+      "reference": "NIST SP 800-38D, sections 5.2.1.1, 5.2.1.2, 6.4, 7.1 and 7.2. https://doi.org/10.6028/NIST.SP.800-38D",
+      "relationship": "Specifies the input regime, fixed tag length, GHASH iteration and authenticated encryption and decryption algorithms. EthLib supports the five longer tag lengths."
+    },
+    {
+      "reference": "David A. McGrew and John Viega, The Security and Performance of the Galois/Counter Mode of Operation (Full Version). https://eprint.iacr.org/2004/193",
+      "relationship": "Appendix A, Lemma 2 states a truncation bound using a cap on the sum of the input bit lengths. Here the numerator counts the longer padded EthLib input, with AAD and ciphertext padded separately and one block for lengths. The proof uses the pinned root count rather than assuming the paper bound."
+    }
+  ],
+  "research_direction": "EthLib transport cryptography: ideal-cipher authentication of nonce-respecting GCM transcripts",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The gap recorded in the pinned EthLib soundness notes led to a direct finite counting proof on encryption histories and their cipher read sets. No external formalization was ported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-aes-gcm-multi-query-tag-auth-soundness.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-aes-gcm-multi-query-tag-auth-soundness.json --lean with the pinned PEB policy and Lean 4.36.0 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the transcript model, proved the GCM bounds and prepared the Lean artifact with AI assistance."
+  },
+  "limitations": "The game uses 96-bit IVs (iv.size = 12) only and never repeats an encryption IV. Tests may reuse IVs. It models the path to the first accepted non-replay for a fixed strategy and random tape. Exact replays are known from the transcript and other earlier tests on this path fail. It does not bound behavior after such an acceptance, side channels, confidentiality, short tags or the security of concrete AES-128 or AES-256. Q conservatively charges all text blocks even on rejection."
+}
