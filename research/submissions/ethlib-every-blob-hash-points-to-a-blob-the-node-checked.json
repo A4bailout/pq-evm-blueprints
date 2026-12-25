@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Every blob hash a transaction carries in a block the fork choice accepts points to a blob the node holds and has checked",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibEveryBlobHashPointsToAHeldBlob.result proves the following. Take a node whose fork choice accepts a new block at Deneb or Electra, and whose execution layer is EthLib's execution layer of a chain. Then the node holds blobs and proofs for the block, exactly one of each per blob commitment of the block, and the KZG check of the whole batch passes against those commitments. The execution layer runs and accepts a block made from the payload, and every versioned hash that a transaction of that block carries, which is what BLOBHASH reads, is the versioned hash of one of the commitments of the beacon block.",
+  "novelty": "EthLib has the links one at a time: the data check of fork choice passes exactly when the node holds blobs that pass the batch check, the payload step asks the execution layer with the hashes of the commitments, and the execution layer compares those hashes with the ones of its block. Nothing joins them, so nothing says that the hash a contract reads in a block points to data that was in fact available. This theorem joins them from the accepted block to each hash of each transaction of the executed block, through the execution layer's own comparison of the hashes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Handlers.lean",
+      "relationship": "validateDataAvailability_ok and validateOnBlock_ok: what the data check and the block checks of fork choice show. Used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Kzg/BlobVerifier.lean",
+      "relationship": "verifyBlobKzgProofBatch_valid_or_root: what an accepted batch says about each blob. It starts where this theorem ends, and it is not used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4800",
+      "relationship": "Open: the order of the failures of the batch check of blobs. It is about the check alone, not about blocks or transactions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4958",
+      "relationship": "Open: the sampled data check from Fulu. This theorem is about Deneb and Electra, where the node holds the whole blobs."
+    }
+  ],
+  "research_direction": "Proves that the blob hashes a contract reads point to blobs the node checked.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for kzg, verifyBlobKzgProofBatch, blob binding, BLOBHASH, versioned hash, blobVersionedHashes, isDataAvailable, validateDataAvailability, blobsAndProofs, data availability, blob transaction, 4844, blobKzgCommitments, commitmentVersionedHash and kzgCommitmentToVersionedHash. The hits are about the batch check alone (3907, 4800), fees (4119, 5132), RPC forms (4109, 5366), the sampled check from Fulu (4958, 3782) or the opcode inside frames (723, 1205). None joins the data check of fork choice to the hashes of the transactions of the block.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-4844",
+        "title": "EIP-4844: Shard Blob Transactions",
+        "authors": [
+          "Vitalik Buterin",
+          "Dankrad Feist",
+          "Diederik Loerakker",
+          "George Kadianakis",
+          "Matt Garnett",
+          "Mofi Taiwo",
+          "Ansgar Dietrichs"
+        ],
+        "relationship": "Defines blob transactions, versioned hashes, BLOBHASH and the data check of the beacon chain."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for kzg, verifyBlobKzgProofBatch, blob binding, BLOBHASH, versioned hash, blobVersionedHashes, isDataAvailable, validateDataAvailability, blobsAndProofs, data availability, blob transaction, 4844, blobKzgCommitments, commitmentVersionedHash and kzgCommitmentToVersionedHash. The hits are about the batch check alone (3907, 4800), fees (4119, 5132), RPC forms (4109, 5366), the sampled check from Fulu (4958, 3782) or the opcode inside frames (723, 1205). None joins the data check of fork choice to the hashes of the transactions of the block.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, fork choice handlers",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines onBlock, isDataAvailable and validateDataAvailability."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for kzg, verifyBlobKzgProofBatch, blob binding, BLOBHASH, versioned hash, blobVersionedHashes, isDataAvailable, validateDataAvailability, blobsAndProofs, data availability, blob transaction, 4844, blobKzgCommitments, commitmentVersionedHash and kzgCommitmentToVersionedHash. The hits are about the batch check alone (3907, 4800), fees (4119, 5132), RPC forms (4109, 5366), the sampled check from Fulu (4958, 3782) or the opcode inside frames (723, 1205). None joins the data check of fork choice to the hashes of the transactions of the block.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/ExecutionEngine.lean",
+        "title": "EthLib, the execution engine",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the execution layer of a chain and its check of the versioned hashes."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for kzg, verifyBlobKzgProofBatch, blob binding, BLOBHASH, versioned hash, blobVersionedHashes, isDataAvailable, validateDataAvailability, blobsAndProofs, data availability, blob transaction, 4844, blobKzgCommitments, commitmentVersionedHash and kzgCommitmentToVersionedHash. The hits are about the batch check alone (3907, 4800), fees (4119, 5132), RPC forms (4109, 5366), the sampled check from Fulu (4958, 3782) or the opcode inside frames (723, 1205). None joins the data check of fork choice to the hashes of the transactions of the block."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-every-blob-hash-points-to-a-blob-the-node-checked.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-every-blob-hash-points-to-a-blob-the-node-checked.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Deneb and Electra only: from Fulu the node samples columns, and from Gloas the data comes with the payload. The node is modelled with EthLib's execution layer of a chain, not an arbitrary one. The theorem is about one node at the time it accepts the block, not about how long the blobs are kept. The theorem ends at a passed KZG check of the batch. What such a check says about each single blob, up to a root of an error polynomial, is EthLib's own theorem and is not repeated here. The parent root and the request lists given to the execution layer are left as found. It is about EthLib's definitions, not about a deployed client."
+}
