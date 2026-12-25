@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib devp2p same-identity Hello acceptance: session opens instead of Disconnect 0x0a, sameIdentity never sent (formal)",
+  "claim": "Bug-hunt exact classification of the pinned EthLib@e01e5968 devp2p session step (EthLib.Networking.Devp2p.Session receiveFrame), four components. The awaitHello branch checks only that the peer Hello nodeId equals the RLPx handshake key and never compares it with our own Hello nodeId, although ours is in scope: a Hello naming this node's own identity, when the handshake key is that identity (cloned static key or self-connection), opens an active session with exact snappyEnabled/sharedMessageOffsets, reports the Hello and sends nothing, instead of Disconnect sameIdentity 0x0a. The same holds for our own Hello verbatim. A same-identity Hello whose nodeId differs from the handshake key instead closes with unexpectedIdentity 0x09. And no receiveFrame step in any phase ever sends Disconnect sameIdentity: that reason is dead code in the session step.",
+  "novelty": "Fresh dedup 2026-12-24: GitHub issues search in MuncleUscles/pq-evm-blueprints returns 0 for sameIdentity, devp2p_same_identity, receiveFrame sameIdentity, self-identity hello and receiveFrame_hello_active; code search 0 for sameIdentity, the slug and the theorem name. The only awaitHello hit is closed #5251, an await-Hello/closed error-precedence frontier that states a handshake-matching Hello opens and a mismatching Hello closes 0x09, without the same-identity witness or the dead sameIdentity action. Upstream EthLib.Networking.Proofs.Devp2p.Session receiveFrame_hello_active likewise has no distinct-identity hypothesis and no same-identity rejection statement. Keyword search may miss differently-worded work.",
+  "prior_art": [
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Devp2p/Session.lean: DisconnectReason.sameIdentity, Phase.awaitHello, receiveFrame",
+      "relationship": "Pinned session step classified here; sameIdentity is defined as 0x0a for a node connected to itself, receiveFrame receives ours but the awaitHello branch compares theirs.nodeId only with the handshake key."
+    },
+    {
+      "reference": "EthLib@e01e5968 EthLib/Networking/Proofs/Devp2p/Session.lean: receiveFrame_hello_active, receiveFrame_hello_unexpectedIdentity",
+      "relationship": "Upstream proves a handshake-matching Hello opens and a mismatching Hello closes 0x09, with no ours.nodeId distinctness hypothesis; this submission adds the same-identity acceptance witness and the universal dead-action statement."
+    },
+    {
+      "reference": "Closed pq-evm-blueprints #5251 ethlib-rlpx-await-hello-exact-frontier",
+      "relationship": "Adjacent await-Hello error-precedence frontier, closed unmerged; it does not state same-identity acceptance or that sameIdentity is never sent."
+    }
+  ],
+  "research_direction": "devp2p RLPx session identity checks: same-identity Hello acceptance and dead Disconnect reason in EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/transport/rlpx.md#disconnect-0x01",
+        "title": "devp2p RLPx transport specification, Disconnect (0x01) reason table",
+        "authors": [
+          "ethereum/devp2p contributors"
+        ],
+        "relationship": "Normative source cited by the pinned module: reason 0x0a is the identity being that of this node, connected to itself; Hello nodeKey must equal the static key the RLPx handshake authenticated.",
+        "priority_evidence": "Pinned source links in EthLib.Networking.Devp2p.Session and P2p at e01e5968, read 2026-12-24."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Devp2p/Session.lean",
+        "title": "EthLib pinned library e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned receiveFrame, Phase, SessionStep, Action and DisconnectReason definitions classified here.",
+        "priority_evidence": "Pinned EthLib@e01e5968 Session.lean fetched and diffed 2026-12-24: SessionStep record refactor only, identity check unchanged; local compile used the pinned Session module over the 102cfcdc dependency cone."
+      }
+    ],
+    "discovery_basis": "Bug-hunt scan 2026-12-24 for a blueprints refill slot after #5361 jsonrpc-quantity merit 0: Networking scan excluding saturated varint/gossip/yamux/QUIC/ReqResp/Snappy/ENR/discv families found DisconnectReason.sameIdentity defined and numbered 0x0a but never constructed by receiveFrame, whose awaitHello branch has ours.nodeId in scope yet compares theirs.nodeId only with the handshake key."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/devp2p-same-identity-hello-acceptance-exact.json",
+    "reproduce": "Assembled form (import Init + imports field + source, no source import lines) compiled with Lean 4.36.0 --trust=0 against the pinned EthLib@e01e5968 Session module (fetched at the pin; SessionStep form) over the local dependency cone, exit 0, no warnings, axioms [propext, Classical.choice, Quot.sound]; source 8303B, statement text 2171B, pp.all statement render 7634B below 32768; root statement cites only pinned receiveFrame/Hello/Message/encodeMessage/snappyEnabled/sharedMessageOffsets/SessionStep/Action/DisconnectReason and core, no candidate definitions, getElem or _proof terms; IntakeProbe replica (flattenAnd 4 parts x intros;rfl/simp_all/simp_all+defs/decide/omega/defs+split/grind) 0/4 parts fallen."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xadF9aa1e77337fD7D255a592cCbFf7450dADAf95",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-authored formalization: exact same-identity Hello acceptance classification of pinned receiveFrame (active opening for a same-nodeId and verbatim own Hello, unexpectedIdentity precedence on handshake mismatch, universal dead sameIdentity action)."
+  },
+  "limitations": "Classifies the session step receiveFrame only: completing an RLPx handshake as this node's identity requires possessing or cloning that static key, so this is identity-collision/self-connection acceptance, not unauthenticated impersonation; a caller above the session step could still reject self-connections before Hello, but receiveFrame itself, with ours in scope, never sends sameIdentity in any phase."
+}
