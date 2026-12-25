@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A signed and funded payment always fits in the next block and arrives in full, from Pectra to the last fork before Glamsterdam",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPaymentAlwaysFits.result proves the following. Take a chain in EthLib's execution layer whose state holds every code, nonces of at most 2^64 - 1, the four system contracts of EIP-4788, EIP-2935, EIP-7002 and EIP-7251 with their codes, and queue counters of the last two in range. Take any later time that the chain gives to a fork from Pectra up to the last fork before Glamsterdam, any choices of the proposer, and at most 16 withdrawals. Take a legacy, access list or fee market transaction of at most 2,000,000 bytes to an account that has no code and is no precompile. Let it be signed for the chain, pass the rules on a transaction alone, have the next nonce of its sender, a fee that covers the base fee, gas within the block limit, and a sender without code or with a delegation who holds the largest fee plus the amount. If the total of ether plus the withdrawals is below 2^256 and the numbers of the parent fit their fields, then a block with exactly this transaction and these choices exists that the full state transition accepts, with the seal check on. Its one receipt says success and has no logs. If the recipient is not the sender, its balance is at least the old one plus the full amount. The state after the block meets the same conditions on the state again.",
+  "novelty": "EthLib proves what follows once a transaction passes its inclusion check, and which errors a transition can give. It does not prove that some valid block holds a given transaction. That needs the whole block: the calls at the start leave the sender, the recipient and the inclusion check as they were; the payment cannot abort and cannot fail; the withdrawals after it still have room, since the payment does not raise the total of ether; the calls at the end succeed whatever waits in their queues; the roots of the one transaction and its receipt exist; the block fits the size limit of EIP-7934; and the filled header passes each check. The premises on the transaction are read on the state of the chain, as a wallet sees it, and not on the state inside the block.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5788",
+      "relationship": "Open, by the same author: a valid next block without transactions always exists. Its limitations leave out whether a given transaction can go in. This theorem covers that case, and it proves the steps of the system calls, the withdrawals and the state root again."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2685",
+      "relationship": "Closed: the environment in which the method eth_sendRawTransaction runs its inclusion checks. It is about admission to a node, and no block is built. Here a block with the transaction is accepted."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2058",
+      "relationship": "Merged: which steps the entry points of the block body take and how they fail. It does not show that the steps succeed for a transaction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5534",
+      "relationship": "Open: before Shapella, no block fails by a balance overflow. It rules out one error and gives no valid block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5195",
+      "relationship": "Open: the system call of the builder exit queue from Glamsterdam keeps the queue bound. One step here proves the same kind of fact for the two queues of Pectra; that step alone is not claimed as new."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4855",
+      "relationship": "Closed: when a filled header passes the checks against the output of a body. Those checks are the last step here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Inclusion.lean",
+      "relationship": "checkInclusion_eq_ok_iff: the exact conditions to enter a block. Used here to turn plain premises into a passed check."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/NeverAborts.lean",
+      "relationship": "stateTransition_eq_error_invalid: on a sound state the transition fails only with an error that makes the block invalid. This theorem gives a block that does not fail."
+    }
+  ],
+  "research_direction": "Proves inclusion on the execution layer: a valid next block with the given payment always exists.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for payment, next block, always be included, can be included, inclusion, checkInclusion, single transaction block, plain transfer, processTransaction succeeds, stateTransition and censorship. The hits are about steps of the body (2058), admission to a node (2685), single errors (5534), build endpoints (5526), blob fees along runs (5132), queue bounds (5195) and filled headers (4855). None proves that a valid block with a given transaction exists.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-1559",
+        "title": "EIP-1559: Fee market change for ETH 1.0 chain",
+        "authors": [
+          "Vitalik Buterin",
+          "Eric Conner",
+          "Rick Dudley",
+          "Matthew Slipper",
+          "Ian Norden",
+          "Abdelhamid Bakhta"
+        ],
+        "relationship": "Gives the fee rule that the payment must meet to enter a block."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for payment, next block, always be included, can be included, inclusion, checkInclusion, single transaction block, plain transfer, processTransaction succeeds, stateTransition and censorship. The hits are about steps of the body (2058), admission to a node (2685), single errors (5534), build endpoints (5526), blob fees along runs (5132), queue bounds (5195) and filled headers (4855). None proves that a valid block with a given transaction exists.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7002",
+        "title": "EIP-7002: Execution layer triggerable withdrawals",
+        "authors": [
+          "Danny Ryan",
+          "Mikhail Kalinin",
+          "Ansgar Dietrichs",
+          "Hsiao-Wei Wang",
+          "lightclient"
+        ],
+        "relationship": "Makes a block invalid when the call to its contract fails, so that call must succeed after the payment too."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for payment, next block, always be included, can be included, inclusion, checkInclusion, single transaction block, plain transfer, processTransaction succeeds, stateTransition and censorship. The hits are about steps of the body (2058), admission to a node (2685), single errors (5534), build endpoints (5526), blob fees along runs (5132), queue bounds (5195) and filled headers (4855). None proves that a valid block with a given transaction exists.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the state transition of the execution layer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the transition that accepts the block."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for payment, next block, always be included, can be included, inclusion, checkInclusion, single transaction block, plain transfer, processTransaction succeeds, stateTransition and censorship. The hits are about steps of the body (2058), admission to a node (2685), single errors (5534), build endpoints (5526), blob fees along runs (5132), queue bounds (5195) and filled headers (4855). None proves that a valid block with a given transaction exists."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-a-funded-payment-always-fits-in-the-next-block.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-a-funded-payment-always-fits-in-the-next-block.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Forks from Pectra up to the last one before Glamsterdam. The recipient has no code: calls to contracts, creations, blob transactions and set code transactions are not covered. The block holds only this payment; that it fits beside other transactions is not claimed. The conditions on the state are premises, and that the main network meets them is not proved. The numbers of the parent must fit: the next number, the gas limit, the next base fee and the next blob base fee below 2^256 and the excess blob gas below 2^64. That a proposer picks the payment, and that the consensus layer accepts the block, are not covered. The balance of the sender after the block is not stated. It is about EthLib's definitions, not about a deployed client."
+}
