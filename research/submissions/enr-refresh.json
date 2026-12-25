@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "When can a node reuse a signed consensus record, and how many copies are necessary?",
+  "claim": "EnrRefresh.result fixes any config and genesis validators root. It obtains the actual eth2 and nfd values at every epoch. For s ≤ t before FAR_FUTURE_EPOCH, the node at t keeps the fork advertisement from s exactly when digestStart t ≤ s. Given a nonempty subnet space at s and successful consensusPairs and makeRecordV4, a read at the fork and subnet count of t succeeds with mayDisconnect false under exactly the same condition. It recovers the original attestation bits and the exact syncnets, cgc, nfd and eth2 projections. For arbitrary finite observation lists, one publication at each observed interval start is optimal. A serving list is minimum iff its digestStart labels permute those starts. For a finite archive and any earliest permitted issue time per check, feasibility is equivalent to an ordered selection paired with equally many checks. The selected copies serve every check. No available copy can serve two paired checks. The theorem proves both cardinality bounds and identifies the last available copy at or before each paired check.",
+  "novelty": "Comparing digest values alone cannot certify cache reuse. The earlier nextForkEpoch is already due after any intervening scheduled change, while the later nextForkEpoch is strictly in the future. This rules out every stale read that decodes, even with repeated digests. In the other direction I transport the dependent reader across equal forks. The resulting windows let a greedy choice produce a matching lower bound over any sparse archive. The interval method is classical. The contribution is its formal connection to the actual ENR writer, later reader, disconnect rule and digest schedule.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3439",
+      "relationship": "This proves membership, maximality and monotonicity for digestStart. I use the last two to move between observation times inside one schedule interval, and to identify every optimal set of publication epochs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3929",
+      "relationship": "This characterizes which consensus keys a fork recognizes. I use it to give the reader-visible nfd, cgc and syncnets of a cached record at the observation epoch, including PQ."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3395",
+      "relationship": "This proposal identifies the next scheduled change and the resulting ENR fields at one epoch. My question compares records from different epochs and minimizes the copies needed across observations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1652",
+      "relationship": "This proposal describes fork entries and the branches of mayDisconnect. My inputs are the two records of one configured node as time advances, including the complete record reader at the later fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1775",
+      "relationship": "This proposal studies the order of the entry checks. I connect a successful record write to the exact epochs at which a later read succeeds and passes the peer fork check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3987",
+      "relationship": "This identifies which fork the lookup by four-byte digest returns. Here an intervening scheduled entry invalidates the old advertisement even when those bytes remain equal."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5430-L5461",
+      "relationship": "The library proves stability up to the next scheduled epoch and round trips at the writer’s fork. I use these laws in both the temporal criterion and the rule for reading a record at a later fork."
+    },
+    {
+      "reference": "https://publications.mfo.de/bitstream/handle/mfo/3583/OWR_2017_19.pdf?isAllowed=y&sequence=1#page=60",
+      "relationship": "The opening paragraph recalls Gallai’s classical theorem on piercing intervals. I give an elementary finite proof for available publication times and transport the optimality certificate to the ENR operations."
+    }
+  ],
+  "research_direction": "IV-H. EthLib SOUNDNESS.md characterization of consensus ENR writing, reading and peer fork checks across scheduled changes, including blob parameter changes.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3439",
+        "title": "EthLib fork-digest epochs partition the epoch line: exact membership and the digestStart greatest-element frontier (EIP-7892)",
+        "authors": [
+          "yjie4735-boop"
+        ],
+        "relationship": "This proves membership, maximality and monotonicity for digestStart. I use the last two to move between observation times inside one schedule interval, and to identify every optimal set of publication epochs.",
+        "priority_evidence": "PR head 7b403da601eb3936ec46da5479e6f49e920a375b."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3929",
+        "title": "Exact ENR consensus fork-window frontier: syncnets dropped outside Altair..PQ, cgc/nfd required from Fusaka, 0 hypotheses",
+        "authors": [
+          "sfvh043104"
+        ],
+        "relationship": "This characterizes which consensus keys a fork recognizes. I use it to give the reader-visible nfd, cgc and syncnets of a cached record at the observation epoch, including PQ.",
+        "priority_evidence": "PR head c4404827dc876ba4d85bc80f2935e790d6a4c028."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5430-L5461",
+        "title": "The consensus entries that a node writes",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The library proves stability up to the next scheduled epoch and round trips at the writer’s fork. I use these laws in both the temporal criterion and the rule for reading a record at a later fork.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://publications.mfo.de/bitstream/handle/mfo/3583/OWR_2017_19.pdf?isAllowed=y&sequence=1#page=60",
+        "title": "Matchings and covers in families of d-intervals and their duals",
+        "authors": [
+          "Shira Zerbib"
+        ],
+        "relationship": "The opening paragraph recalls Gallai’s classical theorem on piercing intervals. I give an elementary finite proof for available publication times and transport the optimality certificate to the ENR operations.",
+        "priority_evidence": "Oberwolfach Report 19/2017, p. 1194."
+      }
+    ],
+    "discovery_basis": "Checked the pinned ENR and fork schedule sources, their proofs, the research tree, the indexed records and open proposals on consensus entries, fork digests and record selection. The named proposals cover local rules. The search can miss equivalent work with different terminology."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/enr-refresh.json",
+    "reproduce": "Run pnp check research/submissions/enr-refresh.json --lean. Inspect EnrRefresh.result and the proofs expired, record, lower, select, optimum and starts. The PR includes a separate executable replay of the pinned EthLib functions."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3439-7b403da601eb-8c51d9c1932c",
+      "use": "Use the characterization of digestStart as the latest scheduled epoch, its monotonicity, and the fact that it fixes scheduled epochs to compare the ENR clock with past publication times.",
+      "importance": "This converts freshness into a concrete scheduling window, including blob schedule changes, and certifies a publication at its left endpoint."
+    },
+    {
+      "id": "pr-3929-c4404827dc87-a5d0e4761448",
+      "use": "Convert the reader-visible nfd, cgc and syncnets fields to ConsensusKey.existsAt conditions at the receiver fork, including the removal of syncnets at PQ.",
+      "importance": "This connects the per-key lifecycle to the actual consensus reader fields in the proof about reusing signed records at later epochs."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex",
+      "model": "gpt-6.3-astra",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I formalized the cross-epoch reader and peer decision, proved the archive selection and separated-check bounds, and connected them to the two cited verified results. The interval covering principle is classical."
+  },
+  "limitations": "One configuration and one genesis validators root are fixed. Before the far future sentinel, s and t are publication and observation epochs with s ≤ t. Signed-record claims assume the writer and v4 constructor succeeded and the writer has at least one attestation subnet. Coverage counts epoch choices and concerns the fork check. An actual copy must also meet those construction hypotheses. It recovers the advertised payload and gives no guarantee that a node still subscribes to the same subnets. The age filter is supplied by the caller. No live network, signature security or remote peer behavior is inferred."
+}
