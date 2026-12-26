@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib PeerDAS mainnet custody sharp threshold: recoverMatrix of custodied entries equals the computed matrix iff at least 64 groups (EthLib@e01e5968)",
+  "claim": "Operational PeerDAS reconstruction threshold at top-level entries, no hand-composed state: for any trusted setup, node ID, custody group count, fuel, columns, nonempty blob list fitting in 64 bits, and matrix, if getCustodyColumns Config.mainnet Preset.mainnet nodeId count fuel = .ok columns and computeMatrix setup blobs = .ok matrix, then recoverMatrix setup (matrix filtered to entries whose columnIndex is in columns) blobs.length.toUInt64 = .ok matrix if and only if 64 <= count.toNat. Mainnet custody gives one distinct column below 128 per group, so the kept columns are exactly the custodied columns; at 64 or more groups every row keeps at least half its 128 cells and EthLib recovery reconstructs the whole computed matrix, while at 63 or fewer row 0 keeps fewer than the 64 cells recovery needs, so recovery cannot return the matrix. Both directions are proved, so 64 is sharp for the actual EthLib recoverMatrix function, not just sufficient.",
+  "novelty": "Collision-checked 2026-12-26 against 826 open pq-evm-blueprints PR titles plus merged-title search: zero recoverMatrix/getCustodyColumns titles open; custody neighbours open #5819/#5688/#5747/#3008/#5933/#5750/#2244 state partition, monotonicity, sampling or gate facts, none this operational iff. Merged #536 proves LeanDA-encoded rows are determined by custody columns iff 64 groups, a different code and a determination statement about encodeMatrix, not EthLib computeMatrix/recoverMatrix success; merged #1003 is arrival-order preservation for recoverMatrix. Closed #5908 bounded recoverable rows by held-cell budget in an abstract row model. This submission is the sharp iff for the pinned EthLib functions themselves, with hypotheses only the two top-level entry outputs.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Consensus/DataAvailability/Custody.lean getCustodyColumns",
+      "relationship": "Top-level custody entry; length, nodup and group membership lemmas used."
+    },
+    {
+      "reference": "ethereum/EthLib@e01e59681bcd8bafc31f57d379922995829e2a2c EthLib/Cryptography/Kzg/Recovery.lean computeMatrix/recoverMatrix",
+      "relationship": "Top-level matrix compute and recovery entries whose composition is characterized."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints merged #536",
+      "relationship": "LeanDA determination iff at 64 groups; different encoding and statement, does not state recoverMatrix success."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints merged #1003",
+      "relationship": "recoverMatrix arrival-order preservation; no custody threshold."
+    }
+  ],
+  "research_direction": "PeerDAS EIP-7594 custody and data-availability reconstruction in EthLib, upstream-ready for Consensus DataAvailability proofs.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/DataAvailability/Custody.lean",
+        "title": "EthLib custody at pinned revision",
+        "relationship": "getCustodyColumns definition and lemmas.",
+        "priority_evidence": "EthLib definitions predate this work and are credited in prior_art; only the sharp operational threshold consequence is claimed as new.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Kzg/Recovery.lean",
+        "title": "EthLib KZG recovery at pinned revision",
+        "relationship": "computeMatrix and recoverMatrix definitions.",
+        "priority_evidence": "EthLib definitions predate this work and are credited in prior_art; only the sharp operational threshold consequence is claimed as new.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Scouted Hegota and PeerDAS 2026-12-26 after #4834 table, #4993 unfolding and #5332 hand-composed rejections and #5670 top-level-entry credit; custody sharp threshold quantified over getCustodyColumns and computeMatrix entry outputs. Rechecked 2026-12-26: 826 open titles, merged search distinguishing #536 LeanDA and #1003 arrival orders, closed #5908 cell budget. Proof compiled locally Lean 4.36 against EthLib@e01e5968 before submit."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-custody-recovermatrix-sharp-64.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-custody-recovermatrix-sharp-64.json, then pnp preflight on the PR. Locally compiled Lean 4.36 against EthLib@e01e5968 with listed imports before submit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xA6C5D6c7bB6FA440f3BCad77d5dD967f4290BFd8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original lemma selection, Lean proof, and submission text by the contributor's AI agent (Muse) under the contributor's direction and approval; built only on pinned EthLib definitions and upstream proof lemmas.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Statement is exactly mainnet config/preset, a successful getCustodyColumns call, a successful computeMatrix on a nonempty blob list with length below 2^64, and filtering the computed matrix to custodied columns. It does not claim anything about sidecar gossip, sampling acceptance, partial columns, other presets, or failed custody/compute calls."
+}
