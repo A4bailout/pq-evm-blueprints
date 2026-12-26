@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The minimum subscription budget for ordered gossip topics and partial modes",
+  "claim": "Fix the input router, the sender and every RPC field except subscriptions. Observe that sender’s ordered topic list and its recorded partial mode on every topic, reading missing entries as the empty list and neither. Assume that every initially absent topic has mode neither. SubscriptionCost.receiveRpc_subscription_budget_iff decides whether at most k subscription records can realize given observations.\n\nAn ignored RPC must already have the desired observations. Otherwise all topics outside the desired list must have desired mode neither. Split the desired list into a prefix and a suffix. Filtering the input list to the names in the prefix must reproduce the prefix exactly. The suffix must have distinct names and share none with the prefix. Charge once per distinct input name absent from the prefix or requiring a different mode, plus once per suffix entry. A budget suffices exactly when some such split costs at most k.",
+  "novelty": "Order and modes constrain the same records. Starting with [A,B,A] and requesting [B,A] with a new mode for A takes two records. Unsubscribe A once to remove both copies, then subscribe A with its new flags. A set difference misses both records, and charging separately for the mode change overcounts. A mode change on B would cost a third record because B stays in place.\n\nI prove an invariant for arbitrary edits. The retained prefix always consists of whole groups of old occurrences in their original order. Each surviving appended name has a separate record. The remaining records cover every distinct old name removed from the prefix or read with a different mode. This gives a lower bound even after repeated edits. Conversely, I visit each charged old name once, deleting it or revising its flags in place. I then append the suffix in order, choosing both flags to realize each requested mode. The proof uses the actual topic and partial folds, including the explicit peer exception to the graylist rule.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4502-L4512",
+      "relationship": "The router records each sender’s latest partial-message flags for each topic. I combine the recorded modes with the order of subscriptions to determine a minimum update budget."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4647-L4653",
+      "relationship": "The single-entry invariant there concerns peer keys. My theorem also handles duplicate topics in the sender’s initial lookup and counts one deletion for all copies of the same topic."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Router.lean#L303-L331",
+      "relationship": "applySubscription appends a new name only on its first subscription and removes all its occurrences on an unsubscribe. applyPartial writes a mode even for a name already subscribed to. Both operations consume the same record."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Router.lean#L3859-L3909",
+      "relationship": "I use applyPartial_lookup_self, applyPartial_lookup_ne, applyPartial_unsubscribe and receiveRpc_peerPartial. I derive the ordered topic projection through the other receive stages, then solve the joint inverse problem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1803",
+      "relationship": "GossipRouterExact gives the one-record topic update and several message and relay properties. A single step does not determine how many records realize a prescribed ordered list and all requested modes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4076",
+      "relationship": "My earlier WantReplies.receiveRpc_replies addresses the message cache, ordered answers and counts. It has no conclusion about either subscription table. I inspected it with pnp snap and use the native router lemmas directly here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4594",
+      "relationship": "This result tracks a delivered message over maintenance of the router. The present proof varies the subscriptions within one RPC while holding its payload and controls fixed."
+    }
+  ],
+  "research_direction": "EthLib consensus networking. Characterize the minimum subscription replay budget for ordered topics and recorded partial modes at receiveRpc.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4502-L4512",
+        "title": "Recorded partial modes and their use",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The router records each sender’s latest partial-message flags for each topic. I combine the recorded modes with the order of subscriptions to determine a minimum update budget.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L4647-L4653",
+        "title": "Topic table invariants",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The single-entry invariant there concerns peer keys. My theorem also handles duplicate topics in the sender’s initial lookup and counts one deletion for all copies of the same topic.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Gossip/Router.lean#L303-L331",
+        "title": "The two updates driven by a subscription",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "applySubscription appends a new name only on its first subscription and removes all its occurrences on an unsubscribe. applyPartial writes a mode even for a name already subscribed to. Both operations consume the same record.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Networking/Proofs/Gossip/Router.lean#L3859-L3909",
+        "title": "Effect of a subscription and an RPC on the recorded modes",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use applyPartial_lookup_self, applyPartial_lookup_ne, applyPartial_unsubscribe and receiveRpc_peerPartial. I derive the ordered topic projection through the other receive stages, then solve the joint inverse problem.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I checked the EthLib pin from open-policy.json, its SOUNDNESS.md and router proofs, upstream pq and open pull requests, Blueprints open titles and branches, the verified brick catalog and targeted pnp bricks queries for applySubscription and receiveRpc. I examined #1803 and the saved interface of #4076. The comparison is limited to these sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/subscription-cost.json",
+    "reproduce": "Run pnp check research/submissions/subscription-cost.json --lean. Inspect SubscriptionCost.receiveRpc_subscription_budget_iff together with rpc_topics, step, lower and upper."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived the budget criterion, proved the lower bound and the construction against EthLib, and developed an independent finite check of the two observations."
+  },
+  "limitations": "The budget counts SubOpts records in one RPC. It does not count encoded bytes, constrain later RPCs or require the peer or topic tables to have unique keys. The observations are the sender’s first topic lookup and the defaulted recorded mode lookups. The theorem does not assert equality of complete router states, extension negotiation, effective forwarding decisions or network delivery. The input must record neither for every topic outside the sender’s list."
+}
