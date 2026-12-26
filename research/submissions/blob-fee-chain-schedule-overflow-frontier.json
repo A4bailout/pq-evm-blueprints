@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Every chain-set blob schedule has an exact BLOBBASEFEE overflow excess, and checked header runs stay below 2^256 before it",
+  "claim": "Over the pinned EthLib blob fee definitions, for every BlobSchedule s a chain can set for itself (EIP-7892), there is a least excess T, at most s.baseFeeUpdateFraction * (2^256 - 1), such that getBaseFeePerBlobGas s e < 2^256 iff e < T for every excess e, with attainment 2^256 <= getBaseFeePerBlobGas s T. Along any run of k headers from Dencun that pass checkHeaderWithoutSeal under this one schedule, with per-header blobGasUsed at most GAS_PER_BLOB * s.max, if the starting excess plus k * (GAS_PER_BLOB * (s.max - s.target)) is still below T then the fee at header k is below 2^256. No chain-set schedule, however small its update fraction, lets the BLOBBASEFEE word overflow sooner than this exact threshold.",
+  "novelty": "Credited blob fee run bound (#5132) assumes no chain-set schedule (blobScheduleAt = none) and its limitations explicitly state chain-set schedule thresholds are not evaluated and a low update fraction can break its bound. Credited fee threshold work (#4836) gives the exact fee-1 threshold and antitone behaviour, not a 2^256 overflow threshold or a header-run consequence. The upstream getBaseFeePerBlobGas_lt_iff_of_threshold assumes a threshold supplied from outside and evaluates only the mainnet schedules. This record proves, for an arbitrary BlobSchedule, existence of the exact least overflow excess with the explicit upper bound T <= F * (2^256 - 1), the exact iff for every excess, attainment at T, and the checked-header run bound below T.",
+  "prior_art": [
+    {
+      "reference": "Credited pq-evm-blueprints blob base fee run bound under mainnet fork schedules (PR 5132)",
+      "relationship": "Assumes no chain-set schedule and explicitly leaves chain-set schedule thresholds unevaluated in its limitations; this submission proves the arbitrary-schedule exact overflow threshold and run bound that gap names."
+    },
+    {
+      "reference": "Credited pq-evm-blueprints exact blob fee-1 threshold t(F) with antitone fee (PR 4836)",
+      "relationship": "Characterizes where the fee first exceeds 1; it gives no 2^256 overflow threshold existence, upper bound, attainment, or header-run consequence."
+    },
+    {
+      "reference": "Open pq-evm-blueprints blob fee linear lower bound and reserve iff (PR 3699)",
+      "relationship": "Linear fee lower bound and reserve characterization; no overflow threshold and no checked-header run bound."
+    },
+    {
+      "reference": "Pinned EthLib getBaseFeePerBlobGas_lt_iff_of_threshold and blobBaseFeeOverflowExcess evaluations",
+      "relationship": "Upstream threshold iff assumes the threshold is supplied externally and evaluates mainnet schedules only; existence and the explicit bound for an arbitrary chain-set schedule are proved here."
+    }
+  ],
+  "research_direction": "EIP-7892 chain-set blob schedule: exact BLOBBASEFEE 2^256 overflow excess and checked header run bound",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Fees/BlobBaseFee.lean",
+        "title": "Blob base fee definitions and threshold lemmas (getBaseFeePerBlobGas, BlobSchedule)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions proved about; no arbitrary-schedule overflow threshold theorem is stated there.",
+        "priority_evidence": "Duplicate search over the 2026-12-25 pq-evm-blueprints corpus (credited1238/open861) and gh closed/open search for blob schedule overflow and chain-set blob found no same-theorem record; closest credited #5132 limitations explicitly leave this open."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/ExcessBlobGas.lean",
+        "title": "Excess blob gas growth over checked headers (excessBlobGas_le_of_checkHeaderWithoutSeal)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream header-run excess bound composed with the new threshold; upstream states no fee overflow consequence.",
+        "priority_evidence": "Closest records #5132, #4836 and open #3699 checked in full text; none gives the arbitrary-schedule exact overflow excess or the run bound below it."
+      }
+    ],
+    "discovery_basis": "Credited limitations mining: #5132 limitations explicitly state chain-set schedule thresholds are not evaluated; full-text double collision over credited1238/open861 plus gh search found no arbitrary-schedule overflow threshold, and closest full-text checks (#5132, #4836, open #3699, upstream lt_iff_of_threshold) confirm the gap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/blob-fee-chain-schedule-overflow-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/blob-fee-chain-schedule-overflow-frontier.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof that every chain-set BlobSchedule has an exact least BLOBBASEFEE overflow excess T <= F * (2^256 - 1) with attainment, and that checked header runs stay below 2^256 while starting excess plus k times the per-header growth bound is below T, closing the chain-set threshold gap stated in credited #5132 limitations."
+  },
+  "limitations": "Exact threshold and run bound for the pinned EthLib getBaseFeePerBlobGas and checkHeaderWithoutSeal model under one fixed chain-set schedule; it does not reprove the mainnet run bound (#5132), the fee-1 threshold (#4836), schedule changes mid-run, or client implementations of EIP-7892 configuration. The bound T <= F * (2^256 - 1) is an explicit worst case, not a claim that deployed schedules approach it."
+}
