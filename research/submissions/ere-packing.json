@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An exact ERE rewrite budget from independent batches in any order",
+  "claim": "For any decodeEre success and any batches whose flattened multiset is exactly the decoded blocks, ErePacking.result characterizes every possible output size n. The full encodeEre succeeds with n bytes iff each batch encodes with starting number zero and no metadata, and n plus 40 bytes per batch equals the sum of those lengths plus 40, the encoded size of the extra records and another 40 if an accumulator is present. For n below 2^63 the same witness preserves decodeEreOf and ereFileNameOf for every network. The original write keeps the original order.",
+  "novelty": "The conditional rewrite guarantee from #4451 starts after the whole writer succeeds. Counting the final index alone still needs its offsets. I show that successful typed proof encodings survive changes of ordinal, split all five column runs and their record bounds, and prove that the fold of zipped offsets has the exact area for every uniform profile. This makes byte cost invariant under permutations with multiplicity and additive across arbitrary batches, including empty ones. The source decoder supplies the bound on copied records. Neither the whole writer nor its output size is a premise of the reverse direction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4451",
+      "relationship": "The closest prior result. It transfers a successful bounded internal rewrite to the exported reader and name. I derive success and the exact byte count from smaller writer calls, then use its readback guarantee."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/History/EreWrite.lean#L105-L158",
+      "relationship": "These laws use the complete set of generated runs and offsets. I eliminate both from the test by deriving the rectangular index and the exact cost of regrouping columns."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/History/Ere.lean#L502-L611",
+      "relationship": "The actual writer emits column runs and recalculates all offsets. The equivalence uses encodeEre on both sides and allows every partition, permutation and empty batch."
+    },
+    {
+      "reference": "https://github.com/eth-clients/e2store-format-specs/blob/09453d5c20b769042492a7a19bca9d73ada3d5ad/types/0x6732.md",
+      "relationship": "The format specifies three fixed words and a variable index. The proof accounts for each word using the concrete writer, including the distinction between proof and total difficulty order."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L5640-L5684",
+      "relationship": "The existing round trip needs success and a signed offset bound. This gives a check for both without first constructing the monolithic output."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4566",
+      "relationship": "Locates individual cells in an accepted index. The new law counts all cells recomputed by the writer and includes record framing, compression, extra records and the accumulator."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4806",
+      "relationship": "Studies an aligned cut in an existing raw e2store stream. Here batches need not be contiguous. Successful scratch writes predict a newly serialized archive even though rows and records are regrouped."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5645",
+      "relationship": "Our earlier overlapping-window contribution concerns readEreBlocks and checkMerge. It requires coverage of adjacent pairs. This writer result instead permits independent out-of-order batches with exact multiplicity, derives success and predicts the byte count."
+    }
+  ],
+  "research_direction": "IV-H. EthLib SOUNDNESS.md, writing execution history files and the ERE rewrite guarantee.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4451",
+        "title": "Prove Ere archive export rewrite preserves readout and filename",
+        "authors": [
+          "mieayam9"
+        ],
+        "relationship": "The closest prior result. It transfers a successful bounded internal rewrite to the exported reader and name. I derive success and the exact byte count from smaller writer calls, then use its readback guarantee.",
+        "priority_evidence": "PR head 9b46cb589ca7bab897ed950e894124615e7f62ac."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/History/EreWrite.lean#L105-L158",
+        "title": "ereRuns_ok_iff, size_encodeDynamicIndex and encodeEre_ok_iff",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "These laws use the complete set of generated runs and offsets. I eliminate both from the test by deriving the rectangular index and the exact cost of regrouping columns.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/History/Ere.lean#L502-L611",
+        "title": "History.Ere writer and dynamic index",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The actual writer emits column runs and recalculates all offsets. The equivalence uses encodeEre on both sides and allows every partition, permutation and empty batch.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/eth-clients/e2store-format-specs/blob/09453d5c20b769042492a7a19bca9d73ada3d5ad/types/0x6732.md",
+        "title": "DynamicBlockIndex",
+        "authors": [
+          "eth-clients"
+        ],
+        "relationship": "The format specifies three fixed words and a variable index. The proof accounts for each word using the concrete writer, including the distinction between proof and total difficulty order.",
+        "priority_evidence": "The revision cited by EthLib.Execution.History.Ere."
+      }
+    ],
+    "discovery_basis": "Checked the verified proof index and research artifacts, open Blueprints PRs, EthLib PR titles, the ERE writer, its reader and writer proofs, the history section of SOUNDNESS.md and the pinned format. No universal priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ere-packing.json",
+    "reproduce": "Run pnp check research/submissions/ere-packing.json --lean. Inspect indexCount, volume, copied, reorder, batches, plan, certify and ErePacking.result. The PR includes a replay for the concrete writer and reader."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4451-9b46cb589ca7-913d852c6527",
+      "use": "certify uses EreArchiveRoundtrip.rewrite_ere_export_roundtrip for the public decoder and filename after the batch plan proves success with the exact stated size.",
+      "importance": "The arithmetic laws only concern the internal writer. This theorem is the link to the public reader and file names for all networks below the offset bound."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Codex",
+      "model": "gpt-6.3-astra",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived the size identity, proved the column, permutation, framing and success lemmas, applied the earlier public readback theorem and tested the formula on synthetic archives."
+  },
+  "limitations": "The original file must decode at the pinned EthLib revision. Each scratch batch is a writer measurement and need not be a readable archive. Only the plan is unordered. The theorem neither concatenates batch bytes nor permutes the output chain. It measures the new byte length, without claiming byte identity with the input, a speedup, semantic validity outside the reader or necessity of the 2^63 readback bound."
+}
