@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Deneb to Fulu, the beacon root that contracts read in an accepted block is the true root of the parent beacon block, even after empty slots",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibBeaconRootContractHoldsTheParent.result proves the following. Take a beacon block that EthLib's beacon chain accepts at any fork, then any number of empty slots with the fork upgrades on the way, then a block that the chain accepts at a fork from Deneb to Fulu, on a node that runs EthLib's execution layer of a chain. Assume that the state of that chain holds the codes of the EIP-4788 and EIP-2935 contracts, and that the state root in the first block is not 32 zero bytes. Then in the execution block, in the state from which its transactions start, the EIP-4788 contract has its code, and the answer that this code computes for the timestamp of the block is the 32 bytes of the hash tree root of the first beacon block.",
+  "novelty": "EthLib proves what one call of the beacon roots contract writes, for a root that is given. It does not say that the root given is that of a beacon block. This theorem closes the path between the two layers: the header that the first block leaves gets its state root in the first empty slot and is kept through later slots and upgrades, the next block must name the root of that header, the engine request hands this root to the execution layer, the execution header must carry it, and the call at the start of the body stores it. It also shows that the timestamp is never zero, a query that the contract refuses, and that the later call for block hashes leaves the answer in place.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/SystemCall/BeaconRoots.lean",
+      "relationship": "systemCall_set and spec_get: the write of one system call, and the proof that the code computes getRoot. Used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PayloadInputs.lean",
+      "relationship": "latestBlockHeader_processBlock: the header that a block leaves. Used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1239",
+      "relationship": "Merged: how long a stored root survives later calls. It leaves the authenticity of the roots that the environment supplies out of its scope, and that is the subject here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4858",
+      "relationship": "Merged: the storage of the contract over whole execution blocks, and its queries, in terms of the roots in the execution headers. It does not say where those roots come from."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4043",
+      "relationship": "Merged: the match between a Gloas envelope and its block. This theorem is about the forks before Gloas."
+    }
+  ],
+  "research_direction": "Proves that smart contracts see the true beacon chain through EIP-4788.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for 4788, beacon roots, parentBeaconBlockRoot, parent beacon block root and BEACON_ROOTS. The hits are about the storage and the survival of the roots (1239, 4858, 2738), the envelope of a system call (5453, 3649, 2344) or the fields of headers and API objects (4043, 3427, 2740, 2685). None ties the word that the contract holds to the root of a beacon block that the beacon chain accepted.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-4788",
+        "title": "EIP-4788: Beacon block root in the EVM",
+        "authors": [
+          "Alex Stokes",
+          "Ansgar Dietrichs",
+          "Danny Ryan",
+          "Martin Holst Swende",
+          "lightclient"
+        ],
+        "relationship": "Defines the contract and the system call that stores the root of the parent beacon block."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for 4788, beacon roots, parentBeaconBlockRoot, parent beacon block root and BEACON_ROOTS. The hits are about the storage and the survival of the roots (1239, 4858, 2738), the envelope of a system call (5453, 3649, 2344) or the fields of headers and API objects (4043, 3427, 2740, 2685). None ties the word that the contract holds to the root of a beacon block that the beacon chain accepted.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/ExecutionEngine.lean",
+        "title": "EthLib, the execution engine",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the execution layer that a beacon node asks about a payload."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for 4788, beacon roots, parentBeaconBlockRoot, parent beacon block root and BEACON_ROOTS. The hits are about the storage and the survival of the roots (1239, 4858, 2738), the envelope of a system call (5453, 3649, 2344) or the fields of headers and API objects (4043, 3427, 2740, 2685). None ties the word that the contract holds to the root of a beacon block that the beacon chain accepted.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the execution of a block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the calls at the start of a block body."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for 4788, beacon roots, parentBeaconBlockRoot, parent beacon block root and BEACON_ROOTS. The hits are about the storage and the survival of the roots (1239, 4858, 2738), the envelope of a system call (5453, 3649, 2344) or the fields of headers and API objects (4043, 3427, 2740, 2685). None ties the word that the contract holds to the root of a beacon block that the beacon chain accepted."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-contracts-read-the-true-root-of-the-parent-beacon-block.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-contracts-read-the-true-root-of-the-parent-beacon-block.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Deneb to Fulu for the second block: from Gloas the payload comes in an envelope, on another path. The theorem is about the root for the timestamp of the block itself, at the start of its transactions; how long the root stays is the subject of other work. That the two contracts hold their codes in the state of the chain is assumed. The answer is stated through getRoot, the function that EthLib proves the code computes, and not through the run of a user's call. The node is modelled with EthLib's execution layer of a chain. It is about EthLib's definitions, not about a deployed client."
+}
