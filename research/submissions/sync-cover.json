@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Certify sync subnet coverage through expiry and validator pauses",
+  "claim": "SyncCover.result starts from a successful typed sync dutiesResponse with positive subcommittee size and seats fitting the subnet count times that size. It recovers the response rows, proves their subscriptions return the ordered honest validator subnets until each exclusive expiry, and covers all requested indices including omitted nonmembers. The signing slot must have a checked successor in the queried period. Given a successful epochSyncCommittees answer and an indexable registry, the aggregate slices containing the first registry index of each returned key identify exactly its subnets, even with repeated keys. Fix any expiry per validator and any natural k. A subsequence preserves the union at every epoch under every pause list of at most k distinct indices iff for each omitted validator with positive expiry, each of its subnets has more than k distinct retained validators expiring at least as late. There exists one such subsequence in response order with distinct indices and length at most the subnet count times (k+1).",
+  "novelty": "Single-key membership and per-subscription correctness leave open which original rows may be dropped. I prove that the last active epoch of each omitted validator suffices to check all epochs. Necessity pauses exactly the surviving substitutes. Sufficiency counts distinct indices, including when requests repeat. A separate construction repeatedly chooses a latest expiry per subnet, removes all copies of a chosen index and recovers a subsequence of whole rows. It uses the same choice for every allowed pause and expiry cut.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4099",
+      "relationship": "Gives the committee index at each seat and the exact subnet cuts. I prove that every subnet of a returned duty can be read from those slices using the resolved index of its key, including duplicate keys."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4260",
+      "relationship": "Closest credited subnet result. Its strict ordering theorem for a key in one committee proves the honest validator sort preserves the API seat projection, including repeated seats."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5394",
+      "relationship": "This closed proposal describes subnetsAt for a given subscription. Here the seats come from a successful duties response, and one must decide when a subsequence preserves coverage over time under validator pauses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3760",
+      "relationship": "Compares two committee API answers by position under registry hypotheses. I follow indices through the registry lookup and keep every seat of the key without assuming unique public keys."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11273-L11284",
+      "relationship": "The preparation section identifies the subscription subnet proof gap. I address coverage of sync duties, leaving custody and aggregation separate."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Duties.lean#L559-L614",
+      "relationship": "I reuse syncDuties_seats to rule out invalid seats and prove the complete seat list and the converse for omitted requests by tracing both directions of the traversal."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestValidator.lean#L1131-L1175",
+      "relationship": "This characterizes an already successful lookup. I show a successful API answer suffices at every signing slot in the period, and identify the complete ordered subscription list."
+    },
+    {
+      "reference": "https://github.com/ethereum/beacon-APIs/blob/64763d44e4ed09eef432c5b94d9688a444064b13/apis/validator/sync_committee_subscriptions.yaml",
+      "relationship": "The request accepts a batch. The pause model and the coverage test are additional properties of the subnet union in EthLib."
+    }
+  ],
+  "research_direction": "EthLib Beacon API preparation. Determine which whole sync duty rows suffice to reproduce the active subnet union.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4260",
+        "title": "EthLib sync subnets of a pubkey exact frontier: subnet iff seat in subcommittee, strictly increasing, every count attained (EthLib@102cfcdc)",
+        "authors": [
+          "gaoyu998"
+        ],
+        "relationship": "Closest credited subnet result. Its strict ordering theorem for a key in one committee proves the honest validator sort preserves the API seat projection, including repeated seats.",
+        "priority_evidence": "PR head 58c3da5f80ff63a025b1944d37b1999ee1fa9fa2."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4099",
+        "title": "Exact sync-committee aggregates frontier for EthLib: four subnet slices, seat-for-seat resolution, first unheld key decides (formal)",
+        "authors": [
+          "kxqcoamfb"
+        ],
+        "relationship": "Gives the committee index at each seat and the exact subnet cuts. I prove that every subnet of a returned duty can be read from those slices using the resolved index of its key, including duplicate keys.",
+        "priority_evidence": "PR head 8712f838c75d2220307bb637c42f7acb45cca71e."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5394",
+        "title": "Beacon API subscriptions: exact subnet responses, custody by validator set and ordered aggregation decisions",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "This closed proposal describes subnetsAt for a given subscription. Here the seats come from a successful duties response, and one must decide when a subsequence preserves coverage over time under validator pauses.",
+        "priority_evidence": "PR head 0885900d8c87de894a765778b7c5214e18a122af."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11273-L11284",
+        "title": "Beacon API preparation and sync subscriptions",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The preparation section identifies the subscription subnet proof gap. I address coverage of sync duties, leaving custody and aggregation separate.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Compared the pinned preparation, duty and honest validator functions, the Beacon API operation and EthLib proofs. Searched the live brick list and Blueprints PRs for syncSeats, syncDuties, syncSubnetsOfPubkey, subnetsAt, epochSyncCommittees and SyncCommitteeSubscription, and upstream EthLib pull requests for sync subnet work. Reviewed #4260, #4099, #5394, #3760 and #4910. Different terminology and unpublished work could be missed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sync-cover.json",
+    "reproduce": "Run pnp check research/submissions/sync-cover.json --lean. Inspect SyncCover.result, batch, onDuty, legal, aggregate, criterion, reserve and plan. The #4260 and #4099 dependencies are pinned by bundle hash."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4260-58c3da5f80ff-10b05b973171",
+      "use": "Apply the strict subnet ordering theorem to the sync committee returned by the Beacon API. An ordered subnet list is fixed by the honest validator's merge sort.",
+      "importance": "This gives equality of the two ordered outputs including repeated seats, which transfers the subnet cover from honest duties to whole subscriptions."
+    },
+    {
+      "id": "pr-4099-8712f838c75d-3aeff4b82219",
+      "use": "Use exact subnet slices and successful committee resolution to read the same support from validator_aggregates, including keys shared by multiple validator indices.",
+      "importance": "The count criterion needs subnet support per duty. This provides an independent source for the support by comparing resolved keys with the index slices of the committee API."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I proved the bidirectional batch and signing-slot correspondence, the replacement count criterion, and the bounded selection and subsequence construction. I reused the credited #4260 and #4099 theorems unchanged and proved the resolved-index lookup in aggregate slices."
+  },
+  "limitations": "This preserves the subnet union only. The state and duty period are fixed and repeated indices share one expiry. There is no claim about forwarding requests, per-validator work, custody, aggregation, peer connectivity, validator churn, minimality for a specific input or equivalence of different client implementations. The successful API response is a Lean value. There is no wire parser or reachability assumption."
+}
