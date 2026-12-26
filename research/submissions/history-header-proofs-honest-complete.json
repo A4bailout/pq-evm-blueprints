@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Every canonical header of an EthLib history file has a passing header proof: before the Merge from era1, from Capella through Gloas from the beacon block",
+  "claim": "Theorem HonestHeaderProofs.honest_header_proofs_pass over EthLib@e01e5968, with no definition of its own in the statement. Two parts. (1) Before the Merge: take any era1 file that decodeEra1 accepts and whose accumulator passes checkEpochRoot against the trusted epoch roots. Then for every block of the file whose header asks for the accumulator proof type, one byte string ties its header to the trusted roots in both formats: it passes verifyEreProof as a typed proof and verifyE2hsProof. So holding the era1 file and one 32-byte root is enough to prove each of its up to 8192 headers. (2) From Capella, at every preset with the stated nonzero sizes and every fork up to PQ: take a header and a beacon block of a fork with the header's proof type, where the payload of the block has the header's hash (before Gloas) or the bid of the block names it as parent block hash (from Gloas). If the block roots of the period hold the root of the block at its slot, and blockSummaryRootAt gives the root of those block roots for that slot, then some object passes verifyEreProof for the header. An object that passes verifyE2hsProof exists exactly when the fork is before Gloas and the header is not number 0. Proof: the block hash is node [k].block_hash of the record list (generalized index 2^15 + 2k), and node 3228, 6444 or 25384 of the beacon block. That node is reached by joining the branch inside the body to the branch of the body at node 12 of the block. The block root is node 2^13 + slot % 8192 of the block roots. Each node has a branch that EthLib's own builder makes and its verifier accepts, the branches have the fixed lengths of the proof objects, and each object encodes to SSZ and reads back.",
+  "novelty": "Closes a gap that EthLib states in SOUNDNESS.md, section 'The header proofs of history files' (e01e5968 L5599, still there on master and pq on 2026-12-23): 'These theorems show that two proofs that pass agree; they do not show that the honest proof of a canonical block passes.' EthLib proves binding only: verifyAccumulatorProof_binding, verifyBeaconProof_binding and the per-type forms. All of them hold for a verifier that rejects every proof. Nothing excluded that a wrong depth, index, bit order or object length makes the verifier refuse real blocks. This record gives existence for proof types 0, 2, 3 and 4 through the public entry points, and the exact availability of e2hs proofs. Open PR #5319 restates the binding side and lists 'that an honest canonical proof passes' among what it does not show. Open PR #5310 gives the Bellatrix body node and says that it does not prove completeness of verifyHeaderProof. Open PR #5343 classifies the leaf index of the accumulator proof.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+      "relationship": "States the open point: no theorem shows that the honest proof of a canonical block passes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/History/HeaderProof.lean",
+      "relationship": "The verifiers verifyEreProof, verifyE2hsProof, blockSummaryRootAt and checkEpochRoot (the objects)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Execution.lean",
+      "relationship": "nodeRoot_executionBlockHash and nodeRoot_parentBlockHash: the block hash nodes inside a body (used)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/Typed/Gindex.lean",
+      "relationship": "buildProof_isValidMerkleBranch: a branch built for a readable node is valid (used)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5319",
+      "relationship": "Open: binding of two accepted header proofs. The converse direction; it excludes completeness in its limitations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5310",
+      "relationship": "Open: the Bellatrix block hash node of a body. Bellatrix is not covered here."
+    }
+  ],
+  "research_direction": "Completeness of the Portal header proofs that history files carry, over EthLib's verifiers",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read SOUNDNESS.md of EthLib@e01e5968 (section on header proofs of history files) and searched the text of all submissions and artifacts of merged records and of the 875 open BP PRs on 2026-12-23 for verifyHeaderProof, verifyEreProof, verifyAccumulatorProof, checkEpochRoot and decodeEra1."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/history-header-proofs-honest-complete.json",
+    "reproduce": "pnp check research/submissions/history-header-proofs-honest-complete.json --lean. Locally: pass at pnp.fun da044c0f (image 25ea569a, EthLib@e01e5968), 6 checkers, statement_hash 471f489640a1c8a6c32dbc09d3bae15f97ce63d6ce101622773d32d0998bd4d6, bundle 4a675d7bd1ba94afe86c2abb28d28d7ee28747b8326829be163ae50e8ed7cd13; theorem HonestHeaderProofs.honest_header_proofs_pass; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-6",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found the gap in SOUNDNESS.md, stated completeness at the file-level entry points, and proved it by path selection in the header record list, the beacon block and the block roots."
+  },
+  "limitations": "(1) Headers from the Merge until Capella (proof type 1, historical roots) are not covered. (2) The statement gives existence of a proof object, not a bound on the cost of building it. (3) The trusted roots are inputs, as in the verifier: the statement does not show that they are the canonical ones. (4) The two hypotheses on the beacon block and the block roots say what canonical means here; they are not derived from a beacon chain run. (5) Uniqueness of the proved hash is the upstream binding theorem and is not restated."
+}
