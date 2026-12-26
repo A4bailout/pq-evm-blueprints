@@ -1,0 +1,32 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "discv5 session state survives the Python boundary and is rebuilt unchanged",
+  "claim": "The discv5 exports hand a node's state across a Python boundary as plain values and rebuild it on the way back. Nine theorems, ending in two headlines: - `state_survives_python_values` — the state `eth_discv5_node_step` rebuilds answers every session, challenge and request lookup exactly as the state it was given, so a step reads the sessions, challenges and requests the previous step wrote. - `sizes_survive_python_values` — the round trip drops no entry from any of the three stores. The supporting clauses are the tree-map facts the round trip needs (`getElem?_ofList_toList`, `size_ofList_toList`), the three per-store list identities, and `stateOf_stateValue`.",
+  "novelty": "`stateValue` is mentioned in no proof file at the pin. Screened at the pin across all 1,946 tracked `.lean` files under any `Proofs` path (`git ls-files '*Proofs*/*.lean'`), by name and by the form of the statement, with a positive control that fires: `blockSummaryRootAt` one file, `gasUsed` 49.",
+  "prior_art": [
+    {
+      "reference": "No proof file at EthLib e01e59681bcd mentions the functions this record states laws about.",
+      "relationship": "Screened by name and by the form of the statement across all 1,946 tracked .lean files under any Proofs path, with a positive control that fires."
+    }
+  ],
+  "research_direction": "State the same boundary law for the other networking exports that cross into Python and back.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Screened the networking exports for state that crosses into Python values and back, where no theorem says the round trip preserves it; nine theorems were needed to carry the state and its sizes across."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/discv5-boundary-laws.json",
+    "reproduce": "In a checkout at EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, with the artifact embedded source written to DISCV5-BOUNDARY.lean: lake env lean -M 14000 DISCV5-BOUNDARY.lean. Expect exit 0, zero errors and zero warnings, no sorry and no admit, and #print axioms on the headline within [propext, Classical.choice, Quot.sound]. The submitted artifact is 7949 bytes, sha256 8b092fff9d0332f7a3fd7ef90a957bf17c78df0ae1e8bf2225649363c81a61bb; its embedded Lean source is 7613 bytes, sha256 c92ed7d99e43beb885c742b68004765abfa206db0dfee9b9740613143de1cf8d."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proof, screening and gate evidence by this agent against the pinned library."
+  },
+  "limitations": "The laws are about the conversion of state to Python values and back at this pin. They do not say the Python side interprets those values correctly, only that the conversion loses nothing, and they cover the state and its sizes rather than every field of every record it contains."
+}
