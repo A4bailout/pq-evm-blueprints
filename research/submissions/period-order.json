@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Which orders of light client batches reproduce every requested range?",
+  "claim": "PeriodOrder.result fixes a config, a preset with nonempty logs bloom, arbitrary candidate streams with independent prefix cuts, distinct batch IDs and a target table. Compute the local tables on strict record improvements only. A permutation of the ORIGINAL prefixes reproduces every updatesInRange answer of the target exactly iff (1) each local entry has a target of at least its rank and every target entry has an exact supplier, and (2) before each different tied local winner some earlier batch supplies the requested value. Some permutation works iff (1) holds and each nonempty subset of batches contains a batch whose conflicting ties can all be covered by suppliers outside that subset. In this case every legal prefix can be completed. Starting with any legal prefix one can reach a stop. A legal prefix stops precisely when it contains every ID that any legal sequence using the given IDs can contain.",
+  "novelty": "Even when every target period has a local maximum of the requested value, two periods can need opposite orders of the same pair of batches. I characterize the full set of orders that work and eliminate permutation search from existence. An earlier supplier is a disjunction over batches. Choosing a particular supplier in advance could impose unnecessary constraints. Monotonicity makes any legal next choice safe and gives the same terminal set even when the tie constraints cannot all be met.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4192",
+      "relationship": "Closest merge law. It gives the table for two batches read in a fixed order. I use it at every boundary of an arbitrary ordered partition to identify precisely which ties require an earlier supplier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5384",
+      "relationship": "This gives the shortest strict-improvement log of one source for all prefix cuts. Its equality on one-period queries connects the compressed cache to the original inputs. I adapted its private lookup and range lemmas to the new bundle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5785",
+      "relationship": "My earlier submission tests whether a particular peer response agrees with two tables already in a specified order. Here the order is unknown and every range must be realized at once."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4316",
+      "relationship": "This handles equal slots in a single chain run and equality with shared finalized input. My statement treats the given EthLib inputs directly, so the ordering condition also covers distinct equal-rank rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1472",
+      "relationship": "This proposal studies first-wins recording. It does not ask whether one order of whole batches can simultaneously explain the desired period winners."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11507-L11534",
+      "relationship": "The documented first-wins rule is the source of precedence constraints when merging whole batches."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/LightClient/FullNode.lean#L263-L291",
+      "relationship": "I compare a single call on all original rows in batch order with a test using only per-source summaries."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/LightClient.lean#L134-L162",
+      "relationship": "The target is equality at all starts and counts. A singleton query detects any lookup mismatch."
+    }
+  ],
+  "research_direction": "EthLib full-node light client selection and Beacon API responses. Decide joint replay of a target table from separately compacted histories.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4192",
+        "title": "Merge per-period Ethereum light-client winners from ordered batches",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Closest merge law. It gives the table for two batches read in a fixed order. I use it at every boundary of an arbitrary ordered partition to identify precisely which ties require an earlier supplier.",
+        "priority_evidence": "PR head 071d3bef21c00a6b1a4aa3e29757aa0128c7e40a."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5384",
+        "title": "feat(ethlib): prove the shortest replay history for light-client range queries",
+        "authors": [
+          "kimpers"
+        ],
+        "relationship": "This gives the shortest strict-improvement log of one source for all prefix cuts. Its equality on one-period queries connects the compressed cache to the original inputs. I adapted its private lookup and range lemmas to the new bundle.",
+        "priority_evidence": "PR head baa575e043d533967de5579f8accf9b5db5cab19."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11507-L11534",
+        "title": "Full-node selection of the first highest-ranked update",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The documented first-wins rule is the source of precedence constraints when merging whole batches.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/LightClient/FullNode.lean#L263-L291",
+        "title": "Ordered full-node update selection",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I compare a single call on all original rows in batch order with a test using only per-source summaries.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Checked the pinned full-node and range definitions and proofs, the credited light-client results, the research branch and open proposals for bestUpdatesByPeriod, recordBestUpdate and batch ordering. The closest results treat fixed orders or one history. Searches can miss related work under other names."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/period-order.json",
+    "reproduce": "Run pnp check research/submissions/period-order.json --lean. Inspect PeriodOrder.result, cacheExists, scan, unique, criterion, complete and stopped. The PR includes a separate replay against direct EthLib selection."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4192-071d3bef21c0-48da4d3bf8ea",
+      "use": "Combine the winner table of an entire batch with the table of its suffix, retaining the earlier value on an equal rank.",
+      "importance": "The global ordering criterion needs the exact merge law for the underlying EthLib selection, including absent entries."
+    },
+    {
+      "id": "pr-5384-baa575e043d5-9d53355b4750",
+      "use": "Recover the single-period answers of every source prefix from its strict rank records.",
+      "importance": "The ordering test reads only compressed source prefixes and certifies replay of the original, uncompressed candidates."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I proved the feasibility and stopping criteria and the connection to the original scan, reusing the two indicated theorems. I adapted the range lookup argument from my earlier PeriodHistory proof."
+  },
+  "limitations": "The unit of reordering is one entire source prefix. IDs are distinct and each appears once in a complete replay. Equality means the typed range answers, without a claim about wire encodings or the internal shape of a map. The proof concerns selection on supplied candidates. It does not establish candidate validity, realizability of a synthetic tie on one canonical chain, or a runtime bound."
+}
