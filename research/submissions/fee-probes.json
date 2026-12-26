@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One finite percentile list decides equality of two EthLib fee history reward rows",
+  "claim": "FeeProbes.rewards_agree_iff_probes compares BlockRecord.rewards on two arbitrary records with possibly different chain configurations. Let N be the square of the larger sum of gas weights after sorting. Use D = 100 * 10^e at any precision with D ≥ N. I prove that e = max(0, floor(log2(N)/3) - 1) always suffices, with Nat.log2 0 = 0.\n\nStart with D. For each nonempty proper prefix of either sorted list, add floor(prefix gas * D / total gas), using natural division, which gives zero at total zero. Remove duplicates, sort, and read the integers as percentiles with e places. This gives a strictly increasing list in [0,100] of length at most 1 + max(0, a-1) + max(0, b-1), where a and b are the transaction counts.\n\nEvery in-range decimal percentile has one representative on the list giving both original reward answers. Thus equality of the two reward rows on this one list is equivalent to their equality on every list of in-range percentiles, even with arbitrary precision, repetitions or order at the rewards layer.",
+  "novelty": "Testing one row's breakpoints alone can miss a change in the other. Even the union of the exact gas shares can contain values with no finite decimal expansion. I show how to round this union to actual decimal queries without losing a pair of answers.\n\nFor a given query, choose the least rounded mark of a reached positive-total prefix, defaulting to 100 percent. A reached share and a missed share have cross products separated by at least one. Their denominator product is at most D, so rounding the reached share down to the grid leaves it strictly above the missed share. This preserves all proper prefix decisions in both rows. If the first reaching indices differed, the earlier index would be a proper prefix reached in one evaluation and missed in the other. The last transaction needs no mark. Empty lists, zero gas, equal tips and different total weights need no positivity or distinctness assumptions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10645-L10651",
+      "relationship": "EthLib compares a decimal share exactly. This statement uses that convention throughout and excludes the later floating point rule."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Fees.lean#L147-L174",
+      "relationship": "Each row sorts the effective tips with the gas used and maps tipAt over the request. The construction reads these same sorted pairs, even if the zip truncated the row."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Fees.lean#L196-L276",
+      "relationship": "I use scaledLt_eq to establish valid request order and tipAt_eq_first_reaching to show that preserving proper prefix comparisons preserves the selected tip."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/bindings/python/tests/rpc/test_fees.py#L297-L353",
+      "relationship": "The gas weighting test separates 25 percent from 25.0001 percent. This proof constructs a sufficient set of exact queries for any two rows and proves a bound on its size."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4154",
+      "relationship": "Contribution.result describes tipAt by a prefix, with decimal comparison and scaling properties. I checked the saved interface with pnp snap. I use the pinned index lemma directly and prove simultaneous coverage for two possibly different totals."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3839",
+      "relationship": "ScaledPercentile concerns decimal comparison and order. I construct one strictly increasing list and prove that it determines agreement of the reward rows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4597",
+      "relationship": "FeeHistoryReceiptRow relates a fee history row to receipt data for a request. The question here is which finite request determines equivalence on every legal percentile."
+    }
+  ],
+  "research_direction": "EthLib execution RPC. Construct a finite conformance test for exact gas weighted fee history rewards across blocks and configurations.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10645-L10651",
+        "title": "Fee history and percentile arithmetic",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "EthLib compares a decimal share exactly. This statement uses that convention throughout and excludes the later floating point rule.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Fees.lean#L147-L174",
+        "title": "BlockRecord.sortedTips and BlockRecord.rewards",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Each row sorts the effective tips with the gas used and maps tipAt over the request. The construction reads these same sorted pairs, even if the zip truncated the row.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Fees.lean#L196-L276",
+        "title": "Decimal comparison and first reaching index",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use scaledLt_eq to establish valid request order and tipAt_eq_first_reaching to show that preserving proper prefix comparisons preserves the selected tip.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/bindings/python/tests/rpc/test_fees.py#L297-L353",
+        "title": "A boundary test for gas weighted rewards",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The gas weighting test separates 25 percent from 25.0001 percent. This proof constructs a sufficient set of exact queries for any two rows and proves a bound on its size.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I inspected the policy pin, SOUNDNESS.md, fee RPC sources, their native proofs and tests, upstream pq and its recent pull requests, open Blueprints work, the verified brick catalog, pnp bricks for tipAt and the pnp snap interface of #4154. I compared #3839, #4154 and #4597. My prior-art assessment is limited to these sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fee-probes.json",
+    "reproduce": "Run pnp check research/submissions/fee-probes.json --lean. Inspect FeeProbes.rewards_agree_iff_probes and the separation and coverage arguments in separated, chooseMark, cover, sameTip and joint."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I constructed the finite percentile list, proved separation, simultaneous coverage, the size and precision bounds and the equivalence directly over the two reward rows."
+  },
+  "limitations": "This is a theorem about exact decimal BlockRecord.rewards in the pinned EthLib. It does not establish equivalence under a later binary64 threshold convention. The full RPC imposes additional conditions such as strict ordering and block selection. The constructed list satisfies the ordering and range conditions. The theorem compares the reward component only. Its bounds are sufficient, with no minimality claim for precision, list size or computation time."
+}
