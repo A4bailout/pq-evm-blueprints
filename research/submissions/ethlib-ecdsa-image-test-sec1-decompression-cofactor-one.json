@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib ECDSA security: the image test left as a hypothesis is one SEC 1 decompression, exactly when the cofactor is 1, for secp256k1 and P-256 (SOUNDNESS L944)",
+  "claim": "EthLib bounds a chosen-message forger of ECDSA in the bijective random oracle model of Fersch, Kiltz and Poettering (CCS 2016): forgeAdvantage_ecdsaScheme_le for secp256k1 (Proofs/Secp256k1/Security/EcdsaBound.lean L29) and for P-256 (Proofs/Secp256r1/Security.lean L107). Both take a test inImage of the image of the encoding and the hypothesis hImage (L31, L109) that it agrees with encodesPoint (Security/Redraw.lean L37), a search over all n scalars. SOUNDNESS.md L944-945 says: \"The test of the image stays a hypothesis. The search over the nonzero multiples of the base point is such a test, but not an efficient one, and no theorem gives an efficient test.\" L1067 says the same for P-256. EcdsaImageTest.result proves five parts, with no definition of its own in the statement. Write test(a) for: a < p, and the SEC 1 decompression of the field element a with even y succeeds.\n(1) For every curve of the generic ECDSA proofs that meets Curve.Laws, with p and n prime, p <= 2^256, every group element the image of a point of the curve, and SEC 1 parameters with a lawful square root: encodesPoint (curveScheme C toPoint hp normalize H) a = test(a) holds for every 256-bit string a if and only if the group has n elements (cofactor 1).\n(2) secp256k1: encodesPoint (ecdsaScheme H) a = (decide (a < p) && (Point.decompress (Fin.ofNat _ a) false).toBool) for every H and a. Point.decompress is the function that recover applies to r (Secp256k1/Recovery.lean L45).\n(3) P-256: the same with Sec1.decompress Secp256r1.sec1.\n(4) secp256k1: Prod.fst <$> redrawInverse (ecdsaScheme H) test d has the law of uniformOutside [] d, for every H and d: the redraw of lines 25 to 28 of Figure 7 of the source, run with this test, keeps a uniform answer uniform, with no hypothesis left.\n(5) P-256: the same.\nProof. encodesPoint_iff reduces the search to: a encodes a nonzero multiple of the base point g. A nonzero group element is the image of one affine point (x, y), and its encoding is x. If the group has n elements, g, of prime order n, generates it, so the image is the set of the x coordinates of the affine points. Decompression with even y succeeds exactly on those x below p: of y and -y one is even, as p is odd (decompress_eq_ok_iff). Conversely, if the test decides the image, each affine point shares its x with a nonzero multiple a g, so it is a g or -(a g), the multiples of g are the whole group, and the group has n elements. (2) and (3) follow from card_point of each curve. (4) and (5) apply the upstream redrawInverse_fst_evalDistEq to (2) and (3).",
+  "novelty": "The pinned library names this gap in SOUNDNESS.md three times (L910 for the redraw, L944-945 for secp256k1, L1067 for P-256) and in its sources (Redraw.lean L36: \"It searches all scalars, so it is not efficient\"; ChosenMessageBound.lean L198: \"Its inverse solver is efficient only when the test of the image is\"). It has no test other than the search: the theorems that use the test, from redrawInverse_fst_evalDistEq up to the two bounds, take hImage as a hypothesis. New here: the equality of the search with an executable test for both pinned curves, so that (2) and (3) are the hypothesis hImage of the two bounds for that test, with its two sides exchanged; the redraw step with no hypothesis left; and that cofactor 1 is necessary, not only sufficient, for this test on any curve of the generic interface. Upstream master 79c47d69 (25 Dec 2026) still states both hypotheses, and none of its 221 newest pull request heads (#7081 to #7302) changes EcdsaBound.lean, Secp256r1/Security.lean, Redraw.lean or CurveBound.lean. On this track, open PR 5754 compares the conflict term of the same bound with the closed form of the source (SOUNDNESS.md L947), another line; it does not treat the test. Credited pr-5244 (150) proves that P256VERIFY validity is the verification of the game; it does not treat the test. Records on SEC 1 decoding list the branches of decompress, of public key validation and of recover (closed PRs 1640 and 1789, rejected pr-5483 and pr-5393); none relates decompression to the image of the encoding in the security game. Searched this track on 25 Dec 2026 (07:55 UTC: the verdict index of 3,971 entries, the 1,313 merged records and the 1,922 records of undecided pull request heads up to #5891) for encodesPoint, inImage, image test, efficient test, decompress, cofactor, forgeAdvantage, GenDSA and semi-injective: no other record touches the test.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L944",
+      "relationship": "L944-945: 'The test of the image stays a hypothesis ... no theorem gives an efficient test.' L1067 says the same for P-256, and L910 for the redraw. Parts (2) to (5) answer these lines; part (1) says when such a test exists on a curve of the generic interface."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Secp256k1/Security/EcdsaBound.lean#L31",
+      "relationship": "forgeAdvantage_ecdsaScheme_le (L29) for secp256k1 with its hypothesis hImage (L31). Part (2) is that hypothesis, with its two sides exchanged, for the SEC 1 test. The theorem itself is not in the statement."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Secp256r1/Security.lean#L109",
+      "relationship": "The P-256 bound (L107) with the same hypothesis (L109). Part (3) is that hypothesis for the SEC 1 test."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Secp256k1/Security/Redraw.lean#L37",
+      "relationship": "encodesPoint (L37, the search over all scalars), redrawInverse (L45), encodesPoint_iff (L84) and redrawInverse_fst_evalDistEq (L148), used unchanged. Parts (4) and (5) are the last theorem for the two curves, with every hypothesis proved."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Sec1.lean#L104",
+      "relationship": "Sec1.decompress (L104), the test of parts (1) and (3). Secp256k1.Point.decompress (Secp256k1/Encoding.lean L43) wraps it for part (2), and recover calls it on r (Secp256k1/Recovery.lean L45). decompress_eq_ok_iff (Proofs/Sec1.lean L195) is the lemma used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Secp256k1/Order.lean#L106",
+      "relationship": "card_point: the group of secp256k1 has n points (L106); the same for P-256 (Proofs/Secp256r1/Order.lean L121). Part (1) shows that these two theorems are exactly what the test needs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5754",
+      "relationship": "Open, another contributor: the conflict term of the same forgery bound against the source's closed form (SOUNDNESS.md L947). Another line of the same section; it does not treat the test of the image. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5244",
+      "relationship": "Credited 150: P256VERIFY validity is the game verification of ecdsaScheme. It links the precompile to the game; it does not treat the test of the image. Not used."
+    }
+  ],
+  "research_direction": "EthLib ECDSA forgery bounds (Fersch, Kiltz, Poettering): the image test of Definition 2 (a), a hypothesis of both bounds, proved for an executable test",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Proofs/Secp256k1/Security/Redraw.lean",
+        "title": "EthLib Cryptography Proofs Secp256k1 Security Redraw",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The pinned definition of the image search encodesPoint and of the redraw that takes the test as an argument; the theorem is about them.",
+        "priority_evidence": "EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c, which the track pins, is public before this record was written. Claimed here: the equality of the search with the SEC 1 test for both pinned curves, its exactness in the cofactor, and the redraw step with no hypothesis, with their Lean proof."
+      }
+    ],
+    "discovery_basis": "SOUNDNESS.md L944-945 and L1067 state the gap: the test of the image is a hypothesis and no theorem gives an efficient test. Search limits are in the novelty field."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ecdsa-image-test-sec1-decompression-cofactor-one.json",
+    "reproduce": "pnp check research/submissions/ethlib-ecdsa-image-test-sec1-decompression-cofactor-one.json --lean on the pinned Policy v7 verifier. Selected theorem: EcdsaImageTest.result; no dependencies; 4 imports (EthLib.Cryptography.Proofs.Secp256k1.Security.EcdsaBound, EthLib.Cryptography.Proofs.Secp256r1.Security, EthLib.Cryptography.Proofs.Secp256k1.Encoding, EthLib.Cryptography.Proofs.Secp256r1.Encoding). A run of scripts/verify_full_lean.py in the official image (protocol da044c0f, image open-math-full-lean-v7@sha256:25ea569a, policy 6504cc88, EthLib@e01e5968) on 25 Dec 2026 passes all six checkers, with axioms propext, Classical.choice, Quot.sound and no definition of its own in the statement. The canonical statement is 22,782 B of 32,768 (statement hash b6245cdec545d41e), the artifact 18,572 B (bundle hash 5b36ec8cbe5cb217), and the intake probe at its default budget returns 5 parts, none fallen."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x61A20910667331e7507e2c3B7442816D82446601",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    },
+    "contributions": "Written and checked by an AI coding agent (Claude Code, model claude-fable-5-2) working for the owner of the GitHub account brilliantnodes, the contributor of record. Ours: the choice of the target, the duplicate checks, the statement, the proof that the image is the set of x coordinates exactly at cofactor 1, the link to SEC 1 decompression, and the proof of the hypotheses of the redraw for secp256k1 from the single facts of the curve. Definitions and the public theorems used come unchanged from ethereum/EthLib@e01e5968 (CC0-1.0)."
+  },
+  "limitations": "(1) Efficiency is not a formal claim. EthLib has no cost model (SOUNDNESS.md L910: \"which EthLib does not model\"), so no theorem here says efficient. What is proved is equality with a test built from executable definitions only: one comparison, the cubic x^3 + a x + b, one call of the square root of the curve (Fp.sqrt for secp256k1, sqrt3Mod4 for P-256) and one parity check, with no search. (2) The two forgery bounds are not parts of the theorem. With (2) and (3) as hImage, the upstream theorems give them with no hypothesis on the test, and a Lean file that does so compiles in the pinned image; but each restated bound is about 40,000 bytes in the canonical form of the verifier, over its limit of 32,768 bytes for a statement. (3) Every other departure that SOUNDNESS.md lists for the bounds stays: they reach EthLib's ECDSA only under the heuristic of the source that the identity behaves as a bijective random oracle (L955, L1069), no theorem states that the nonces of RFC 6979 are pseudorandom (L956, L1070), the key is drawn from all scalars and no running times are stated (L946). (4) Part (1) is over the generic curve interface. Both pinned curves have cofactor 1, so its converse names no pinned curve where the test fails; it shows that card_point is needed. Like the upstream generic bound, it assumes that every group element is the image of a point of the curve. (5) The range check is part of the test: Fin.ofNat reduces mod p, so without it a string at or above p would be tested through its residue. (6) The proof for secp256k1 uses the single theorems of the curve and not the structure Secp256k1.Ecdsa.laws, whose double-product field exhausted the memory of one official kernel in our runs. (7) No defect is claimed."
+}
