@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Gloas through PQ, EthLib's queue of builder withdrawals drains in order: each entry is paid in full within a number of full parents set by its position",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibBuilderQueueDrains.result proves the following. Take any chain of slots, fork upgrades and signed blocks in EthLib that starts at Gloas or later, from any state. First, each step only adds entries at the end of the queue of builder withdrawals and then removes a prefix. The withdrawals that the state records for the next payload start with one withdrawal for each removed entry, in the same order, with its builder, its fee recipient and its full amount. So no entry leaves the queue unpaid. Second, count the blocks whose bid builds on the payload of their parent. If there are f of them, then every entry at a position below f * (MAX_WITHDRAWALS_PER_PAYLOAD - 1) of the first queue has been recorded for payment on the way. Entries that join later cannot delay it. There is no premise on the state, the preset, the configuration or the balances, and the chain may cross the upgrades to Heze and to PQ.",
+  "novelty": "EthLib proves that the payment of a block is released, which means that it joins this queue (SOUNDNESS.md L13381). The current SOUNDNESS.md of EthLib adds that a later payload then pays that withdrawal, and that no theorem there states that the queue drains. This proof states it. It follows one entry through whole chains: the slot step and the upgrade to PQ only add behind it, the payload of the parent only adds behind it, and each block on a full parent either empties the queue or takes MAX_WITHDRAWALS_PER_PAYLOAD - 1 entries. It also ties each removed entry to the withdrawal that pays it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PaymentReleaseRun.lean",
+      "relationship": "PaymentRun.queue: a run queues its withdrawals and drops some prefix. It does not say how long the prefix is, or that what is dropped is paid."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Withdrawals.lean",
+      "relationship": "getBuilderWithdrawals_pays: each builder withdrawal comes from some entry of the queue. The converse, that each removed entry has its withdrawal, is shown here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/579",
+      "relationship": "Merged: the exact batch that one block takes from this queue, with the entries it drops, at an earlier version of EthLib. One block only. Here an entry is followed over a whole chain, with later entries and fork upgrades in between, to a bound on when it is paid."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3051",
+      "relationship": "Merged: progress of mature partial withdrawals of validators. On the way it bounds the size of the builder backlog, for the mainnet preset, one fork and one epoch. It does not follow an entry to the withdrawal that pays it, and it does not cross a fork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2847",
+      "relationship": "Merged: the withdrawals added to this queue match the bids of distinct blocks. It is about what enters the queue, and it says that it does not show that a bid is paid."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4503",
+      "relationship": "Merged: from a timely reveal to the release of the parent payment into this queue. It ends where this proof starts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4604",
+      "relationship": "Closed: the counts of one computation split each queue into a read prefix and a rest. One call, no chain and no deadline."
+    }
+  ],
+  "research_direction": "Completes the path of a builder payment under EIP-7732: after its release into the queue, it is paid in full by a known deadline.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for builderPendingWithdrawals, builder withdrawal, pending withdrawal and queue drain, and the current SOUNDNESS.md of EthLib. The nearest hits are 3051, 2847, 4503, 4604 and 3682, which is about the sum of the builder balances in one step. None shows that each queued entry is paid, or by when.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Withdrawals.lean",
+        "title": "EthLib, the withdrawals of a block",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the expected withdrawals, the queue update and the record for the next payload."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for builderPendingWithdrawals, builder withdrawal, pending withdrawal and queue drain, and the current SOUNDNESS.md of EthLib. The nearest hits are 3051, 2847, 4503, 4604 and 3682, which is about the sum of the builder balances in one step. None shows that each queued entry is paid, or by when.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+        "title": "EIP-7732: Enshrined Proposer-Builder Separation",
+        "authors": [
+          "Francesco D'Amato",
+          "Nico Flaig",
+          "Barnabé Monnot",
+          "Michael Neuder",
+          "Potuz",
+          "Justin Traglia",
+          "Terence Tsao"
+        ],
+        "relationship": "Adds the builders, their bids and the queue of builder withdrawals."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for builderPendingWithdrawals, builder withdrawal, pending withdrawal and queue drain, and the current SOUNDNESS.md of EthLib. The nearest hits are 3051, 2847, 4503, 4604 and 3682, which is about the sum of the builder balances in one step. None shows that each queued entry is paid, or by when."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-builder-withdrawal-queue-drains-in-order.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-builder-withdrawal-queue-drains-in-order.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It does not say that full parents occur; a chain whose payloads are never revealed pays nothing. Paid means that the withdrawal is in the record that the next payload must carry; the theorem does not follow that payload to the execution layer. It does not say that the balance of the builder covers the amount, which is the subject of BuilderDebtCovered. The bound is an upper bound: an entry may be paid earlier. The theorem is about EthLib's definitions, not about another client."
+}
