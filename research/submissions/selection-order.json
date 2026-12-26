@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One comparison per source decides when EthLib aggregating duties are independent of interleaving",
+  "claim": "SelectionOrder.aggregatingDuties_interleavings_iff is an executable necessary and sufficient test over EthLib.Consensus.BeaconApi.aggregatingDuties. Fix any list of duties and a list of combined beacon committee selections labelled by source. An allowed schedule is any list that retains exactly the original subsequence at each label, including repetitions. Remove the labels before calling the API.\n\nFor each distinct source in the input, put all its entries first in their original order and follow them with the other entries in their original relative order. Compare the returned duties to the original output. All these comparisons pass if and only if every allowed interleaving gives exactly that same output, including order and multiplicity.\n\nThe finite side uses List.eraseDups on the input labels and List.all. A true result certifies all interleavings. A failed comparison already gives an allowed schedule with different duties. There is no uniqueness, agreement, disjointness or nonempty input hypothesis.",
+  "novelty": "One selection order admits a first-hit characterization, as in #4446 and #5394. A membership characterization for one list does not tell the caller which schedules suffice to test all order-preserving merges. This proof reduces that potentially large family to one stable move per represented source.\n\nFix a duty. A first match in any allowed interleaving is the first match in its source, even if the source itself repeats the validator and slot. The promotion of that source therefore reproduces the same first match. A lookup that misses has no match in the original either. The reproducing source can vary with the duty. I recover its individual Boolean decision from equality of the two ordered outputs, then use filter congruence to reconstruct the whole output, including duplicate duties. Conversely, every promoted order preserves every source subsequence, so it is one of the quantified schedules.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11278-L11284",
+      "relationship": "The client uses combined proof selections from middleware. This section describes the first match rule and names aggregation decisions among the unproved properties."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Preparation.lean#L212-L247",
+      "relationship": "The theorem calls aggregatingDuties directly. Its result filters the duty list by the first selection with matching validator and slot."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Duties.lean#L63-L80",
+      "relationship": "Each duty carries its own committee length. Repeated validator and slot pairs can therefore require separate decisions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Gossip/Attestation.lean#L205-L214",
+      "relationship": "The proof uses isAggregator as the deterministic native decision on the first proof and the particular duty length."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5394",
+      "relationship": "This closed proposal characterizes ordered sublists of the selected duties for one response. The present equivalence quantifies over all merges of several ordered responses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4446",
+      "relationship": "This closed proposal gives a membership test using the first matching selection. That is a single fixed order. Here the finite family of schedules is part of the theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4910",
+      "relationship": "The credited duty subscription result relates subnets and a gossip gate on related states. It does not compare client aggregation results across orderings."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2003",
+      "relationship": "This credited result concerns the possible moduli used by aggregator tests. The argument here leaves the native decision intact and reasons about which input reaches it."
+    }
+  ],
+  "research_direction": "Beacon API distributed validators. Determine whether merging several ordered selection responses can change the exact ordered attester duties.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11278-L11284",
+        "title": "Beacon API client decisions for distributed validators",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The client uses combined proof selections from middleware. This section describes the first match rule and names aggregation decisions among the unproved properties.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Preparation.lean#L212-L247",
+        "title": "BeaconCommitteeSelection and aggregatingDuties",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The theorem calls aggregatingDuties directly. Its result filters the duty list by the first selection with matching validator and slot.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Duties.lean#L63-L80",
+        "title": "Typed attester duties",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Each duty carries its own committee length. Repeated validator and slot pairs can therefore require separate decisions.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Gossip/Attestation.lean#L205-L214",
+        "title": "The attestation aggregator decision",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The proof uses isAggregator as the deterministic native decision on the first proof and the particular duty length.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Compared pinned aggregation definitions, the Beacon API preparation proofs, SOUNDNESS.md, the upstream pq file, EthLib PRs, Blueprints research artifacts, active titles and the Lean sources of closed #4446 and #5394. Searched pnp bricks for aggregatingDuties, BeaconCommitteeSelection, AttesterDuty and isAggregator. I found no verified proof concerning all source-preserving interleavings in those searches."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/selection-order.json",
+    "reproduce": "Run pnp check research/submissions/selection-order.json --lean. Inspect SelectionOrder.aggregatingDuties_interleavings_iff and its legal, origin, lookup and decision lemmas."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I formulated the interleaving criterion, proved legality of each promoted list and the first-match transfer, and recovered exact ordered output from the individual decisions."
+  },
+  "limitations": "Labels are bookkeeping for responses a caller merges before invoking the typed API. No source labels are added to the Beacon API and no claim is made about how middleware actually schedules messages. The hypothesis preserves each complete source sequence and allows no drops or additions. The theorem concerns a fixed duty list. It does not verify selection proofs, establish actual committee membership or estimate runtime. One comparison per distinct label is sufficient, with no lower bound on the number of comparisons."
+}
