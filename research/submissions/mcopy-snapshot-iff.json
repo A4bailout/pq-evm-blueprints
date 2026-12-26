@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exactly when an EthLib MCOPY schedule implements parallel relocation from one snapshot",
+  "claim": "For successful Dencun-or-later EthLib step executions at 0x5e linked by memory equality, assume initially word-aligned memory size and pairwise disjoint destination byte sets. All destinations receive their specified initial source bytes and every byte outside their union is preserved iff at each earlier-destination/later-source intersection the earlier writer's original input byte equals the initial byte at that intersection. The test uses only the initial memory and ordered operand triples. It permits unaligned, zero-length and internally overlapping moves.",
+  "novelty": "A value-sensitive necessary and sufficient test for the final observable bytes of a whole schedule, not just a conservative non-alias check. Necessity recovers intermediate reads from the final disjoint destinations. Sufficiency follows transitive read dependencies by strong induction. Both directions hold on the original EthLib interpreter steps; there is no assumed per-step byte equation in the public statement.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-5656",
+      "relationship": "Snapshot behavior of one instruction, not a snapshot shared across instructions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/212",
+      "relationship": "Directional realization of a single copy rather than dependencies between instructions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/236",
+      "relationship": "Fuses two contiguous same-translation copies in a safe order. Here translations vary, the schedule is arbitrary and the output is an iff, not a fusion or cost bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/969",
+      "relationship": "Closed proposal about forwarding to a single source for every memory in a two-copy model. Here the requested sources are fixed and the test is exact per initial memory for an arbitrary number of dispatched steps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3791",
+      "relationship": "An existing single successful MSTORE step law. This proof uses interpreter dispatch and a dependence argument across an arbitrary MCOPY schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4249",
+      "relationship": "MCOPY cost comparisons. Here the question is exact final byte values, irrespective of whether a schedule saves gas."
+    }
+  ],
+  "research_direction": "IV-H: EthLib EVM bytecode refinement for EIP-5656 memory relocation",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Instructions/MemoryData.lean",
+        "title": "EthLib memory instruction proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses byteAtOrZero_mcopyStep and size_memoryDataStep_mod after proving dispatch to the instruction.",
+        "priority_evidence": "Pinned policy library e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Compared repository MCOPY PRs, public evidence and pinned instruction and logic lemmas. Parallel moves and dependence analysis are familiar. The contribution claimed is this schedule-level exact refinement over EthLib, not priority over compiler literature or an exhaustive search."
+  },
+  "dependencies": [],
+  "limitations": "Conditional on successful steps and memory links; does not construct bytecode or prove reachability, gas adequacy, size equivalence or behavior of other frame fields. Observations use byteAtOrZero. The destination sets must be disjoint. The condition is for one initial memory, not a data-independent permission to reorder.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mcopy-snapshot-iff.json",
+    "reproduce": "pnp check research/submissions/mcopy-snapshot-iff.json --lean"
+  },
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Devin"
+    },
+    "contributions": "Formulated the ordered intersection criterion, proved necessity and sufficiency, connected the proof to interpreter dispatch and checked a bounded independent byte model."
+  }
+}
