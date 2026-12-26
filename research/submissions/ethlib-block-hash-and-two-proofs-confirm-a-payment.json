@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Whoever trusts one block hash can accept a payment without the state: a header and two short proofs show that the whole value is in the account and stays",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibPaymentProvedByTwoProofs.result proves the following. Take a block that EthLib accepts, at a fork from Paris on and before Hegota, whose hash a payee trusts, and any later blocks that EthLib accepts at such forks. The payee is an account with a nonce of at least 1 and no code that signs nothing in these blocks. Let anyone send a header with the trusted hash and, for one position, a trie proof of a transaction and a trie proof of a receipt that both pass against the roots of that header. Let the first decode to a transaction that is sent to the payee, and the second to a receipt with the status of success. Then after all the blocks the payee holds at least the balance from before the block plus the whole value of the transaction. Otherwise a search over the two headers, or over the proof that was sent and the proof of the block, returns two different inputs with one Keccak-256 hash.",
+  "novelty": "EthLib has the parts one by one: the sound check of a trie proof, the binding of a header by its hash, the status of a receipt from the error of its run, and the rules of a message. It has no theorem that joins the check of a client to what a balance is. This one does so from end to end. It shows that the two proofs speak of the same transaction of the block, that a status of success means that the value reached the account in full, and that nothing which others do in that block or later takes it away. The client runs no block and reads no state.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Trie/Binding.lean",
+      "relationship": "verifyProof_sound: a proof that passes gives the value of the key in the trie, or a collision. Used here for both proofs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Transition.lean",
+      "relationship": "applyTransaction_status and receiptsRoot_of_runBody: the status of a receipt and the root of the receipts. Used here. Neither speaks of a balance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4893",
+      "relationship": "Merged: an account without code that signs nothing loses no ether over a chain. The same fact, proved again here for the forks from Paris, keeps the payment in place. That a payment arrives, and how a client can see it, is not in that record."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4428",
+      "relationship": "Merged: the transfer logs of EIP-7708 are a ledger of ether for each account. It needs the logs of a later fork and all logs of a block, while this theorem needs one receipt."
+    }
+  ],
+  "research_direction": "Proves from end to end that a client without the state can accept a payment.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for payment, accept a payment, light client payment, transaction proof, inclusion proof, transactions root, receipts root, receipt status, recipient, arrives and value transfer, and the trie and receipt theorems of EthLib. The hits are about builder payments of the beacon chain, the check of a body against its roots (2148, 5184), the logs of a transfer (4428) or an account that signs nothing (4893). None joins a proof that a client checks to the balance of an account.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-658",
+        "title": "EIP-658: Embedding transaction status code in receipts",
+        "authors": [
+          "Nick Johnson"
+        ],
+        "relationship": "Puts the status of a transaction into its receipt."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for payment, accept a payment, light client payment, transaction proof, inclusion proof, transactions root, receipts root, receipt status, recipient, arrives and value transfer, and the trie and receipt theorems of EthLib. The hits are about builder payments of the beacon chain, the check of a body against its roots (2148, 5184), the logs of a transfer (4428) or an account that signs nothing (4893). None joins a proof that a client checks to the balance of an account.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the state transition of the execution layer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "stateTransition, the function that the theorem follows."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for payment, accept a payment, light client payment, transaction proof, inclusion proof, transactions root, receipts root, receipt status, recipient, arrives and value transfer, and the trie and receipt theorems of EthLib. The hits are about builder payments of the beacon chain, the check of a body against its roots (2148, 5184), the logs of a transfer (4428) or an account that signs nothing (4893). None joins a proof that a client checks to the balance of an account.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Trie/Proof.lean",
+        "title": "EthLib, trie proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "verifyProof, the check that the client runs."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for payment, accept a payment, light client payment, transaction proof, inclusion proof, transactions root, receipts root, receipt status, recipient, arrives and value transfer, and the trie and receipt theorems of EthLib. The hits are about builder payments of the beacon chain, the check of a body against its roots (2148, 5184), the logs of a transfer (4428) or an account that signs nothing (4893). None joins a proof that a client checks to the balance of an account."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-block-hash-and-two-proofs-confirm-a-payment.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-block-hash-and-two-proofs-confirm-a-payment.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The client must get the block hash from a source that it trusts, such as a light client, and the block must stay on the chain. The theorem is about ether sent directly by a transaction, not about a payment by a contract or a token. The payee must have a nonce of at least 1 and no code, and must sign nothing in the blocks, so a payment to a fresh address with nonce 0 is not covered. A proof may lead to a collision instead, which the theorem names but does not rule out. Forks before Paris and from Hegota are not covered. The theorem is about EthLib's definitions, not about a deployed client."
+}
