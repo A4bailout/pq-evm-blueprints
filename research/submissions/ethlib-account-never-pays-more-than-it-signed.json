@@ -1,0 +1,91 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An account never pays more than it signed: over any run of blocks its loss is at most the signed fee limits plus the signed values",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibSpendingStaysWithinTheSignedLimit.result proves the following. Take a run of blocks that EthLib accepts one after another, each at a fork from Paris on and before Hegota, and an account with a nonce of at least 1, no code, and no signed EIP-7702 authorization in the blocks. List the transactions of the blocks whose signature recovers to the account. The balance before the blocks is at most the balance after them plus a sum over this list: the gas limit times the maximum fee per gas, plus the blob gas times the maximum fee per blob gas, plus the value. So the total loss is bounded by numbers that the account itself signed. No contract that the account calls can take more, however deep the calls go.",
+  "novelty": "EthLib proves that a transaction may enter a block only if its sender holds the most that it can cost. That is a condition before the run and does not bound what the run takes. A merged record shows that an account that signs nothing loses nothing, and leaves open how much one that signs can lose. This theorem bounds the actual loss, over a whole run of blocks and with every writer of balances included: the purchase of gas, the move of the value, calls and creations at any depth, reverts, SELFDESTRUCT, the refund, system calls, withdrawals and the clearing of empty accounts. The key step is that inside a message, at any depth, an account without code loses only the value that this message moves from it, so a contract that the account calls cannot take more.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4893",
+      "relationship": "Merged: over a chain without a signature of an account without code, its ether and nonce stay. That is the case of an empty list here, from Cancun on. New here is the account that does sign, with an amount as the limit."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Inclusion.lean",
+      "relationship": "checkInclusion_no_overdraw: a transaction enters a block only if its sender holds the highest cost. Used here in part. It speaks about the balance before the transaction, not about the loss."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Settlement.lean",
+      "relationship": "buyGas_sender: the purchase of gas takes just the fee. Used here for that one step."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Supply.lean",
+      "relationship": "The total supply over a block. It is about the sum of all balances and not about one account."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1047",
+      "relationship": "Merged: refund, priority fee and burn add up to the bought fee for one transaction. It leaves out the value and the calls, and has no chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4428",
+      "relationship": "Merged: the transfer logs of EIP-7708 are a ledger of ether for each account. It reads logs of later forks and gives no limit from the signed fields."
+    }
+  ],
+  "research_direction": "Proves that the limits a user signs bound everything the chain can take from the account.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for maximum cost, maxCost, maxFeePerGas, upfront, overcharge, sender pays, pays at most, buyGas, refund, debit, drain and spend, and the fee and balance theorems of EthLib. The hits are about the gas purchase (1245), the split of one fee (1047), the inclusion check (2545) or the payer of frame transactions of a later fork. The merged 4893 covers an account that signs nothing. None bounds the loss of an account by the fields that it signed.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-1559",
+        "title": "EIP-1559: Fee market change for ETH 1.0 chain",
+        "authors": [
+          "Vitalik Buterin",
+          "Eric Conner",
+          "Rick Dudley",
+          "Matthew Slipper",
+          "Ian Norden",
+          "Abdelhamid Bakhta"
+        ],
+        "relationship": "Defines the maximum fee per gas that the sender signs."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for maximum cost, maxCost, maxFeePerGas, upfront, overcharge, sender pays, pays at most, buyGas, refund, debit, drain and spend, and the fee and balance theorems of EthLib. The hits are about the gas purchase (1245), the split of one fee (1047), the inclusion check (2545) or the payer of frame transactions of a later fork. The merged 4893 covers an account that signs nothing. None bounds the loss of an account by the fields that it signed.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-4844",
+        "title": "EIP-4844: Shard Blob Transactions",
+        "authors": [
+          "Vitalik Buterin",
+          "Dankrad Feist",
+          "Diederik Loerakker",
+          "George Kadianakis",
+          "Matt Garnett",
+          "Mofi Taiwo",
+          "Ansgar Dietrichs"
+        ],
+        "relationship": "Defines the blob gas and the maximum fee per blob gas."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for maximum cost, maxCost, maxFeePerGas, upfront, overcharge, sender pays, pays at most, buyGas, refund, debit, drain and spend, and the fee and balance theorems of EthLib. The hits are about the gas purchase (1245), the split of one fee (1047), the inclusion check (2545) or the payer of frame transactions of a later fork. The merged 4893 covers an account that signs nothing. None bounds the loss of an account by the fields that it signed.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the state transition of the execution layer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "stateTransition, the function that the run of blocks repeats."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for maximum cost, maxCost, maxFeePerGas, upfront, overcharge, sender pays, pays at most, buyGas, refund, debit, drain and spend, and the fee and balance theorems of EthLib. The hits are about the gas purchase (1245), the split of one fee (1047), the inclusion check (2545) or the payer of frame transactions of a later fork. The merged 4893 covers an account that signs nothing. None bounds the loss of an account by the fields that it signed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-account-never-pays-more-than-it-signed.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-account-never-pays-more-than-it-signed.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The bound is about ether. Tokens live in the storage of contracts, and a signed call can move all of them. The account must have a nonce of at least 1 and no code at the start, and must sign no EIP-7702 authorization in the run, since delegated code can spend on its behalf. A fresh account with nonce 0 is left out. A sender is the address that the signature recovers to, and nothing is said about how hard a forgery is. Forks before Paris and from Hegota are not covered. The theorem is about EthLib's definitions, not about a deployed client."
+}
