@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "No block can push a validator out on its own: before Gloas an exit in a block needs a signature, a request of the owner or proof of an offence",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibExitNeedsAConsentOrAnOffence.result proves the following. Take a block that processBlock of EthLib accepts at a fork before Gloas, and a validator of the registry whose exit epoch is unset before the block and set after it. Then the block itself holds one of four reasons. It holds a proposer slashing of this validator with two different headers for one slot that both pass the signature check under its key. Or it holds an attester slashing whose two votes are slashable together, are both valid in the state before the block, and both list this validator. Or it holds an exit message for this validator whose signature verifies under its key. Or it holds a full exit request or a consolidation request for its key from the address that owns it. That address is the one in its withdrawal credentials before the block, or the one that a credential change in the same block names, signed by the BLS key whose hash those credentials hold.",
+  "novelty": "EthLib proves what each operation checks when it is applied, and along a chain it proves that a validator whose exit starts was active. Neither says why an exit started. This theorem reads the rule backwards over a whole block: from a changed exit epoch to the operation in the block that caused it, with the signature or the address that allows it. The proof follows one validator through every step of the block. It carries the signature checks back to the state before the block, and it follows the credentials through a change to an address and a switch to compounding, so the owner is always read from the state before the block.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/SlashedFlagsBlock.lean",
+      "relationship": "slashedFlagAt_processBlock: a slashed flag set by a block points at a slashing in it. It covers the flag and not the exit epoch, and gives no signature."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Operations.lean",
+      "relationship": "processVoluntaryExit_checks: the checks of one accepted exit message. Used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Requests.lean",
+      "relationship": "withdrawalRequest_cases and consolidationRequest_cases: what one request does. Used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4256",
+      "relationship": "Merged: when initiateValidatorExit succeeds and what it writes. It does not say which operations of a block call it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4531",
+      "relationship": "Merged: a signed exit message stays valid in later states. It goes from a message to an exit, and here the direction is the reverse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4400",
+      "relationship": "Merged: a withdrawal address once set never changes along a chain. Here the address is followed inside one block to name who may start an exit; no exit is mentioned there."
+    }
+  ],
+  "research_direction": "Proves that a validator leaves by a block only through its key, its withdrawal address or its own offence.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for initiateValidatorExit, processVoluntaryExit, exitEpoch, forced exit, consent, processProposerSlashing and credentialAddress, and the exit theorems of EthLib. The hits classify one operation (1052, 2803, 3031, 4058, 4256, 4821), replay one (640, 654, 1608), or order the states of a validator (5648). None goes from an exit in a block back to its cause.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7002",
+        "title": "EIP-7002: Execution layer triggerable withdrawals",
+        "authors": [
+          "Danny Ryan",
+          "Mikhail Kalinin",
+          "Ansgar Dietrichs",
+          "Hsiao-Wei Wang",
+          "lightclient",
+          "Felix Lange"
+        ],
+        "relationship": "Lets the withdrawal address start an exit, which is the owner case of the theorem."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for initiateValidatorExit, processVoluntaryExit, exitEpoch, forced exit, consent, processProposerSlashing and credentialAddress, and the exit theorems of EthLib. The hits classify one operation (1052, 2803, 3031, 4058, 4256, 4821), replay one (640, 654, 1608), or order the states of a validator (5648). None goes from an exit in a block back to its cause.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7251",
+        "title": "EIP-7251: Increase the MAX_EFFECTIVE_BALANCE",
+        "authors": [
+          "mike",
+          "Francesco",
+          "dapplion",
+          "Mikhail",
+          "Aditya",
+          "Justin",
+          "lightclient",
+          "Felix Lange"
+        ],
+        "relationship": "Defines the consolidation request, the other way in which the withdrawal address starts an exit."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for initiateValidatorExit, processVoluntaryExit, exitEpoch, forced exit, consent, processProposerSlashing and credentialAddress, and the exit theorems of EthLib. The hits classify one operation (1052, 2803, 3031, 4058, 4256, 4821), replay one (640, 654, 1608), or order the states of a validator (5648). None goes from an exit in a block back to its cause.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Block.lean",
+        "title": "EthLib, the block transition of the beacon chain",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "processBlock and the slashing operations that the theorem is about."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for initiateValidatorExit, processVoluntaryExit, exitEpoch, forced exit, consent, processProposerSlashing and credentialAddress, and the exit theorems of EthLib. The hits classify one operation (1052, 2803, 3031, 4058, 4256, 4821), replay one (640, 654, 1608), or order the states of a validator (5648). None goes from an exit in a block back to its cause."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-a-block-starts-an-exit-only-by-consent-or-offence.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-a-block-starts-an-exit-only-by-consent-or-offence.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem covers processBlock before Gloas. From Gloas the requests of the parent payload run in the next block, and that path is left out. Epoch processing is left out too, where a validator whose effective balance falls to the ejection balance exits with no operation. Signatures are those of the signature check that the transition is given, and that nobody else can make them is not claimed. For a vote the check is on the aggregate signature of all listed signers. Requests are read from the block, and that the named address really sent them is the task of the execution layer. The theorem is about EthLib's definitions, not about a deployed client."
+}
