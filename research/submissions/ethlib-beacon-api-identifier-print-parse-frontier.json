@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib Beacon API identifier writer/reader frontier: printed ids parse back, XMSS key only from PQ (formal)",
+  "claim": "Contribution.result proves the exact writer/reader frontier of the Beacon API path identifiers (pinned EthLib.Consensus.BeaconApi.Identifiers printStateId, printRegistryId against parseStateId and parseRegistryId): every printed state identifier parses back to itself; every printed 48-byte BLS public key parses back to itself at every fork and for every registry kind; and a printed leanXMSS registry key parses back to itself exactly from the PQ fork on, while before PQ the same printed text is refused with the code-400 invalid-id error naming the kind and the text. The writer prints the XMSS key at every fork, so the printed registry identifier round-trips exactly when it is not an XMSS key named before PQ.",
+  "novelty": "Duplicate sweep 2026-12-24: credited submissions index (1212 records on research) and artifacts index (1172) have no identifier print/parse slug; GitHub PR search of this repo (open and closed) returns 0 for printStateId, printBlockId and printRegistryId. The writer side and its fork-sharp XMSS round-trip boundary are the contribution; the closest reader-side results are distinguished in prior_art.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints open PR #2954 Exact classification of EthLib Beacon API registry identifier parsing",
+      "relationship": "Classifies which texts parseRegistryId accepts. Here the writer printRegistryId: which printed identifiers parse back, with the XMSS key text accepted exactly from PQ on and refused with the invalid-id error before PQ; no text-acceptance classification is shared."
+    },
+    {
+      "reference": "pq-evm-blueprints open PR #2963 Exact classification of EthLib Beacon API state and block identifier parsing",
+      "relationship": "Classifies which texts parseStateId and parseBlockId accept. Here printStateId and printBlockId always round-trip through those readers; no acceptance classification is shared."
+    },
+    {
+      "reference": "pq-evm-blueprints open PR #2005 Exact classification of the EthLib Beacon API identifier resolution entry",
+      "relationship": "Resolves parsed identifiers against the fork-choice store. Here only the text writer/reader pair, before any store resolution; no resolution claim is shared."
+    }
+  ],
+  "research_direction": "Beacon API identifier writer/reader frontier: printed state, block, index and BLS-key ids round-trip at every fork, printed XMSS key exactly from PQ",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned Policy v7 EthLib commit e01e59681bcd8bafc31f57d379922995829e2a2c; Consensus/BeaconApi/Identifiers.lean printStateId/printBlockId/printRegistryId and parseStateId/parseBlockId/parseRegistryId, read from the pinned source compiled locally.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Identifiers.lean",
+        "relationship": "The Beacon API path identifiers for states, blocks, validators and builders, with the PQ leanXMSS validator ID text.",
+        "title": "EthLib Consensus.BeaconApi.Identifiers: print and parse identifiers"
+      }
+    ],
+    "discovery_basis": "Three-gate sweep 2026-12-24 (1212 credited submissions, 1172 artifacts, GitHub name search open+closed for printStateId/printBlockId/printRegistryId/parseRegistryId, closest-PR review of #2954/#2963/#2005) found no writer-side identifier result on this track; the pinned definitions were read at the current pin and the exact round-trip frontier, including the pre-PQ XMSS refusal, formulated and proved directly over the imported declarations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-beacon-api-identifier-print-parse-frontier.json",
+    "reproduce": "Local Lean 4.36.0 --trust=0 against the pinned EthLib@e01e5968 Consensus.BeaconApi.Identifiers module closure (178 modules): exit 0, axioms propext/Classical.choice/Quot.sound, no sorry/admit/native_decide/bv_decide. Hosted: pnp preflight PR_NUMBER --wait after opening the PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf60c5bec42a8c2d5fbdcb4c49c7c79d2e006b051",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "AI-assisted (Muse Spark via Muse harness, directed by the wallet owner): chose the identifier writer/reader target after the duplicate sweep, formulated the round-trip and pre-PQ XMSS refusal statements, and proved and locally verified them over the pinned EthLib declarations.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Honest scope: the printed state and registry identifier texts and their parsing at each fork (the block identifier and registry index round-trips are proved in the source alongside, outside the root statement). No claim about which arbitrary texts parse, or about resolving identifiers against the fork-choice store."
+}
