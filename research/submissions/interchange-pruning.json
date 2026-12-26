@@ -1,0 +1,110 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Sharp per-key bounds for lossless EIP-3076 import from original entries",
+  "claim": "InterchangePruning.result proves that two files give equal importChecked results for every held record iff their toMinimal records agree. For every file there is a subsequence of its unmodified entries, on the original chain, with the same result for every held record. One such selection simultaneously minimizes the total length and every individual key count among all equivalent subsequences. It keeps at most three entries per distinct key, and at most two for each key where a strictly later target always has a weakly later source. Both bounds are sharp. For every key and chain there are length-two ordered and length-three unrestricted files whose only equivalent subsequence is the entire input.",
+  "novelty": "A compact entry can synthesize a source and target from different votes. It need not occur in the input. I recover the keyed limits from the actual compact list, prove three coordinate bounds on the nested folds and show each positive maximum has a witness. To improve a single key, splice its witnesses into the other keys of a shortest export, restore input order and discard repeated selections. A strict improvement would contradict minimal length. Finally, separated vote maxima force a strict epoch reversal, so the two-entry bound applies locally even in a mixed file.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3992",
+      "relationship": "ProtectionConverges.result proves convergence under changes of order, grouping and multiplicity that preserve the set of entries. I reuse it to commute a same-chain import and to compact the incoming file first. Here even unique entries can be dropped and the number retained is minimized."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-3076#advice-for-minimal-databases",
+      "relationship": "The import advice identifies three independent maxima. I ask how many untouched original entries suffice for the same checked import, including empty keys."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/SlashingProtection.lean#L1374-L1393",
+      "relationship": "These laws describe acceptance and chain mismatch. I derive checked directly from the implementation and compare whole responses using an empty receiving state and arbitrary other states."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/SlashingProtection.lean#L484-L574",
+      "relationship": "The score proof follows the real TreeMap update and both nested folds, preserving the distinction between no key, no recorded limit and a limit at zero."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L7691-L7721",
+      "relationship": "The stated results bound what signers may sign after import. This theorem concerns the smallest input subsequence giving the same checked result in every receiving state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4307",
+      "relationship": "Covers whole-key projections under later signing queries. My subsequence can discard some entries of a single key, must keep the name of an empty key, and preserves the full import result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5225",
+      "relationship": "Studies what may be signed starting from a minimal record and through later imports. The present optimization happens before import and never synthesizes a new entry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4162",
+      "relationship": "Studies recording and rechecking individual messages. Here an original entry, including all its messages, is the indivisible unit of the cost."
+    }
+  ],
+  "research_direction": "IV-H. EthLib SOUNDNESS.md characterization of minimal slashing protection import.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3992",
+        "title": "EthLib EIP-3076 imports converge: any order, split or repeat of files gives one record, and its answers to signing requests determine that record",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "ProtectionConverges.result proves convergence under changes of order, grouping and multiplicity that preserve the set of entries. I reuse it to commute a same-chain import and to compact the incoming file first. Here even unique entries can be dropped and the number retained is minimized.",
+        "priority_evidence": "PR head 1ebbb90c5bfd76fa92033e1e63def1bf7466a102."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-3076#advice-for-minimal-databases",
+        "title": "EIP-3076 Slashing Protection Interchange Format",
+        "authors": [
+          "Michael Sproul",
+          "Sacha Saint-Leger",
+          "Danny Ryan"
+        ],
+        "relationship": "The import advice identifies three independent maxima. I ask how many untouched original entries suffice for the same checked import, including empty keys.",
+        "priority_evidence": "EIP-3076, Advice for Minimal Databases, created 2020-10-27."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/SlashingProtection.lean#L1374-L1393",
+        "title": "importChecked_wrongChain and importChecked_eq_ok_iff",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "These laws describe acceptance and chain mismatch. I derive checked directly from the implementation and compare whole responses using an empty receiving state and arbitrary other states.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/SlashingProtection.lean#L484-L574",
+        "title": "InterchangeEntry.raiseLimits, Interchange.limits, toMinimal and importChecked",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The score proof follows the real TreeMap update and both nested folds, preserving the distinction between no key, no recorded limit and a limit at zero.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Searched the verified proof index, research artifacts, other open proposals and upstream EthLib pull requests for interchange, EIP-3076, slashing protection, toMinimal and importChecked. Read the pinned implementation, proof module and SOUNDNESS.md. Differently named or unpublished work could be missing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/interchange-pruning.json",
+    "reproduce": "Run pnp check research/submissions/interchange-pruning.json --lean. Inspect InterchangePruning.result, front, compare_files, bounds, witness, exchange, comparable, sharp and sharp_pair. The PR also provides a separate native and interpreted replay of every subsequence in a finite suite."
+  },
+  "dependencies": [
+    {
+      "id": "pr-3992-1ebbb90c5bfd-61e6338077eb",
+      "use": "In front, ProtectionConverges.result clauses two and one commute same-chain import and factor it through compacting the incoming file.",
+      "importance": "This gives the implication from compact equality to the same checked result for every held state. The exchange argument and both tight examples use this characterization."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived the original-entry optimization, proved tightness and the exchange law, checked the pinned dependency and built an independent executable replay."
+  },
+  "limitations": "The cost counts indivisible original entries, with their original order and contents. Bytes and message counts may differ. The consumer is the checked minimal importer in EthLib at e01e5968. The theorem gives no equivalence guarantee for raw history queries before import, other database strategies or file authentication. The unrestricted tight example uses rootless limits with reversed epoch order and asserts no provenance as an honest signing log."
+}
