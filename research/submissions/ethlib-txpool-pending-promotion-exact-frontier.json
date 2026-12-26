@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib txpool pending-promotion frontier: adding transactions to the pool never demotes a pending transaction (formal)",
+  "claim": "Anchored to the pinned EthLib transaction-pool entry EthLib.Execution.Rpc.isPending over EthLib.Execution.Rpc.PoolTransaction, with zero self-definitions in the root statement. For every two pools where the first is a sublist of the second, every next-nonce assignment and every pool transaction, with no other hypothesis: a transaction that is pending in the first pool is still pending in the second. Arrivals that only add transactions to the pool, in any position and from any sender, can therefore promote a queued transaction by filling its nonce gap, but can never demote a pending transaction back to queued.",
+  "novelty": "First pending-promotion monotonicity frontier for isPending across two pools: a fresh sweep on 2026-12-25 found the slug and theorem name free (research artifacts and submissions both 404; GitHub search in the track repository 0 hits for the slug, for the theorem name and for pending promotion monotonic, 1 hit for txpool pending promotion, the open replay item #5598, 5 hits for isPending and 2 for pendingRun), and no slug or theorem-name brick in the live bricks index (1253 bricks; isPending and pendingRun bricks are the single-snapshot partition item #4691). The single-snapshot partition classifies one pool and does not compare two pools; the duplicate-arrival frontier only covers an arrival whose sender and nonce already occur, where verdicts are unchanged, while here arbitrary added transactions may fill a nonce gap and promote a queued transaction, and the law is that pending verdicts nevertheless never move backwards; the replay item chooses a subsequence of arrivals reproducing promotions and does not state that every sublist extension of the pool preserves pending. This is not an attestation, aggregate, indexed-payload, headers, PTC, DAO, storage-override, serving, receipt, payload-bodies, jumpdest, builder-preferences or blinded/builder-classification family; it is the two-pool promotion boundary of the txpool pending classification behind txpool_status, txpool_content and txpool_contentFrom.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib pinned EthLib/Execution/Rpc/TxPool.lean isPending, pendingRun, nonceRun and senderNonces",
+      "relationship": "Defines pending from the next nonce of the sender and the gap-free nonce run of that sender in one pool. It does not state that enlarging the pool to any superlist can only lengthen that run, or that a pending verdict is therefore preserved under arbitrary arrivals; that two-pool monotonicity is proved here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #4691 EthLib txpool pending/queued exact partition: maximal nonce run, stale neither, counts sum to deduped pool",
+      "relationship": "Classifies a single pool snapshot: pending iff the nonce lies in the half-open interval from the next nonce to the next nonce plus the run, queued iff at or after its end, stale neither, with exact counts. It does not compare the pending verdict of a transaction between a pool and a superlist of it."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints closed PR #4926 Exact EthLib txpool duplicate-arrival frontier: a repeated sender-nonce never moves pending or queued",
+      "relationship": "Covers only an arriving transaction whose sender and nonce already occur in the pool, where both verdicts are exactly unchanged. Here the added transactions are arbitrary, may carry new sender-nonces that fill a gap and promote a queued transaction, and the frontier is the one-way law that pending is never lost."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints open PR #5598 feat(rpc): minimize txpool replays while preserving every queued promotion",
+      "relationship": "Chooses a shortest subsequence of arrivals reproducing the promotions of originally queued transactions. It does not state the underlying preservation law for every sublist extension of the pool, every next-nonce assignment and every transaction, which is proved here."
+    }
+  ],
+  "research_direction": "EthLib execution JSON-RPC txpool: exact pending-promotion monotonicity frontier under pool extension.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/TxPool.lean",
+        "title": "Exact txpool pending-promotion frontier for pinned EthLib (formal)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned isPending, pendingRun, nonceRun, senderNonces and PoolTransaction definitions whose pending verdict under pool extension is classified exactly here.",
+        "priority_evidence": "Read at the pinned EthLib@e01e5968 policy stack and compiled against the pinned EthLib checkout at e01e59681bcd8bafc31f57d379922995829e2a2c with Lean 4.36.0; imported module EthLib.Execution.Rpc.TxPool."
+      }
+    ],
+    "discovery_basis": "On 2026-12-25 swept the research slugs (slug free, artifacts and submissions 404), GitHub search in the track repository (slug 0 hits, theorem name 0 hits, pending promotion monotonic 0 hits, txpool pending promotion 1 hit: open #5598 replay; isPending 5 hits: open #5598 and closed #4691/#4654 single-snapshot partition, #4926 duplicate arrival, #4759 status counts; pendingRun 2 hits: closed #4691/#4654; nonceRun 1 hit: closed #5219), and the live bricks index via tools-da044c0f bricks command on 2026-12-25 (1253 indexed bricks; slug and theorem name 0 matches, pendingRun 1 match #4691, isPending matches include #4691). Attestation, aggregate, indexed-payload, headers, PTC, DAO, storage-override, serving, receipt-infos, payload-bodies, jumpdest, builder-preferences and blinded/builder-classification families were excluded as dead, credited, or in review, as were Keymanager delete/import keys, Engine JWT acceptance, slashing, forkchoiceUpdated, ForkId, gossip, custody, blob schedule, frame fees and SSZ gindex families after screening found them occupied. Blueprints policyHash 6504cc88, protocolCommit 89ed6956, clientCommit da044c0f and EthLib e01e5968 were refreshed from main .open-math before selecting and had not rotated."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-txpool-pending-promotion-exact-frontier.json",
+    "reproduce": "Lean 4.36.0, imports [EthLib.Execution.Rpc.TxPool] (pinned EthLib@e01e5968): run lean --trust=0 with the pinned EthLib oleans on LEAN_PATH on the artifact source with the imports prepended (source has no import head; imports are in the bundle array), and in verifier-assembled wrapped form (imports plus a fresh namespace wrapping); both compile exit 0 with zero warnings and axioms propext/Classical.choice/Quot.sound only. The root statement has zero self-definitions and references only upstream isPending, PoolTransaction and Address; the proof term references no match_/splitter/_private constant."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8cF6Aae069f861a1D4F2eAdE2f72297aA6c3B217",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the txpool pending-promotion frontier after dedup sweeps (research slugs, GitHub search, live bricks index) excluding dead, credited, in-review and screened-occupied families, and stated and proved pending preservation under arbitrary pool extension in Lean 4.36.0 anchored to pinned EthLib.Execution.Rpc.TxPool, compiled against the pinned EthLib checkout."
+  },
+  "limitations": "Exactness is for the pending verdict isPending itself under a sublist extension of the pool with the next-nonce assignment fixed: it says nothing about a head move that raises a next nonce, about eviction or replacement of a pool transaction, or about whether a pending transaction is eventually included. The added transactions are arbitrary and need not be valid, distinct, or from the sender of the transaction whose verdict is preserved."
+}
