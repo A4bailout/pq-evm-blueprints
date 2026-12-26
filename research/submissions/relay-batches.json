@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Decide whether one order of whole registration batches realizes every target relay answer",
+  "claim": "For arbitrary batch labels, associated beacon states, clocks and requests, an initial registry and a target registry, RelayBatches.result decides whether a permutation of the labels gives exactly the target getValidatorRegistration answers for all queries together. Labels may repeat. Each batch forwards with registrationsToForward in its own fixed state, then uses processRegistration in order, inserting successful signed rows and skipping failures.\n\nRun each batch in isolation on an empty registry. At a key, a batch competes when its isolated entry exists and its timestamp is at least the initial time there and every other isolated time. Missing rows score zero and a present row scores its timestamp plus one in Nat. Check that keys with no competitor already agree. Use the keys of the initial, target and isolated registries, including repeated occurrences.\n\nStart with keys having competitors. Each pass finds batches whose competing entries agree with the target at all still unresolved keys where they compete. Remove every key covered by such a batch. The original length of the unresolved list bounds the passes. The Boolean check succeeds exactly when the required common order exists.",
+  "novelty": "A last write at one key need not be compatible with the last write at another. Two equal-time batches may each be required to come after the other, even when every requested row is individually attainable. Timestamp monotonicity alone does not decide the problem.\n\nI first factor the guarded insertion fold into a right-biased maximum of signed rows, including the previous registry. Then I characterize feasible orders by the existence of a possible last batch for every nonempty group. At each group only keys with all their competitors inside it impose constraints. This supplies a permutation by induction and a simultaneous elimination test. A nonempty pass must make progress if this group condition holds. Conversely, any group without a possible last batch keeps its conflicting keys unresolved through every pass. Hex round trips connect the finite key comparison to the full relay endpoint.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L12319-L12333",
+      "relationship": "The pinned text leaves open how to handle a list of registrations. I fix sequential insertion of successful entries, skipping refusals, and ask which relay observations one permutation of whole requests can produce."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BuilderApi/Registration.lean#L23-L102",
+      "relationship": "The proof uses processRegistration_ok_iff to separate the previous timestamp from the checks fixed by a batch. Registry.find?_insert_self gives the updated row."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Preparation.lean#L93-L101",
+      "relationship": "Each batch runs registrationsToForward on its own fixed state, retaining the input order of forwarded entries."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/RelayApi.lean#L376-L417",
+      "relationship": "The observation is equality for every getValidatorRegistration query. The proof uses the hex spelling of each public key for the converse."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5254",
+      "relationship": "The closest proposal gives timestamp bounds along a run of attempts. It leaves open which combinations of equal-time winners for different keys one common ordering can realize."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/836",
+      "relationship": "This proposal recovers the last inserted registration at a key in an accepted batch. I derive the summary through actual admission, then solve for the order of entire batches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4975",
+      "relationship": "This proposal characterizes forwarding by the Beacon node. Forwarding precedes the separate builder decision for each entry here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4601",
+      "relationship": "This proposal describes a single registry insertion, including the behavior on other keys. I prove the necessary distinct-key fact locally and use it in the fold over accepted rows."
+    }
+  ],
+  "research_direction": "Interoperability of the EthLib Beacon, Builder and Relay APIs when the order within each forwarded request is fixed.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L12319-L12333",
+        "title": "Builder registration rules and the open list convention",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The pinned text leaves open how to handle a list of registrations. I fix sequential insertion of successful entries, skipping refusals, and ask which relay observations one permutation of whole requests can produce.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BuilderApi/Registration.lean#L23-L102",
+        "title": "The single registration acceptance and monotonicity laws",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The proof uses processRegistration_ok_iff to separate the previous timestamp from the checks fixed by a batch. Registry.find?_insert_self gives the updated row.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Preparation.lean#L93-L101",
+        "title": "The Beacon API registration forwarding filter",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Each batch runs registrationsToForward on its own fixed state, retaining the input order of forwarded entries.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/RelayApi.lean#L376-L417",
+        "title": "Relay answers include the full signed registration",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The observation is equality for every getValidatorRegistration query. The proof uses the hex spelling of each public key for the converse.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Compared the pinned EthLib definitions, proofs and SOUNDNESS.md with upstream PRs and the Blueprints proposal history. Searched active PRs, historical titles and bodies, and the credited index for processRegistration, registrationsToForward, getValidatorRegistration, builder registries, ordering and permutations. The closest results I found treat single insertions, forwarding, accepted writes or monotone timestamps. Text and symbol searches may miss other formulations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/relay-batches.json",
+    "reproduce": "Run pnp check research/submissions/relay-batches.json --lean. Inspect RelayBatches.result with lookup_step, winners, necessary, arrange, progress, obstruction, decide_order and same_answers."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived the isolated-batch composition law, the common-order criterion and the bounded elimination algorithm, and proved the equivalence for every relay query."
+  },
+  "limitations": "This is a precise convention for processing lists, which the pinned source leaves open. The proof fixes the state, request and clock attached to each label even when labels move. It does not model wall-clock scheduling, require chronological order, or claim atomic rejection of a batch. It compares observable signed rows, not internal list layout, intermediate answers or rejection traces. The bound counts passes. Evaluation can repeat lookups and signature checks and no runtime or optimality claim is made."
+}
