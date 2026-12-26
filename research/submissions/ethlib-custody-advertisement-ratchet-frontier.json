@@ -1,0 +1,50 @@
+{
+  "attribution": {
+    "contributions": "Proved the exact custody-advertisement ratchet frontier over EthLib advertiseCustody: composed over any sequence of Fulu custody requirements, the final advertised count is exactly the peak of the initial count and all requirements, the metadata sequence number moves only on record highs and strictly iff some requirement beats the initial count, a sequence below the initial count changes nothing, the final state absorbs every requirement at or below the peak so no sequence lowers the advertised count, and the overflow flip at sequence number 2^64-1 is sharp (record fails, non-record succeeds unchanged). Root statement names no self-defined definitions and contains no let/match.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e"
+  },
+  "claim": "custody_advertisement_ratchet_frontier. Over EthLib advertiseCustody, for every Fulu metadata and status and every sequence of custody requirements: a successful sequence ends at advertised custody count exactly the peak of the initial count and all requirements in the sequence; the metadata sequence number never falls, rises at most once per requirement, and rises strictly iff some requirement beats the initial count; a sequence never beating the initial count leaves metadata and status untouched; the final state absorbs every later requirement at or below the peak, so no sequence lowers the advertised count; attestation subnets and head slot are preserved and the earliest-available slot is the initial one or the slot of a requirement in the sequence. The whole sequence succeeds while the sequence number plus its length stays below 2^64, and at sequence number 2^64-1 the flip is sharp: a record requirement fails by overflow while a non-record requirement succeeds unchanged. Root statement names no self-defined definitions and contains no let/match.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-custody-advertisement-ratchet-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/ethlib-custody-advertisement-ratchet-frontier.json --lean under Policy v7. Select custody_advertisement_ratchet_frontier; its four conjuncts are the composed ratchet characterization of a successful requirement sequence (exact peak count, record-only sequence-number movement, no-change below the initial count, final absorption, preserved fields, earliest-slot provenance), success while sequence number plus length stays below 2^64, and the sharp overflow flip at sequence number 2^64-1 for record versus non-record requirements."
+  },
+  "kind": "lemma",
+  "limitations": "The sequence is the fold of EthLib advertiseCustody itself, so requirements are taken as given; how a requirement is computed from validator balances (getValidatorsCustodyRequirement) and how peers validate advertised metadata are separate mechanisms not classified here. Counts are compared as natural numbers; the advertised count is not capped at NUMBER_OF_CUSTODY_GROUPS by advertiseCustody, and no such cap is claimed.",
+  "novelty": "The single advertisement step and the balance-to-requirement frontier are known on this track, but no result composes advertiseCustody over a sequence of requirements: that the peer-visible advertised count ends exactly at the peak requirement ever seen, that the metadata sequence number counts record highs only, that a below-peak sequence is absorbed with metadata and status untouched, and that the sequence-number overflow flip at 2^64-1 separates record from non-record requirements. This submission proves that exact composed ratchet frontier for every Fulu metadata, status and requirement sequence, including the impossibility side that no sequence lowers the advertised count.",
+  "prior_art": [
+    {
+      "reference": "Exact classification of EthLib DA custody requirement and advertisement (PeerDAS) (closed on this track, PR 2103)",
+      "relationship": "Single-step requirement and advertisement classification; the present result composes the advertisement step over an arbitrary requirement sequence and characterizes the final peak, record-only sequence-number movement and absorption, not one step."
+    },
+    {
+      "reference": "Custody requirement frontier over pinned EthLib: floor 8 below 288 ETH, saturation at 4096 ETH, sampling equal (closed on this track, PR 2088)",
+      "relationship": "Balance-to-requirement frontier for one computation; the present result takes requirements as given and classifies their advertised composition over time."
+    },
+    {
+      "reference": "PeerDAS custody monotonicity: more groups only add columns, sampling covers custody exactly (open on this track, PR 5688)",
+      "relationship": "Column-set monotonicity in the custody count; the present result is the metadata/status advertisement ratchet that produces the count peers see, not the columns of a count."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Searched open and closed PRs on pq-evm-blueprints 2026-12-25 via authenticated GitHub search: slug ethlib-custody-advertisement-ratchet-frontier (0), theorem custody_advertisement_ratchet_frontier (0), custody advertisement sequence ratchet (0), advertiseCustody (1 closed PR 2103 single-step classification), custodyGroupCount seqNumber (1, PR 2103). Neighbouring families checked first and rejected as covered or competing: custody column partition (open PR 3008/5819), custody monotonicity/sampling (open PR 5688/5747), custody requirement balance frontier (closed PR 2088), gas-cap regime flip (own PR 5622, jury-rejected as guard-listing). No composed advertisement-sequence ratchet was found. Search is not exhaustive.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "Ethereum Foundation"
+        ],
+        "priority_evidence": "Normative source for PeerDAS custody groups and node custody advertisement from Fulu.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7594",
+        "relationship": "EIP-7594 defines custody groups and the advertised custody group count that EthLib advertiseCustody maintains as a ratchet over requirement updates.",
+        "title": "EIP-7594: PeerDAS - Peer Data Availability Sampling"
+      }
+    ]
+  },
+  "research_direction": "IV-G: EthLib CL PeerDAS custody advertisement, exact composed ratchet frontier over requirement sequences",
+  "schema_version": 3,
+  "title": "EthLib custody advertisement ratchet exact: final count is the peak requirement, sequence number moves only on records, no sequence lowers it (formal)"
+}
