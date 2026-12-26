@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A finite test for agreement of EthLib proposer fee recipients after any shared requests",
+  "claim": "RecipientWindow.feeRecipient_traces_iff proves a necessary and sufficient finite Boolean test over the pinned PreparationStore.prepare and feeRecipient? operations. Choose any two initial stores and any inclusive query range lo through hi. For every finite sequence of common batches, every validator index and every epoch in range, the two resulting stores return equal optional addresses if and only if the test succeeds.\n\nVisit the indices appearing in either list of entries. In each store take the first row of the index, intersect its lifetime with the query range, and discard empty intersections. Compare the resulting optional triples of address, first epoch and last epoch. Each lifetime ends at the request epoch plus preparationEpochs in natural numbers. The upper query bound keeps both endpoints representable even for a request near the last UInt64 epoch.\n\nNo enumeration of epochs, unmentioned indices or request sequences occurs in the test. The equivalence includes empty ranges, repeated indices, requests in any order and any pair of snapshots. A read between two requests is covered by applying the result to the prefix ending at that read.",
+  "novelty": "The existing lookup law describes one request. The closest Blueprints proposals #4463 and #5337 concern one-request expiry and composition of specific updates. Neither gives a finite necessary and sufficient comparison of arbitrary snapshots across all continuations. Equality at one epoch can hide unequal expiry times. Conversely, unequal timestamps can give the same answers throughout the requested range.\n\nFor necessity I use the empty continuation. For each nonempty intersection, its two endpoints are valid query epochs. Reading there forces the other store to have one interval of the same address covering both endpoints. Reversing the roles forces equality of the endpoints, even if the stored times or the rows behind the first match differ. For sufficiency, unlisted indices start absent from both stores. Membership in a matching interval gives identical reads. At a fixed read, a common request replaces both answers identically or preserves both. Induction lifts this to any common sequence.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11265-L11271",
+      "relationship": "The preparation store retains one fee recipient per index through two further epochs. Restarts and the call to block production are outside this model."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Preparation.lean#L38-L89",
+      "relationship": "Reads select the first row before testing its lifetime. Each preparation replaces the rows for every index it names."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Preparation.lean#L44-L81",
+      "relationship": "I use feeRecipient?_prepare to propagate equality through each shared request. That lemma treats one request and one read."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Types.lean#L26-L56",
+      "relationship": "Epoch and ValidatorIndex are UInt64. The proof justifies both endpoint conversions without wrapping."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/6538",
+      "relationship": "Introduced the pinned preparation operations and the lookup law for one request."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4463",
+      "relationship": "Closed proposal on one request, the last matching entry and the exact expiry rule. It does not compare two stores across an interval."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5337",
+      "relationship": "Closed proposal covering append, shadowing, uniqueness, length and commutation. Here the question is when two arbitrary snapshots are interchangeable throughout a range, after every common continuation."
+    }
+  ],
+  "research_direction": "Beacon API proposer preparation. Determine exactly when two stored snapshots can substitute for one another over an epoch range.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L11265-L11271",
+        "title": "Beacon API proposer preparation",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The preparation store retains one fee recipient per index through two further epochs. Restarts and the call to block production are outside this model.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/BeaconApi/Preparation.lean#L38-L89",
+        "title": "PreparationStore.prepare and feeRecipient?",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Reads select the first row before testing its lifetime. Each preparation replaces the rows for every index it names.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/BeaconApi/Preparation.lean#L44-L81",
+        "title": "The existing one-request lookup theorem",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use feeRecipient?_prepare to propagate equality through each shared request. That lemma treats one request and one read.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Types.lean#L26-L56",
+        "title": "Beacon epoch, validator index and execution address types",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Epoch and ValidatorIndex are UInt64. The proof justifies both endpoint conversions without wrapping.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "Compared the pinned preparation code, its proofs and SOUNDNESS.md, the upstream pq proof file, upstream PRs and Blueprints descriptions including #4463 and #5337. Searched the checked-out research artifacts and pnp bricks for PreparationStore, ProposerPreparation, feeRecipient? and preparationEpochs. No matching verified brick appeared in these searches."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/recipient-window.json",
+    "reproduce": "Run pnp check research/submissions/recipient-window.json --lean. Inspect RecipientWindow.feeRecipient_traces_iff and the bounds, read_iff, common, covers, recover and keys proofs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I derived the executable two-store criterion, recovered visible intervals from endpoint reads and proved that equality persists after any common request sequence."
+  },
+  "limitations": "This concerns the typed proposer preparation store only. Equality of observable fee recipients for a specified range need not imply equality of the stored lists or agreement outside the range. The inputs allow manually constructed stores and even nonchronological batches. The model omits restarts. The result does not connect the store to block production, model fee payments, or address the replacement proposer preferences API from Gloas. The finite test can repeat list scans and makes no optimality claim."
+}
