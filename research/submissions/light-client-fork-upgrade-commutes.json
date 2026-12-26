@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "When an EthLib light client upgrades its store across a fork before Gloas does not matter: any run of updates and forced steps gives one result or error",
+  "claim": "Theorem LightClientForkCommute.fork_upgrade_commutes_with_light_client over EthLib@e01e5968, for every preset, config, signature checks, store and forks pre <= post with Altair <= pre and post < Gloas. Take any finite list of events, each an update of fork pre at a clock slot or a moment at which the client may force its best update. (1) Upgrade the store to post first, then upgrade and process each update as it comes (processLightClientUpdate, processLightClientStoreForceUpdate): the outcome equals that of processing every event at fork pre and upgrading the final store. The equality is of whole results: the same store in every field, stored best update included, or the same first error with the same data. (2) For each update of the list, validateLightClientUpdate on the upgraded store and update gives exactly the verdict, or the error, of the originals. The one condition is on the updates: a header at a slot from Capella or Deneb comes in a fork that has the fields of that fork, and an attested header at a slot from Electra in a fork from Electra. So a client neither gains nor loses an update by the moment it upgrades.",
+  "novelty": "EthLib has the parts and not the whole. It proves that a header which passes the header check still passes after an upgrade, that zero nodes in front of a branch change neither the branch check nor the test for an absent proof, and that an upgraded update keeps its rank; these are used here. It has no statement on headers that fail the check, on the validation of an update against a store after an upgrade, or on applying, forcing or processing one. #5076 (credited) composes two header upgrades and does not run the client; open #1472 and #2019 upgrade an update only to rank it against one of another fork. New here: the header check is an equality of results, rejections and errors included; the full validation of an update has one outcome on both sides of the upgrade; applying, forcing and processing commute with the upgrade of the store, its stored best update included; and so does every finite run of updates and forced steps. The upgrade time is therefore not observable in the final store, which none of the parts says.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/LightClient/Upgrade.lean",
+      "relationship": "The upgrades of headers, updates and stores, and normalizeMerkleBranch."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/LightClient/Sync.lean",
+      "relationship": "Validation, processing and forced updates of the light client."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Upgrade.lean",
+      "relationship": "isValidLightClientHeader_upgradeFields (a valid header stays valid) and LightClientStore.upgrade_beacon. No update, branch, rejection or processing."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/BestUpdates.lean",
+      "relationship": "normalizeMerkleBranchVector_beq_replicate (used) and updateRank_upgrade: the rank of an update survives an upgrade."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/FullNode.lean",
+      "relationship": "isValidNormalizedMerkleBranch_normalize (used): zero nodes in front leave the branch check unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5076",
+      "relationship": "Credited: a header upgraded in two fork steps equals the direct upgrade."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4937",
+      "relationship": "Rejected: first-failure list of validateLightClientUpdate at one fork. No upgrade."
+    }
+  ],
+  "research_direction": "Fork transitions of EthLib's light client sync protocol",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "A coverage map of EthLib's consensus modules against all merged and open records showed no statement about the client's validation or processing after an upgrade. The agent asked whether the time of the upgrade can change what a client accepts, and proved that it cannot before Gloas. Checked merged records, 875 open PRs, rejected titles and EthLib's proofs on 2026-12-23, with the open list refreshed after the proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/light-client-fork-upgrade-commutes.json",
+    "reproduce": "pnp check research/submissions/light-client-fork-upgrade-commutes.json --lean at the declared track pin (EthLib@e01e5968)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-6",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent posed the question and proved the theorem."
+  },
+  "limitations": "(1) The target fork is before Gloas. From Gloas a header is rebuilt from a proof of its block hash, which can fail, and that upgrade is not covered. (2) All updates of the list are of one fork, the fork of the store; a client that receives updates of the later fork directly is not modelled. (3) An update whose slot is from a fork whose fields or layout its own fork lacks is excluded by the condition. (4) The bootstrap of a client and the finality and optimistic update types are not stated, though EthLib processes the last two as updates."
+}
