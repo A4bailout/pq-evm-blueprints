@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A used EIP-7702 authorization is dead for good: only one with a nonce that the account has not passed can change its code, over any run of blocks from Cancun",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibUsedAuthorizationsAreDead.result proves the following. Take a run of blocks that EthLib accepts one after another, each at a fork from Cancun on and before Hegota, and an account with a nonce of at least 1. The account may hold no code, a delegation or the code of a contract. If its code hash after the run is another one, then a transaction of one of the blocks holds an EIP-7702 authorization whose signature recovers to the account and whose nonce is at least the nonce that the account had before the run. So an authorization that was used once, or whose nonce the account passed with a transaction of its own, can never set, replace or clear the code again, whoever sends it and however often.",
+  "novelty": "EthLib proves that no transaction runs twice on a chain. An authorization is no transaction: it is signed on its own, and anyone can put it into a transaction of their own, so that theorem does not cover it. EthLib describes what one list of authorizations does inside one transaction, with no statement over blocks. This theorem closes the replay question for authorizations over a whole run of blocks. It treats accounts with and without code together, since a replay could set a first delegation as well as bring back an old one. The nonce is followed through every frame, creation, deletion, fee, system call and withdrawal, and never drops for such an account.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Authorization.lean",
+      "relationship": "applyAuthorization_cases and delegate_eq_ok: what one authorization does to its authority. Used here for that step."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Blocks/Replay.lean",
+      "relationship": "ChainRun.eq_of_transactionAt: no transaction runs twice in a run of blocks. It is about transactions and does not speak about the authorizations inside them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4893",
+      "relationship": "Merged: an account without code keeps its ether, nonce and code if no authorization in the blocks recovers to it. Here such authorizations may be in the blocks, and the old ones among them have no effect. Accounts with code are covered as well."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1360",
+      "relationship": "Merged: a contract without the SETCODEFROM byte keeps its code along chains, if its hash has no second preimage. It leaves out delegations and authorizations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1069",
+      "relationship": "Merged: held code is fixed while one top-level frame runs, at an earlier version of EthLib. One frame, with no authorization list, block or chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5100",
+      "relationship": "Merged: an authorization repeated at the head of one list changes nothing more. It is about one list of one transaction. Here the first use and the later one can be in different blocks, and any later code change is traced to an authorization with a nonce that was not passed."
+    }
+  ],
+  "research_direction": "Closes the replay of EIP-7702 authorizations over whole runs of blocks.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for authorization, replay, 7702, delegation, code hash, immutable, EOA, every nonce and signature, and the authorization theorems of EthLib. The hits are about the signed bytes of an authorization (3919), several authorities in one list (3396), accounts without a signature (4893) or contract code (620, 1069, 1360). None says that an old authorization has no effect.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7702",
+        "title": "EIP-7702: Set Code for EOAs",
+        "authors": [
+          "Vitalik Buterin",
+          "Sam Wilson",
+          "Ansgar Dietrichs",
+          "lightclient"
+        ],
+        "relationship": "Defines the authorization, its nonce and the delegation that it sets."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for authorization, replay, 7702, delegation, code hash, immutable, EOA, every nonce and signature, and the authorization theorems of EthLib. The hits are about the signed bytes of an authorization (3919), several authorities in one list (3396), accounts without a signature (4893) or contract code (620, 1069, 1360). None says that an old authorization has no effect.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-6780",
+        "title": "EIP-6780: SELFDESTRUCT only in same transaction",
+        "authors": [
+          "Guillaume Ballet",
+          "Vitalik Buterin",
+          "Dankrad Feist"
+        ],
+        "relationship": "Ends the removal of old accounts, which could reset a nonce, so the theorem starts at Cancun."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for authorization, replay, 7702, delegation, code hash, immutable, EOA, every nonce and signature, and the authorization theorems of EthLib. The hits are about the signed bytes of an authorization (3919), several authorities in one list (3396), accounts without a signature (4893) or contract code (620, 1069, 1360). None says that an old authorization has no effect.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the state transition of the execution layer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "stateTransition, the function that the run of blocks repeats."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for authorization, replay, 7702, delegation, code hash, immutable, EOA, every nonce and signature, and the authorization theorems of EthLib. The hits are about the signed bytes of an authorization (3919), several authorities in one list (3396), accounts without a signature (4893) or contract code (620, 1069, 1360). None says that an old authorization has no effect."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-used-authorization-never-changes-code-again.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-used-authorization-never-changes-code-again.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The account must have a nonce of at least 1 before the run. The theorem says which authorization is necessary for a change, not that a fresh one succeeds. An authorization with a higher nonce stays usable until the account passes that nonce. The chain id of an authorization may be 0, and then it can take effect on another chain, where the account has a nonce of its own. The delegate can change without a change of the code hash of the account, for example behind a proxy. Nothing is said about how hard a forgery is. Forks before Cancun and from Hegota, where an account can set a delegation by an instruction, are not covered. The theorem is about EthLib's definitions, not about a deployed client."
+}
