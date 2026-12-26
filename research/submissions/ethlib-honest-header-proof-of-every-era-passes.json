@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Old blocks stay provable: the proof that an honest archive writes for a block of any era passes EthLib's history check, from the bytes to the trusted root",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibHonestHeaderProofObject.result proves the following. Take a header that reads on its network, with the proof type of its fork. Build the branches of its proof with computeMerkleProof, as a full node does, and write the proof object as SSZ. Then the object encodes, and verifyHeaderProof accepts the bytes. This holds for all five types. Before the Merge, the record of the epoch at the place of the block holds the block hash. From the Merge until Gloas, the payload of a mainnet beacon block has the block hash. From Gloas, the bid of a later beacon block names it as its parent block hash. The other premises are those of an honest source: the block roots of the period hold the root of that beacon block at its slot, and the verifier trusts the root of the records, the batch or the block roots of that period. No hash assumption is made.",
+  "novelty": "Merged pull request 5881, credited while this one was open, proves that honest header proofs pass before the Merge and from Capella to Gloas. Its first limitation says that headers from the Merge until Capella (proof type 1, historical roots) are not covered. This theorem proves that missing era: the climb from the payload of a Bellatrix block through the beacon block and the historical batch to the trusted historical root. It also gives the accepted object itself, the branches that computeMerkleProof builds and their SSZ bytes, where 5881 states that some object passes, so one statement now covers all five proof types with a named proof. The eras that 5881 also covers are proved again here with a separate proof. Merged pull request 5501 proves the lower climb, from the block hash to the root of the beacon block, and leaves open the climb to the historical roots, the decoding of the proof object and the blocks before the Merge.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5881",
+      "relationship": "Merged after this one was opened: honest header proofs pass before the Merge and from Capella through Gloas, for ere and e2hs files, as the existence of an object. Its first limitation leaves out the headers from the Merge until Capella, which are proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5501",
+      "relationship": "Merged, by the same author: verifyBeaconProof passes exactly when the block root climbs to the trusted root. It leaves that upper climb as a condition and stops before the proof object, its bytes and the accumulator of the blocks before the Merge."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/History/HeaderProof.lean",
+      "relationship": "The binding theorems: two accepted proofs open one hash or name a collision. Its forms of the checks are used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/HeaderProofGindex.lean",
+      "relationship": "Ties each index number to the path of the leaf in the types. It reads no value and no branch. Used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/LightClient/Execution.lean",
+      "relationship": "The block hash node of a body from Capella on. Bellatrix and the whole block are missing there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5319",
+      "relationship": "Closed: header proofs bind or name a collision. That is the other direction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4519",
+      "relationship": "Closed: the exact errors of the same checks. It builds no honest proof."
+    }
+  ],
+  "research_direction": "Shows that honest history archives are never refused, so old blocks stay provable after nodes drop them.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 and 2026-12-25 for HeaderProof, header proof, historical summaries, BlockProofHistorical and accumulator. The nearest hits are 5501, 5319 and 4519. None proves that verifyHeaderProof accepts an honestly built proof object.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/History/HeaderProof.lean",
+        "title": "EthLib, header proofs of history files",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the five proof objects and their checks."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 and 2026-12-25 for HeaderProof, header proof, historical summaries, BlockProofHistorical and accumulator. The nearest hits are 5501, 5319 and 4519. None proves that verifyHeaderProof accepts an honestly built proof object.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States the gap that this proof closes."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 and 2026-12-25 for HeaderProof, header proof, historical summaries, BlockProofHistorical and accumulator. The nearest hits are 5501, 5319 and 4519. None proves that verifyHeaderProof accepts an honestly built proof object."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-honest-header-proof-of-every-era-passes.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-honest-header-proof-of-every-era-passes.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It takes the block roots of the period and the trusted roots as premises: it does not derive from a run of the chain that a state holds them. It covers the objects that ere files hold, not the list form that e2hs files use from Capella. From Merge on it is for the mainnet preset, whose period the format fixes. It says nothing on proofs that are not honest."
+}
