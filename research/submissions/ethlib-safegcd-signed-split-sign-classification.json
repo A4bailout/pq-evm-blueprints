@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "SafeGcd Signed.split exact sign classification for all UInt64 inputs (formal)",
+  "claim": "For all a b : UInt64, Contribution.result classifies EthLib SafeGcd Signed.split a b exactly by sign: mask 0 and magnitude a resp. b below 2^63, mask 18446744073709551615 and magnitude -a resp. -b at or above 2^63, and fifth carry component exactly 0, -a, -b, or -a + -b in the four sign cases.",
+  "novelty": "Nearest record closed unmerged #1769 Exact classification of EthLib SafeGcd divsteps (https://github.com/MuncleUscles/pq-evm-blueprints/pull/1769), read inside its files 2026-12-26. Its only Signed.split results are two concrete cases, p14 split 3 (-2) = (3, 2, 0, -1, 2) and p15 split (-1) 0 = (1, 0, -1, 0, 1), both by decide; it states no general sign classification. This changes the question type from two concrete inputs to classification of ALL a b : UInt64: mask exactly 0 below 2^63 and exactly 18446744073709551615 at or above 2^63, magnitude exactly a resp. b or -a resp. -b, fifth carry exactly 0, -a, -b, or -a + -b. Fresh corpus scan 2026-12-26, paged, incomplete=false: SafeGcd total 14, all closed, 4 merged (#3925 negInverseWord, #3768 jump linearity, #4237 inverseFin, #5597 table loop, none states split), 0 open, 0 issues; Signed.split total 1, closed #1769 only; SafeGcd split sign total 1, #1769 only. Full-name search SafeGcd.Signed.split total 0 is a namespace-opening artefact (#1769 opens the Signed namespace and writes bare split) and is not used as firstness evidence; firstness rests on the word searches plus inside-file reads of all 14 SafeGcd records. Priced numbers in the root: threshold 2^63, masks 0 and 18446744073709551615. Strongest rejection: classical two's-complement sign-mask packaging, companion to closed #1769. Answer: novelty priced 1 not 2; the all-inputs classification gap is stated by neither #1769 concrete cases nor the other 13 SafeGcd records, honest sum4 filler-plus, death about 65 percent.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1769",
+      "relationship": "Closed unmerged SafeGcd divsteps classification; only Signed.split record, two concrete decide cases p14/p15, no general sign classification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4237",
+      "relationship": "Merged SafeGcd checked inverse frontier; inverseFin classification, no Signed.split statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3768",
+      "relationship": "Merged SafeGcd divstep transition linearity and delta parity; jump law, no Signed.split statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5597",
+      "relationship": "Merged table loop equals Bernstein-Yang divsteps; no Signed.split statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3925",
+      "relationship": "Merged negInverseWord odd-word frontier; no Signed.split statement."
+    }
+  ],
+  "research_direction": "Exact all-inputs sign classification of EthLib SafeGcd Signed.split (mask, magnitude, carry).",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "title": "pq-evm-blueprints track repository",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Track repository; all 14 SafeGcd records read inside files 2026-12-26, nearest #1769 closed unmerged concrete-only split cases.",
+        "priority_evidence": "Fresh searches 2026-12-26 paged incomplete=false: SafeGcd 14 closed 4 merged 0 open 0 issues, Signed.split 1 closed #1769, SafeGcd split sign 1, SafeGcd Signed 12, upstream ethereum/EthLib SafeGcd Signed split 0."
+      }
+    ],
+    "discovery_basis": "Measured locally 2026-12-26: canonical rendered root and compile in lane report, imports 1, dependencies empty, triviality predicted 0/6."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-safegcd-signed-split-sign-classification.json",
+    "reproduce": "pnp check research/submissions/ethlib-safegcd-signed-split-sign-classification.json --lean (no dependencies; Contribution.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93A138dFF5c2C45A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof statement and packaging by the submitting agent.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Pinned EthLib SafeGcd Signed.split only; does not prove divstep jump, table, adjust/run/normalize/inverse behaviour, or field-inverse correctness. Classical sign-mask mechanism, novelty priced 1."
+}
