@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib access workload repricing frontier exact: Berlin cheaper iff 1900a+1300s < 600x+700y+600e",
+  "claim": "Formal theorem over pinned EthLib callBaseCost, sloadCost and externalBaseCost (reached through the merged-proven import EthLib.Execution.Evm, zero dependencies): one contract interaction pattern of a first (cold) calls to distinct accounts, s first (cold) slot reads, x repeat calls, y repeat slot reads and e repeat external code reads, priced at Istanbul, Berlin and Glamsterdam. Before Berlin every touch pays the flat price however often it repeats; from Berlin EIP-2929 makes first touches dear and repeats cheap. The pattern is strictly cheaper at Berlin than at Istanbul exactly when 1900a + 1300s < 600x + 700y + 600e, with the exact crossover identity behind both sides. From Glamsterdam EIP-8038 raises the same pattern by exactly 400a + 100e over Berlin, so it never gets cheaper there, and it is strictly cheaper than at Istanbul exactly when 2300a + 1300s < 600x + 700y + 500e. No sorry/native_decide/bv_decide; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Three-gate check 2026-12-25: research slugs (1263) contain no access-workload repricing slug; GitHub PR search on this track for 2929 cold warm access, sloadCost balanceCost, accountAccessCost, access repricing workload and externalBaseCost callBaseCost sloadCost finds no cross-fork workload crossover. Closed #1050 states the cold/warm price table of the six access functions at every fork, not which access patterns get cheaper or dearer. Merged #4736 totals a sequence of account accesses within one fork regime. Closed #2392 and #5338 price access-list prewarming against cold accesses within a regime. This bundle adds the exact locus where one interaction pattern changes which of Istanbul, Berlin and Glamsterdam prices it cheapest, across calls, slot reads and external code reads together.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1050",
+      "relationship": "Closed unmerged. Cold/warm price table of the six EthLib access functions at every fork, temperature independence before Berlin, Glamsterdam deltas. Per-function prices; not the cross-fork workload crossover proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4736",
+      "relationship": "Merged, credited. EIP-2929 account access sequence total within one fork regime: 100 per access plus the cold premium per distinct new account. One regime and accounts only; no Istanbul/Berlin/Glamsterdam pattern crossover, no slot reads or external code reads."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2392",
+      "relationship": "Closed unmerged. Access-list net frontier: pre-Glamsterdam lists save 100 per touched entry or key, Glamsterdam lists never recover the intrinsic charge. Prewarming against cold within a regime; not the repricing of a pattern across forks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5338",
+      "relationship": "Closed unmerged. Access-list prewarming exact total from Glamsterdam against the cold premium it can save. One regime; not which patterns Berlin or Glamsterdam makes cheaper than Istanbul."
+    }
+  ],
+  "research_direction": "EthLib EVM access gas: EIP-2929 cold/warm and EIP-8038 repricing of one interaction pattern",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://raw.githubusercontent.com/ethereum/EthLib/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Evm/Gas/Prices.lean",
+        "title": "EthLib Execution.Evm.Gas.Prices (pinned EthLib@e01e5968)",
+        "relationship": "Defines callBaseCost, sloadCost, externalBaseCost, accountAccessCost and gasSchedule, the access prices whose cross-fork workload crossover is proved here.",
+        "priority_evidence": "Pinned Policy v7 libraries for this track; theorem is over the pinned declarations named in the claim, zero dependencies.",
+        "authors": [
+          "EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-2929",
+        "title": "EIP-2929: Gas cost increases for state access opcodes",
+        "relationship": "Berlin cold account access 2600, cold slot access 2100 and warm access 100, replacing the flat Istanbul prices in the bundle.",
+        "priority_evidence": "Normative EIP for the pinned Berlin access prices.",
+        "authors": [
+          "EIP-2929 authors"
+        ]
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8038",
+        "title": "EIP-8038: State-access gas cost update",
+        "relationship": "Glamsterdam cold account access 3000 and the extra warm access on external code reads, the exact 400a + 100e rise over Berlin.",
+        "priority_evidence": "Normative EIP for the pinned Glamsterdam access prices.",
+        "authors": [
+          "EIP-8038 authors"
+        ]
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-1884",
+        "title": "EIP-1884: Repricing for trie-size-dependent opcodes",
+        "relationship": "Istanbul flat prices in the bundle: SLOAD 800, with BALANCE and external reads at 700 from EIP-150.",
+        "priority_evidence": "Normative EIP for the pinned Istanbul slot price.",
+        "authors": [
+          "EIP-1884 authors"
+        ]
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-25 against research slugs (1263) and GitHub open/merged/closed PR search on this track (2929 cold warm access, sloadCost balanceCost, accountAccessCost, access repricing workload, externalBaseCost callBaseCost sloadCost); nearest neighbours distinguished in prior_art. Crossover coefficients verified arithmetically from the pinned price functions before formalizing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-access-workload-repricing-frontier-eip2929-eip8038-exact.json",
+    "reproduce": "Open-Mathematics-Check static preflight on the PR; hosted Lean verification (pinned Policy v7) after the signed claim. Locally core.lean (same source against a same-shape stub of the pinned Fork order, gasSchedule cold account field, accountAccessCost, callBaseCost, sloadCost and externalBaseCost) compiles Lean 4.36.0 --trust=0 exit 0 with no warnings, axioms propext/Classical.choice/Quot.sound, no sorry/native_decide/bv_decide. Intake probe: all five root leaf parts stay open under rfl/simp/simp_all/omega/decide/grind and simp_all/grind with the reachable definitions (fallen 0/5). pnp check static estimate in check.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb3B5B5c3fAE43c33eC1bc1AA1dc41669F4dF2905",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "Muse app",
+      "effort": "default"
+    },
+    "contributions": "Original Lean proof: fork equations for the fifteen pinned access prices in the bundle, the exact Berlin/Istanbul crossover identity and its strict locus, the exact Glamsterdam rise over Berlin with its equality locus, and the moved Glamsterdam/Istanbul crossover. Stub-checked Lean 4.36.0 --trust=0 exit 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "limitations": "Access prices only: a cold calls, s cold slot reads, x repeat calls, y repeat slot reads and e repeat external code reads, at the Istanbul, Berlin and Glamsterdam prices. No claim about value transfer or new-account charges, access-list prewarming, memory expansion, or state gas."
+}
