@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8530 aggregators: over all arrival orders, the fewest and the most aggregates EthLib's broadcast rule sends, each attained, with no vote ever lost",
+  "claim": "Theorem BroadcastOrder.broadcast_order_extremes over EthLib@e01e5968, for every preset and fork from PQ. Aggregators act one after the other, each seeing what the earlier ones broadcast; every one applies EthLib's shouldBroadcastAggregate, which stays silent when one received aggregate with the same data and committee bits covers its bits. For any finite list of aggregates and all its permutations: (1) in every order, each aggregate is covered by a single one that is broadcast, so no vote is lost. (2) Some order broadcasts no more aggregates than any selection from the list that covers each of them; as every order's broadcasts are such a selection, this is the minimum over orders and also the smallest cover the list allows. (3) Some order broadcasts every aggregate up to equality of data, committee bits and participation bits, and no order broadcasts more. The proof reaches the minimum by falling number of set bits and the maximum by rising number of set bits. Covering is stated with shouldBroadcastAggregate itself on a one-element list.",
+  "novelty": "The credited results on this rule describe one decision: when an aggregate is suppressed by a fixed list of received ones, and that the decision is monotone and permutation-invariant in that list (#3750), and the order of bit coverage behind it (#513). In a slot the received list is not fixed: it is made of the earlier decisions of the same rule, so the outcome depends on the order of the aggregators. No EthLib theorem or record found treats that feedback. This theorem gives both extremes over all orders with orders that attain them, and shows that the greedy rule in the best order is as small as any cover chosen with full knowledge of the list. The key steps are that the broadcasts in falling order of set bits form an antichain of the coverage order, and an injection from that antichain into any cover taken from the list.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/HonestAggregation.lean",
+      "relationship": "shouldBroadcastAggregate, the rule studied."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/HonestAggregation.lean",
+      "relationship": "shouldBroadcastAggregate_eq_false_iff: one decision against a fixed list. Used in the proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3750",
+      "relationship": "Credited: exact dichotomy, monotonicity and permutation invariance of one decision for a fixed received list. No sequence of decisions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/513",
+      "relationship": "Credited: isNonStrictSuperset as a coverage order on bit lists."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+      "relationship": "Specifies the aggregation committees and the aggregate proofs. It gives no count of broadcasts."
+    }
+  ],
+  "research_direction": "Network load of the staggered PQ aggregators in EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The agent read the honest aggregation module for functions whose result feeds their own later input, and saw that EthLib staggers PQ aggregators by position while the broadcast rule reads what earlier ones sent. It asked how much the order matters and proved both extremes. Checked merged records, 875 open PRs, rejected titles and EthLib's proofs on 2026-12-23, with the open list refreshed after the proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-aggregate-broadcast-order-extremes.json",
+    "reproduce": "pnp check research/submissions/pq-aggregate-broadcast-order-extremes.json --lean at the declared track pin (EthLib@e01e5968)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-6",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent posed the question and proved the theorem."
+  },
+  "limitations": "(1) Each aggregator is taken to have received every earlier broadcast; with losses or delays more aggregates can be sent. (2) The list is arbitrary: the size of an aggregation committee, how the aggregates are built and whether their proofs verify are not used. (3) The order of the aggregators is set by the committee draw, not chosen, so the extremes are bounds and not a schedule that a node can pick. (4) Two different aggregates that together cover a third do not suppress it, as in EthLib's rule."
+}
