@@ -1,0 +1,58 @@
+{
+  "attribution": {
+    "contributions": "Chose this family after credited/research-branch, bricks-layer and open/merged PR collision scans (rescanned 2026-12-25) avoiding the closed CALL/floorTokens/canonical PUSH/base58/encoding-codec faces; wrote the proof with definitional show expansions of the pinned EthLib@e01e5968 trie declarations (including encodeChildM, through which encodeInternalNodeM forwards at this pin), verified Lean --trust=0 in assembled form with axioms propext/Quot.sound and a generated-name scan, and packaged it for claim.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0xE45819947B9888B023696C915321B9370bc695e2"
+  },
+  "claim": "Lean 4.36 formalization for the pinned EthLib trie hash layer (EthLib.Execution.Trie.keyPathM, encodeInternalNodeM, prepareDataM). For lawful monads m n and any map F : m -> n preserving pure and bind, and every hash : ByteArray -> m Hash32: (1) F (keyPathM hash secured key) = keyPathM (F o hash) secured key; (2) F (encodeInternalNodeM hash node).run = (encodeInternalNodeM (F o hash) node).run; (3) F (prepareDataM hash data secured).run = (prepareDataM (F o hash) data secured).run. Root statement references only the pinned trie declarations (no candidate-defined defs or match in the statement).",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-trie-monad-transport-exact.json",
+    "kind": "formal",
+    "reproduce": "pnp check research/submissions/ethlib-trie-monad-transport-exact.json with the pinned pq-evm-blueprints config; artifact source compiles under Lean 4.36.0 --trust=0 with the listed EthLib imports, no sorry, axioms propext/Quot.sound."
+  },
+  "kind": "lemma",
+  "limitations": "The theorem characterizes transport of the pinned trie hash layer only. It does not assert root correctness, proof soundness, or anything about a concrete hash function; the map F is assumed to preserve pure and bind, and no claim is made for maps that do not.",
+  "novelty": "Upstream trie proofs and the credited trie records state plain-hash (Id) specializations: prepare-data empty-value/key-path-length frontier, node embedding threshold, root order-independence, hex-prefix codec. No upstream or credited statement gives monad naturality of the key-path/node-reference/data-preparation layer. Repo-scoped PR search 2026-12-25: keyPathM 1 closed unmerged #4972, prepareDataM 1 closed unmerged #5201, encodeInternalNodeM 1 merged #4069 (order-independence), encodeInternalNode 1 closed unmerged #2829, trie monad transport 0, open monad transport 0; research branch 1283 submissions/1243 artifacts contain 7 trie slugs, none a transport law. The three conjuncts share one hash argument, so the transport is a single cross-declaration frontier, not three split lemmas.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2829",
+      "relationship": "Closed embedding frontier of trie node references (reference size never 32); disclosed as the nearest neighbour on encodeInternalNodeM, it classifies sizes and does not state monad transport."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4972",
+      "relationship": "Closed trie-proof empty-leaf-value submission touching keyPathM; a proof-value statement, not the transport law proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4069",
+      "relationship": "Closed trie node composition order-independence frontier touching encodeInternalNodeM (patricialize depends only on the mapping); a composition/order statement, not monad transport of the hash layer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5201",
+      "relationship": "Closed state/storage trie binding bounds touching prepareDataM (query budgets); a budget statement, not the transport law proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib-trie-prepare-data-frontier.json",
+      "relationship": "Credited/merged prepare-data frontier on the research branch: plain prepareData empty-value error iff, key-path lengths 64 and 2n, first-match lookup and longest-path bounds. It characterizes the Id specialization; it does not state monad transport of prepareDataM, keyPathM or encodeInternalNodeM under a pure/bind-preserving map, which is proved here."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Collision rescans 2026-12-25: research branch tree 1283 submissions/1243 artifacts, trie slugs 7 (hexprefix-codec, node-embedding-threshold, prepare-data-frontier, proof-query-bound-range, root-order-independence, trie-split-point, range-check-fuel), keypath/preparedata/encodeinternal/monad-transport/transport slug hits 0; quoted repo:MuncleUscles/pq-evm-blueprints PR searches keyPathM 1 closed unmerged #4972, prepareDataM 1 closed unmerged #5201, encodeInternalNodeM 1 merged #4069, encodeInternalNode 1 closed unmerged #2829, trie monad transport 0, open monad transport 0, open trie 19 titles all other faces. Closed faces avoided: CALL/floorTokens/canonical PUSH/base58 digit/encoding-codec; RPC ratio credited #5516 is a different face. Declarations verified at track pin EthLib@e01e5968 (EthLib.Execution.Trie.Root keyPathM/encodeChildM/encodeInternalNodeM/prepareDataM/InternalNode; encodeInternalNodeM forwards through encodeChildM at this pin); proof uses definitional show expansions only, no unfold or simp expansion of upstream definitions, compiles --trust=0 in assembled verifier form against the pin Root module, axioms propext/Quot.sound, generated-name scan shows no congr_simp or upstream splitter outside the bundle namespace.",
+    "mode": "formalization",
+    "sources": [
+      {
+        "authors": [
+          "pinned upstream contributors"
+        ],
+        "priority_evidence": "Pinned upstream code predates this submission; the frontier proved here is original to this record.",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2829",
+        "relationship": "Closed embedding frontier of trie node references (reference size never 32); disclosed as the nearest neighbour on encodeInternalNodeM, it classifies sizes and does not state monad transport.",
+        "title": "Exact EthLib trie monad transport: key path, node reference and data preparation are monad-natural (formal)"
+      }
+    ]
+  },
+  "research_direction": "EthLib trie hash layer: exact monad-naturality frontier of keyPathM, encodeInternalNodeM and prepareDataM.",
+  "schema_version": 3,
+  "title": "Exact EthLib trie monad transport: key path, node reference and data preparation are monad-natural (formal)"
+}
