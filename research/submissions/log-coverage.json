@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exactly when one EthLib eth_getLogs response can answer a second filter",
+  "claim": "LogCoverage.getLogs_refilter_iff gives necessary and sufficient conditions for reusing one successful ChainView.getLogs response for another selector. Take any filters f and g. For every view and every common block scope b, if g at b succeeds with ls, then f at b succeeds with exactly ls filtered by f.selects on the underlying logs, iff all three conditions hold.\n\nEvery address taken by f is taken by g. The number of topic slots in g is at most the number in f. At every shared position, every topic taken by f is taken by g. At either level a missing list or an empty list accepts all values. A wildcard slot still consumes a position.\n\nThe equality retains order, multiplicity and all original LogInfo fields including transaction and log indices. It implies success of the narrower query without requiring readable receipts on every block or assuming the view is valid.",
+  "novelty": "The criterion removes all quantification over chains, receipts and whole logs from the test for reuse. One successful call only guarantees log objects for blocks its own selector touches. I prove that block selection is monotone and synchronize the two partial receipt scans by induction. A row read only by g contributes nothing once filtered by f, by receiptLogs_eq_ok and selectsIn_eq_true. Blocks skipped by g require no read at all.\n\nFor necessity I place any single log into a stored receipt and query its block by hash. If g misses the log the reply is empty without needing a transaction hash. Reuse and native completeness then force f to miss it. Thus the RPC property implies pointwise inclusion. Every allowed slot has a value, including empty lists. I can fill a suffix while varying its head, or fix an accepted head while testing the suffix. Induction isolates the length constraint and each position without assuming the lists contain distinct values or omit any particular value.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10250-L10281",
+      "relationship": "The log query returns ordered results. Empty address and topic lists take any value. A wildcard still needs a topic at its position."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Filter.lean#L56-L87",
+      "relationship": "Filter.selects tests one log. Filter.matchingLogs reads receipt objects only for blocks with a selected log. Both choices matter for query reuse."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Filter.lean#L316-L513",
+      "relationship": "I use ChainView.getLogs_eq_ok to extract only the rows actually read. The converse uses getLogs_complete_log to force selector inclusion on a one-receipt view."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/bindings/python/tests/rpc/test_chain.py#L851-L894",
+      "relationship": "These fixtures cover empty lists and positions with no restriction. The criterion handles all pairs of selectors and any lengths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1921",
+      "relationship": "RpcGetLogsExact.result classifies one call, including its address and topic requirements. I characterize exactly when the successful answer to one query can serve a second selector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4191",
+      "relationship": "RpcLogsCanonicalPrefix.result compares views with common blocks for a fixed selector. Here the view and scope are fixed in each comparison while the selectors vary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4731",
+      "relationship": "The ordered replay across successive filter polls studies changes of view for one installed filter. Here there is no change of view or polling state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5722",
+      "relationship": "The open range composition proof splits the numeric bounds of one query. This criterion keeps the scope common, including hash lookups, and allows both address and topic restrictions to change."
+    }
+  ],
+  "research_direction": "EthLib execution RPC. Characterize lossless reuse of ordered log results across address and topic selectors over the same blocks.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10250-L10281",
+        "title": "Log filter selection and ordered answers",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "The log query returns ordered results. Empty address and topic lists take any value. A wildcard still needs a topic at its position.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Filter.lean#L56-L87",
+        "title": "The two stages of log selection",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "Filter.selects tests one log. Filter.matchingLogs reads receipt objects only for blocks with a selected log. Both choices matter for query reuse.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Filter.lean#L316-L513",
+        "title": "Success and completeness of individual log queries",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "I use ChainView.getLogs_eq_ok to extract only the rows actually read. The converse uses getLogs_complete_log to force selector inclusion on a one-receipt view.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/bindings/python/tests/rpc/test_chain.py#L851-L894",
+        "title": "Whole-chain and wildcard log query tests",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "These fixtures cover empty lists and positions with no restriction. The criterion handles all pairs of selectors and any lengths.",
+        "priority_evidence": "EthLib source at e01e59681bcd8bafc31f57d379922995829e2a2c."
+      }
+    ],
+    "discovery_basis": "I checked the policy pin, SOUNDNESS.md, RPC code, proofs and binding tests, upstream pq and recent EthLib pull requests, open Blueprints titles, the verified catalog, pnp bricks for getLogs and the pnp snap interface of #4191. I compared the descriptions of #1921, #4731 and #5722. My search is limited to those sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/log-coverage.json",
+    "reproduce": "Run pnp check research/submissions/log-coverage.json --lean. Inspect LogCoverage.getLogs_refilter_iff and its lemmas topics_iff, restrict_rows, refilter and of_refilter."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I proved the two-query criterion, synchronized the two receipt scans, constructed the singleton view argument and established the coordinate characterization."
+  },
+  "limitations": "The equivalence concerns the typed ChainView.getLogs entry point on the pinned EthLib data types. Necessity ranges over all views, including synthetic one-receipt views. It does not assert necessity on consensus-valid histories alone. Both queries use the same view and block scope. The selectors may have arbitrary lengths at this layer. JSON decoding separately caps positions at four. A failed broader request supplies no data for this theorem. There is no claim about a changing head, the probability of cache hits or a particular client implementation."
+}
