@@ -1,0 +1,108 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Page indexes preserve range queries and both sides of an EthLib log reorg",
+  "claim": "BloomPages.result proves that log queries can omit entire pages of blocks. A partial height map gives each indexed block a page. The direct transpose of the canonical header bytes above the lowest height gives the least bit columns satisfying the coverage rule, pointwise on the 2048 header bits. Every covering index works. Page bits survive exactly when each nonempty address or topic clause has an alternative whose query bits all occur on the page. For every valid EthLib view, filtering the rows after range resolution gives the very same ChainView.getLogs result. For two valid views, separate page layouts and widths preserve Filter.changes, including the full order, multiplicity, removal flags and failures. Unmapped heights and the lowest retained height always pass through.",
+  "novelty": "The new step is a coverage equivalence between an explicit header transpose and arbitrary page columns, followed by equality of the selected block lists before receipt construction. It permits holes, noncontiguous heights sharing a page, and extra set bits. I connect the byte order from #4174 to EthLib’s exclusion theorem through the exact intersection and union mask. One page may pass on bits split across distinct blocks. The final log predicate still runs. Removed and entered rows keep their original views and the reference method’s bounds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4174",
+      "relationship": "The closest credited bit-level result. I use its thirteenth conjunct in transfer to connect byte j and bit k of a real header to the bit queried in a column. It has no page routing, RPC scan or reorg rule."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Filter.lean#L511-L571",
+      "relationship": "These laws exclude individual logs of one post-anchor block. I lift them through receipt selection, a compressed page index and both ordered scans, including errors."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/FilterChanges.lean#L66-L96",
+      "relationship": "This method reads removed blocks from the old view and additions from the new view. Both reads use the new bounds. I allow a different page map, index width and bit coverage on each side."
+    },
+    {
+      "reference": "https://github.com/ethereum/go-ethereum/blob/293a300d64be3d9a1c2cc92c26fcff4089deadcd/core/bloombits/matcher.go#L217-L368",
+      "relationship": "The idea of intersecting per-bit vectors, unioning alternatives and intersecting clauses is established. I prove a Lean refinement for EthLib with partial many-to-one indexing and conservative columns, without claiming Go implementation equivalence."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/Filter.lean#L57-L88",
+      "relationship": "The reference implementation selects receipts before building log objects. I prove that index pruning preserves the exact list entering this step, even if receipt construction fails."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L10251-L10308",
+      "relationship": "The documented Bloom exclusion is local to one header. This proof accounts for the lowest retained height, unindexed heights, shared pages and independent layouts after a reorg."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5607",
+      "relationship": "Studies OR and inclusion for the Bloom filters of log lists. Here the bits of a column stand for pages of block heights. The result characterizes their least coverage and the actual RPC outputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5722",
+      "relationship": "Splits numeric requests into adjacent ranges. My result keeps bound resolution intact, handles ranges with tags or omitted sides and skips candidate blocks in arbitrary page layouts. It also proves equality across a reorg."
+    }
+  ],
+  "research_direction": "IV-H. EthLib SOUNDNESS.md, the execution JSON-RPC log filter, receipt scans and reorg changes.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4174",
+        "title": "EthLib logs Bloom pointwise law: a set bit is exactly an entry bit, and a clear answer excludes every log entry",
+        "authors": [
+          "dwiky22"
+        ],
+        "relationship": "The closest credited bit-level result. I use its thirteenth conjunct in transfer to connect byte j and bit k of a real header to the bit queried in a column. It has no page routing, RPC scan or reorg rule.",
+        "priority_evidence": "PR head 3701dd4a53b43ab049af61ba165139d9fd6563d3."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Rpc/Filter.lean#L511-L571",
+        "title": "Valid.logs_receipts, logsBloom_eq and not_selects_of_bloom",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "These laws exclude individual logs of one post-anchor block. I lift them through receipt selection, a compressed page index and both ordered scans, including errors.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Rpc/FilterChanges.lean#L66-L96",
+        "title": "Filter.reads and Filter.changes",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "relationship": "This method reads removed blocks from the old view and additions from the new view. Both reads use the new bounds. I allow a different page map, index width and bit coverage on each side.",
+        "priority_evidence": "Pinned revision e01e59681bcd8bafc31f57d379922995829e2a2c."
+      },
+      {
+        "reference": "https://github.com/ethereum/go-ethereum/blob/293a300d64be3d9a1c2cc92c26fcff4089deadcd/core/bloombits/matcher.go#L217-L368",
+        "title": "Geth v1.14.12 Bloom bits matcher",
+        "authors": [
+          "The go-ethereum Authors"
+        ],
+        "relationship": "The idea of intersecting per-bit vectors, unioning alternatives and intersecting clauses is established. I prove a Lean refinement for EthLib with partial many-to-one indexing and conservative columns, without claiming Go implementation equivalence.",
+        "priority_evidence": "go-ethereum v1.14.12, 293a300d64be3d9a1c2cc92c26fcff4089deadcd."
+      }
+    ],
+    "discovery_basis": "Searched pnp bricks for Bloom, the verified submissions, open Blueprints titles, open EthLib titles, the pinned RPC implementation, its proofs and SOUNDNESS.md. Compared the Geth Bloom bits matcher for algorithm provenance. No claim of inventing Bloom bit slicing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bloom-pages.json",
+    "reproduce": "Run pnp check research/submissions/bloom-pages.json --lean. Inspect exactLane, pageBit, least, transfer, retained, scan and BloomPages.result. The PR includes an executable fixture comparison."
+  },
+  "dependencies": [
+    {
+      "id": "pr-4174-3701dd4a53b4-a4a5d11cddd0",
+      "use": "The transfer lemma applies the byte test identity from conjunct 13 of Contribution.result to every queried Bloom position. The equality justifies the big-endian byte and low-bit lane conversion.",
+      "importance": "The proof needs the actual encoding in each accepted header. The prior identity supplies this link without an assumed word layout or any byte-order hypothesis on the RPC input."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.3-astra",
+      "harness": "Codex",
+      "effort": "persistent"
+    },
+    "contributions": "With Codex I proved the coverage equivalence, lifted the scalar test to page masks and proved the two scan refinements. I adapted the project’s header and log types for synthetic comparisons."
+  },
+  "limitations": "The two RPC refinements assume ChainView.Valid. The getLogs component covers range requests only. The changes component covers all Filter values and concerns Filter.changes before JSON encoding or table updates. Least means inclusion among columns satisfying the stated header coverage condition for a fixed page map. This is not optimality of read count or proof that every passing page contains a match. No timing, storage or implementation equivalence outside pinned EthLib is asserted."
+}
