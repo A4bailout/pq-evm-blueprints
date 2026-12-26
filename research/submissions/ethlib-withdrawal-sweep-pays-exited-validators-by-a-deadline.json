@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The withdrawal sweep skips nobody: a validator that may withdraw is paid its whole balance within one eighth of the registry size in blocks",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibExitedStakeIsPaidInBoundedBlocks.result proves the following. Take a chain of accepted blocks at one fork, Electra or Fulu, in EthLib's beacon chain, with any execution engines, signature checks and empty slots between the blocks. Let a validator at the start have a withdrawal address, an exit epoch, and a withdrawable epoch that is not after the current one. Let `places` be a positive number of payload places that queued partial withdrawals can never take, at most the sweep limit; for the mainnet values 16, 8 and 16384 it can be 8. If the registry at the end of the chain has at most `places` times the number of blocks validators, then one of those blocks pays the validator its whole balance: the withdrawals in its payload for this validator add up to exactly the balance that the validator has when the block arrives. No other validator, queued partial withdrawal, slashing, deposit, request or choice of a proposer whose block is accepted can delay it beyond that.",
+  "novelty": "Earlier work describes one call: which withdrawals one state expects, how many places each part takes, and where the next sweep starts. A deadline does not follow from one call, because between two sweeps everything else in the chain runs. This theorem covers a whole chain of blocks. Three parts are new: a full payload still moves the sweep forward by at least the places that partial withdrawals cannot take, and it pays everyone it passes; nothing else in a block, a slot or an epoch moves the start of the sweep; and a validator that may withdraw stays so, since it can no longer be slashed and its credentials keep an address. A decreasing distance to the validator, which also counts growth of the registry and the wrap around its end, then gives the deadline.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2421",
+      "relationship": "Merged: the exact start of the next sweep after one call. This theorem follows the start through whole blocks, slots and epochs and bounds how long a validator waits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2955",
+      "relationship": "Open: the same start for the standalone function nextSweepStart. It is about one call."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4604",
+      "relationship": "Open: the counts of one expected withdrawals computation and the queues. It is about one call and gives no deadline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2064",
+      "relationship": "Closed: how many validators one sweep visits, with at least one place for the sweep. It has no payment of a given validator and no chain of blocks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4038",
+      "relationship": "Closed: the closed form of one sweep."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/716",
+      "relationship": "Merged: the normal form of one processWithdrawals call."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3051",
+      "relationship": "Merged: from Gloas, the order in which the queue of partial withdrawals is served. It is about another queue, not the sweep."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/WithdrawalAmounts.lean",
+      "relationship": "getExpectedWithdrawals_parts splits the expected withdrawals into the queue part and the sweep part. Used here."
+    }
+  ],
+  "research_direction": "Proves the liveness of EIP-4895 withdrawals: exited stake is always paid by a deadline.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for sweep, withdrawal sweep, nextWithdrawalValidatorIndex, nextSweepStart, fully withdrawable, MAX_VALIDATORS_PER_WITHDRAWALS_SWEEP, starvation, round robin and skips. The hits are about one call (2421, 2955, 4604, 4027, 2064, 4038, 716, 2750), the queue of partial withdrawals (3051) or other topics. None follows the sweep over several blocks or bounds the wait of a validator.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-4895",
+        "title": "EIP-4895: Beacon chain push withdrawals as operations",
+        "authors": [
+          "Alex Stokes",
+          "Danny Ryan"
+        ],
+        "relationship": "Defines the withdrawals that a payload carries and that the beacon chain pushes without a transaction."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for sweep, withdrawal sweep, nextWithdrawalValidatorIndex, nextSweepStart, fully withdrawable, MAX_VALIDATORS_PER_WITHDRAWALS_SWEEP, starvation, round robin and skips. The hits are about one call (2421, 2955, 4604, 4027, 2064, 4038, 716, 2750), the queue of partial withdrawals (3051) or other topics. None follows the sweep over several blocks or bounds the wait of a validator.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7251",
+        "title": "EIP-7251: Increase the MAX_EFFECTIVE_BALANCE",
+        "authors": [
+          "Mike Neuder",
+          "Francesco D'Amato",
+          "Aditya Asgaonkar",
+          "Justin Drake",
+          "Mikhail Kalinin",
+          "lightclient"
+        ],
+        "relationship": "Adds the queued partial withdrawals that share the payload with the sweep."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for sweep, withdrawal sweep, nextWithdrawalValidatorIndex, nextSweepStart, fully withdrawable, MAX_VALIDATORS_PER_WITHDRAWALS_SWEEP, starvation, round robin and skips. The hits are about one call (2421, 2955, 4604, 4027, 2064, 4038, 716, 2750), the queue of partial withdrawals (3051) or other topics. None follows the sweep over several blocks or bounds the wait of a validator.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Withdrawals.lean",
+        "title": "EthLib, the withdrawals in the beacon chain",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the sweep, its limits and its next start."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for sweep, withdrawal sweep, nextWithdrawalValidatorIndex, nextSweepStart, fully withdrawable, MAX_VALIDATORS_PER_WITHDRAWALS_SWEEP, starvation, round robin and skips. The hits are about one call (2421, 2955, 4604, 4027, 2064, 4038, 716, 2750), the queue of partial withdrawals (3051) or other topics. None follows the sweep over several blocks or bounds the wait of a validator."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-withdrawal-sweep-pays-exited-validators-by-a-deadline.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-withdrawal-sweep-pays-exited-validators-by-a-deadline.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Electra and Fulu only, and the whole chain is at one fork: from Gloas builders share the payload. The deadline counts accepted blocks, not time, so empty slots make it longer. It is a worst case; the usual wait is shorter because a payload with room moves the sweep by up to 16384 validators. The validator may withdraw at the start of the chain: how long the exit takes before that is not covered. The payment is stated as the withdrawals in the payload; the credit on the execution layer is not. It is about EthLib's definitions, not about a deployed client."
+}
