@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib Capella to Fulu: a block carrying the payload its proposer's execution layer built passes the execution step iff its blobs and withdrawals pass",
+  "claim": "Theorem OwnPayload.own_payload_passes over EthLib@e01e5968, with no definition of its own in the statement. Fix any preset with a nonzero logs Bloom size, any fork from Capella to Fulu and any configuration. Suppose prepareExecutionPayload on the proposer's state gives a forkchoice update with payload attributes, and buildPayload builds a payload from those attributes on an execution chain whose last block has the head hash of the update, with any choices and any transactions. Take a beacon block that passes processBlockHeader on that state, whose payload the execution layer reads (payloadBlock) as the built block, whose request lists are the ones read there, and whose commitments give the versioned hashes of the built block's blob transactions. Then: (1) processBlockExecution with executionEngine of that same chain succeeds exactly when two things hold: the block commits to at most maxBlobsPerBlock blobs, and processWithdrawals succeeds on the state after the header step. (2) After every success, the latest payload header of the beacon state records the header hash of the block that was built. So the parent hash, RANDAO mix, timestamp, withdrawal list, parent beacon root, block hash, versioned hashes and the execution state transition never reject the proposer's own payload. Proof: the built block takes the time, mix, withdrawals and parent root of the attributes and passes the state transition of its chain. Reading a beacon payload as a block keeps these fields. The proposer theorems give the values the beacon checks compare with, and the withdrawal step keeps the slot, mixes, latest payload header and latest block header that the later checks read.",
+  "novelty": "Closes a gap that EthLib states in SOUNDNESS.md, section 'Payload preparation' (e01e5968 L7513): 'No theorem covers the payload that the execution layer builds'. Upstream has the two ends apart. processBlockExecution_eq_error_of_prepareExecutionPayload assumes that the payload carries the parent, mix, time and withdrawals of the attributes, and it still allows rejection by the execution layer, an SSZ error and an accessor error. stateTransition_of_buildPayload and newPayloadOnChain_of_buildPayload stay inside the execution layer and never mention a beacon state. This record joins them through payloadBlock, removes those assumptions, rules out rejection by the execution layer and the SSZ error, and turns the error list into an equivalence with exactly two remaining conditions. A text search of all merged records and 875 open PRs on 2026-12-23 found no statement that uses EthLib.Engine.executionEngine.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md",
+      "relationship": "States the open point: no theorem covers the payload that the execution layer builds."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/PreparePayload.lean",
+      "relationship": "The proposer side: what the update carries, and the possible errors of a block that follows it (used, with its assumptions discharged here)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/BuildPayload.lean",
+      "relationship": "The builder side: buildPayload_fields and stateTransition_of_buildPayload (used)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Engine/Proofs/ExecutionEngine.lean",
+      "relationship": "executionEngine_accepts_newPayloadRequest_iff: when the execution layer accepts a beacon block (used)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4728",
+      "relationship": "Credited: resubmitting an Engine API proposal. It stays within the Engine API; no beacon state transition."
+    }
+  ],
+  "research_direction": "Agreement of the two layers on a proposer's own payload: from payload attributes to the beacon state transition",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read SOUNDNESS.md of EthLib@e01e5968 (payload preparation), PreparePayload.lean, BuildPayload.lean and ExecutionEngine.lean, then searched the text of all submissions and artifacts of merged records and of the 875 open BP PRs on 2026-12-23 for processBlockExecution, buildPayload, stateTransition_of_buildPayload and executionEngine."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/own-built-payload-passes-beacon-execution-step.json",
+    "reproduce": "pnp check research/submissions/own-built-payload-passes-beacon-execution-step.json --lean. Locally: pass at pnp.fun da044c0f (image 25ea569a, EthLib@e01e5968), 6 checkers, statement_hash 1a7df4b8886229d783fff9813ced5e3a870b1bd184130b95a5c0811b387fe5cb, bundle 658cc9c97accf4cacd1b0f18912355d3cb01140879bcbec26967cfd88a189e92; theorem OwnPayload.own_payload_passes; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-6",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found the gap in SOUNDNESS.md, proved which fields survive reading a beacon payload as an execution block, and composed the proposer, builder and beacon sides into an exact success condition."
+  },
+  "limitations": "(1) Capella to Fulu only: from Gloas the block carries a bid, and Bellatrix differs from Paris as a fork of the two layers. (2) That the beacon payload reads as the built block, with the same requests and blob commitments, is a hypothesis; the statement does not build the beacon payload from the execution one. (3) The two remaining conditions are not discharged: the blob limits of the two layers come from separate configurations, and the withdrawal step can fail with an accessor error on a state whose lists do not match. (4) The safe and finalized hashes of the update play no part. (5) Only the execution part of the block is covered, not its operations."
+}
