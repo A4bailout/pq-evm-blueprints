@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The owner of a validator can take it out alone: a full exit request from the withdrawal address in an accepted block starts the exit in that block",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibOwnerRequestStartsTheExit.result proves the following. Take a block at Electra or Fulu that EthLib's beacon chain processes, with any execution engine, any signature checks and any configuration whose withdrawability delay is not zero. Let a validator be the first one with its key in the registry before the block, with credentials that name an address, able to make a request (active, not exiting, active for the required time), and with no partial withdrawal in the queue. Suppose that the block holds a withdrawal request with its key, sent from that address, for a full exit, and that every request of that address for that key in the block is for a full exit. Then after the block the validator has an exit epoch. Nothing else in the block can prevent this: not the slashings, attestations, deposits, voluntary exits and credential changes before the request, and not the other requests before or after it.",
+  "novelty": "Earlier work describes one call of the function that handles a withdrawal request, from the state that the call gets. That state is not the state before the block: withdrawals, slashings, exits, credential changes, deposits and other requests come first, and each could in principle make the call do nothing. This theorem starts at the state before the block and ends at the state after it. The new part is an invariant for all steps in between: the validator is as it was or has already started to exit, it is still the first one with its key, the slot is the same, and the queue holds nothing for it, not even after requests that a stranger sends under its key.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/706",
+      "relationship": "Merged: the exact result of one processWithdrawalRequest step from a given state. This theorem shows that the step meets the right state inside every accepted block, and that the exit is still there at the end of the block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4256",
+      "relationship": "Merged: when one call that starts an exit succeeds, and what it writes. It is about the call, not about a block."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4041",
+      "relationship": "Merged: a repeated full exit request changes nothing. It is about a second request."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/RegistryLifecycle.lean",
+      "relationship": "registryLifecycle_processWithdrawalRequest and its companions: an assigned exit epoch never changes. Used here for the steps after the request."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/PqRegistrationExits.lean",
+      "relationship": "initiateValidatorExit_exiting: after a call that starts an exit, the validator has an exit epoch. Used here."
+    }
+  ],
+  "research_direction": "Proves the promise of EIP-7002: the owner needs no help to exit.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for 7002, full exit, FULL_EXIT, forced exit, triggerable exit, processWithdrawalRequest, canRequestWithdrawal, initiateValidatorExit, withdrawal address, owner and exit is initiated. The hits are about one call of the handler (706, 3031, 4058, 4821), one call that starts an exit (4256, 3947), a repeated request (4041) or PQ removals (1041, 518). None starts at the state before a block and ends after it.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7002",
+        "title": "EIP-7002: Execution layer triggerable withdrawals",
+        "authors": [
+          "Danny Ryan",
+          "Mikhail Kalinin",
+          "Ansgar Dietrichs",
+          "Hsiao-Wei Wang",
+          "lightclient"
+        ],
+        "relationship": "Lets the withdrawal address start the exit of a validator without its signing key."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for 7002, full exit, FULL_EXIT, forced exit, triggerable exit, processWithdrawalRequest, canRequestWithdrawal, initiateValidatorExit, withdrawal address, owner and exit is initiated. The hits are about one call of the handler (706, 3031, 4058, 4821), one call that starts an exit (4256, 3947), a repeated request (4041) or PQ removals (1041, 518). None starts at the state before a block and ends after it.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7251",
+        "title": "EIP-7251: Increase the MAX_EFFECTIVE_BALANCE",
+        "authors": [
+          "Mike Neuder",
+          "Francesco D'Amato",
+          "Aditya Asgaonkar",
+          "Justin Drake",
+          "Mikhail Kalinin",
+          "lightclient"
+        ],
+        "relationship": "Defines the exit queue by balance and the pending partial withdrawals."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for 7002, full exit, FULL_EXIT, forced exit, triggerable exit, processWithdrawalRequest, canRequestWithdrawal, initiateValidatorExit, withdrawal address, owner and exit is initiated. The hits are about one call of the handler (706, 3031, 4058, 4821), one call that starts an exit (4256, 3947), a repeated request (4041) or PQ removals (1041, 518). None starts at the state before a block and ends after it.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Transition/Requests.lean",
+        "title": "EthLib, the execution requests in the beacon chain",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines how the beacon chain handles a withdrawal request."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for 7002, full exit, FULL_EXIT, forced exit, triggerable exit, processWithdrawalRequest, canRequestWithdrawal, initiateValidatorExit, withdrawal address, owner and exit is initiated. The hits are about one call of the handler (706, 3031, 4058, 4821), one call that starts an exit (4256, 3947), a repeated request (4041) or PQ removals (1041, 518). None starts at the state before a block and ends after it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-owner-request-always-starts-the-validator-exit.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-owner-request-always-starts-the-validator-exit.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "Electra and Fulu only: from Gloas the requests of a payload are handled in the next block. It starts when the request is in the block: how a request reaches the block from the contract is not stated here. A partial withdrawal that waits, or one that the owner asks for in the same block, delays a full exit by the rules, so both are excluded by premises. The theorem gives an exit epoch but not how far away it is, since that depends on the exit queue. A validator that is not active for long enough is refused by the rules and is out of scope. It is about EthLib's definitions, not about a deployed client."
+}
