@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 realized state gas is bounded by settled execution gas after atomic rollback",
+  "claim": "For a frame transaction that passes the static check and uses the validated settlement anchor, every final receipt records at most the declared execution limit in execution gas and at most frameStateRatio times its recorded execution gas plus frameStateAllowance in state gas. The frameStateRatio is 8160, and the allowance is the pinned allowance for a new account and one approval. Consequently the settled state gas is at most frameStateRatio times the settled block execution gas less the intrinsic execution gas, plus the number of frames times frameStateAllowance. This holds for every successful pinned processFrameTransaction run, including skipped and unrolled atomic batches and later refills attributed to earlier receipts.",
+  "novelty": "The pinned FrameStateGas proof bounds state gas using each frame's declared execution limit, rather than the execution gas the receipt actually records. FrameGasBound relates settled execution gas to receipt sums but does not transport the actual state-gas/execution-gas inequality through the frame loop. We strengthen the per-message invariant to actual gas spent, account for the entry and default-delegation costs, and carry the realized receipt inequality through later refills, rollback checkpoints and skipped frames. The transaction-level result bounds state growth using the actual block-accounted execution dimension rather than the transaction's reservation, making it useful for reasoning about realized gas accounting and capacity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameStateGas.lean",
+      "relationship": "Pinned proof bounds state gas by declared execution gas limits. Its per-message invariant and proof skeleton are used to derive a strictly more specific realized receipt bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/FrameGasBound.lean",
+      "relationship": "Pinned receipt limit and settlement lemmas; the checkpoint induction skeleton is adapted with a new realized gas predicate instead of the declared bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/532",
+      "relationship": "Earlier exact receipt-based block gas accounting; here the new inequality relates the two actual gas dimensions across the frame loop."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2772",
+      "relationship": "Earlier applyRefunds classification; our theorem preserves a quantitative realized state-gas bound through this operation and atomic rollback."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8141",
+      "relationship": "Normative frame gas pools, exclusive state attribution, refills and settlement model."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8037",
+      "relationship": "Defines the two-dimensional gas schedule on which the pinned receipt accounting is based."
+    }
+  ],
+  "research_direction": "IV-H EIP-8141: actual receipt state gas versus realized execution gas and atomic rollback conformance",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions",
+        "title": "Pinned EthLib proof modules FrameStateGas and FrameGasBound",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "CC0-licensed upstream proof skeletons adapted and credited. Quantitative actual-gas inequality and loop preservation are the new work.",
+        "priority_evidence": "Official policy pin e01e59681bcd8bafc31f57d379922995829e2a2c; source license CC0-1.0."
+      }
+    ],
+    "discovery_basis": "The pinned per-message state-paid invariant explicitly charges the difference of execution gas, while its exported transaction bound forgets this difference and uses the whole declared frame budget instead."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-realized-state-gas-bound.json",
+    "reproduce": "Run pnp check research/submissions/eip8141-realized-state-gas-bound.json --lean under pinned Policy v7."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7DEDE15F9180b54bd3387cDf47be678d565f6BBd",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "DikaCream selected the conformance direction; AI assistance developed and formalized the realized gas bound, adapting the explicitly credited CC0 upstream proof skeletons."
+  },
+  "limitations": "This is a positive conformance inequality, not a bug or exploit claim. It assumes successful static validation, a matching settlement anchor and a successful pinned transaction execution. The result uses the pinned ratio and allowance rather than proving their global optimality, and does not cover future fork changes or independently prove a whole block's gas capacity."
+}
