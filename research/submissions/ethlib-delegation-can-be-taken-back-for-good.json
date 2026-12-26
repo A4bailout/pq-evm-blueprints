@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A wallet can always take back an EIP-7702 delegation: one transaction clears its code for good, even if that transaction fails",
+  "claim": "Over pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLibDelegationCanBeTakenBack.result proves the following. Take a block that EthLib accepts, at a fork from Paris on and before Glamsterdam, and any later blocks that it accepts at forks before Hegota. Let the block hold a transaction of an account that lists an authorization which the same account signed to the zero address, for this chain or every chain, with the nonce of the transaction plus one, which is below 2^64 - 1. Let every other authorization of the account in these blocks, whoever sends it, be one to the zero address or one with a lower nonce. Then after all the blocks the code hash of the account is that of the empty code, so it names no delegate, and its nonce is above that of the authorization. This holds whether the transaction succeeded or failed, whatever code the old delegate has and whatever the other transactions do.",
+  "novelty": "EthLib proves that one accepted authorization to the zero address clears a code before Glamsterdam. For a sender that signs its own authorization, it follows the account through one transaction only when that transaction fails. It has no theorem for the case of success, where the message can run any code, and none that follows the account further. This theorem starts from nothing but a block that was accepted. It derives from the check of the sender that the authorization must be taken, also when others are listed before it. It then shows that no message, creation, system call, withdrawal or request, and no older authorization that someone sends again, gives the account code in that block or any later one.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Authorization.lean",
+      "relationship": "codeHash_applyAuthorization_of_eq_null: one accepted authorization to the zero address leaves no code. One step, with the acceptance as a premise. delegate_eq_ok and applyAuthorization_cases are used here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Transactions/Replay.lean",
+      "relationship": "processTransaction_selfAuthorization_of_error: a sender with a single authorization of its own, in one transaction that fails. No success, no other authorizations and no later blocks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Proofs/Evm/Call/Fresh.lean",
+      "relationship": "createsFresh_processMessage: a message gives code only to fresh accounts. Used here for each message."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1912",
+      "relationship": "Merged: how a call resolves a delegation to the code that it runs. It is about reading a delegation and not about ending one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/448",
+      "relationship": "Merged: from Hegota an account can retire its ECDSA key for good. A different step of a later fork that ends the key, while this one ends the delegate and keeps the key."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4893",
+      "relationship": "Merged: an account without code that signs nothing loses no ether over a chain. The state reached here is where that result starts to apply."
+    }
+  ],
+  "research_direction": "Proves that the owner of a delegated account can return to a plain account and stay there.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for revoke, revocation, undelegate, remove delegation, clears the delegation, take back, zero address, delegation indicator, authorization nonce and EIP-7702, and the authorization theorems of EthLib. The hits are about the gate of one authorization (1422), the lookup of a delegate (1912), the format of an indicator (989), the preimage that is signed (3919) or a later fork (448). None states what an account is after it gives up a delegate.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-7702",
+        "title": "EIP-7702: Set Code for EOAs",
+        "authors": [
+          "Vitalik Buterin",
+          "Sam Wilson",
+          "Ansgar Dietrichs",
+          "lightclient"
+        ],
+        "relationship": "Says that an authorization to the zero address resets the code hash of the account, and that a failed transaction does not roll authorizations back."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for revoke, revocation, undelegate, remove delegation, clears the delegation, take back, zero address, delegation indicator, authorization nonce and EIP-7702, and the authorization theorems of EthLib. The hits are about the gate of one authorization (1422), the lookup of a delegate (1912), the format of an indicator (989), the preimage that is signed (3919) or a later fork (448). None states what an account is after it gives up a delegate.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Transactions/Authorization.lean",
+        "title": "EthLib, the authorizations of EIP-7702",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines applyAuthorization, the step that takes or skips one authorization."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-24 for revoke, revocation, undelegate, remove delegation, clears the delegation, take back, zero address, delegation indicator, authorization nonce and EIP-7702, and the authorization theorems of EthLib. The hits are about the gate of one authorization (1422), the lookup of a delegate (1912), the format of an indicator (989), the preimage that is signed (3919) or a later fork (448). None states what an account is after it gives up a delegate.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Execution/Blocks/Transition.lean",
+        "title": "EthLib, the state transition of the execution layer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "stateTransition, the function that the run of blocks repeats."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-24 for revoke, revocation, undelegate, remove delegation, clears the delegation, take back, zero address, delegation indicator, authorization nonce and EIP-7702, and the authorization theorems of EthLib. The hits are about the gate of one authorization (1422), the lookup of a delegate (1912), the format of an indicator (989), the preimage that is signed (3919) or a later fork (448). None states what an account is after it gives up a delegate."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-delegation-can-be-taken-back-for-good.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-delegation-can-be-taken-back-for-good.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The theorem is about the code of the account. It does not give back ether or tokens that the delegate moved before, nor allowances or storage that it left. The old delegate can delay the owner before the block, for example by raising the nonce, and the theorem starts only when the transaction is in a block. The block with the transaction must be before Glamsterdam, since from there an authorization can also stop for lack of gas; the later blocks may be of any fork before Hegota. If the owner signed another authorization with the same or a higher nonce to some contract and it is in the blocks, the premise fails. The theorem is about EthLib's definitions, not about a deployed client."
+}
