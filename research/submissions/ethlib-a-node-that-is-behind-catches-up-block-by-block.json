@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A mainnet node that starts fresh or falls behind catches up: it adds every block of a valid chain one after the other, never gets stuck, and ends with a head",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, NodeCatchesUp.result proves the following. A node at Electra or Fulu builds its store from an anchor (getForkchoiceStore), sets its clock to the present, and is given a chain of n blocks that the state transition accepts one after the other. It handles each block with onBlock and then hands the attestations inside the block to onAttestation, where a vote that is refused is skipped. The theorem shows that onBlock accepts all n blocks in turn. At the end the store holds every block and the state after the last one, it holds the state of its justified checkpoint, and getHead gives a head. The state of the justified checkpoint is not a premise: it is proved after every block from the votes inside the blocks. The main premise on the votes is on a group of validators whose complement is below two thirds of the active stake: those of its votes that the blocks carry name blocks of this chain. EIP-8560 pauses attester slashings from an epoch of the configuration, and EthLib now refuses a block that breaks the pause. The theorem takes that each block of the chain follows this pause.",
+  "novelty": "SOUNDNESS.md says at lines 13710 to 13714 that the state of the justified checkpoint stays a hypothesis of the results on the fork choice answer, that the handlers store such a state only for the anchor and when an attestation targets the checkpoint, and that a block can move the justified checkpoint to one whose state no handler stored. A merged submission (6088) shows that a node in this position can never import a block again. The new result is the other side: when the node also runs the votes inside the blocks, as the rules ask, this position never arises along a valid chain. The proof is an induction over the chain. Whenever the justified epoch is after the anchor, at least two thirds of the stake voted for the checkpoint in blocks that the store holds, so one vote is of the group; that vote was accepted when its block was replayed, even though its slot is long past, and accepting it stored the state. For this the proof shows that a vote of the group inside a block always passes onAttestation: its committee and its signature, checked by the block on the state of that chain, are the same on the state of the target checkpoint. With the state in hand each check of validateOnBlock is proved, among them that the block descends from the finalized checkpoint, and the rest of the handler finishes. The library has no theorem that the handler accepts a sequence of blocks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6088",
+      "relationship": "Merged, by the same author: a store that lacks the state of its justified checkpoint can never import another block. It describes the failure. The theorem here shows that a node that replays a valid chain with its votes never comes to that position."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6478",
+      "relationship": "Open, by the same author: one block that passes the checks is always added, when the store holds the state of its justified checkpoint. That state and the passing of the checks are premises there; here both are proved, for every block of a chain in turn. The proof reuses its lemmas on the last steps of the handler."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6412",
+      "relationship": "Open, by the same author: a node from a recent checkpoint has the same finalized block and head as a node that ran all along, if it has fetched the same blocks. It takes a store with the blocks as given; the theorem here shows that a node can build such a store."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4007",
+      "relationship": "Merged: describes exactly what the head and the fork choice answers give when the store lacks the state of the justified checkpoint. It does not say when the state is there, which is what is proved here along a chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6447",
+      "relationship": "Open, by the same author: a validator on duty gets a vote out that its own node accepts in the slot of the vote. Here the votes are old, come inside blocks, and are checked by the node that replays the chain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6421",
+      "relationship": "Open, by the same author: a node that took an invalid block ends like one that never took it. It compares two stores and does not show that a store accepts the blocks of a chain."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/JustifiedVotes.lean",
+      "relationship": "Shows that the justification of a checkpoint is counted in the state of a held block or a child of it. It is used here to find a vote of the group for the justified checkpoint in a held block; it says nothing about the stored checkpoint states."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/BeaconApi/DebugReachable.lean",
+      "relationship": "Shows that the fork choice answer exists on a store built by the handlers, with the state of the justified checkpoint as a hypothesis. The theorem here proves this hypothesis along a valid chain."
+    }
+  ],
+  "research_direction": "Liveness of block import: a node replays a whole valid chain without getting stuck",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for catch up, falls behind, initial sync, checkpoint sync, replay, backfill, justified checkpoint state, stuck, every block of, onBlock and blockVotes, and the titles of the 100 newest ones for sync, replay, justified, stuck and block; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md",
+        "title": "EthLib, soundness notes",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 11934 to 11938 state the gap: the state of the justified checkpoint is a hypothesis, and a block can move the checkpoint to one whose state no handler stored."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for catch up, falls behind, initial sync, checkpoint sync, replay, backfill, justified checkpoint state, stuck, every block of, onBlock and blockVotes, and the titles of the 100 newest ones for sync, replay, justified, stuck and block; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, the handlers of the fork choice",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines onTick, onBlock and onAttestation, the functions that the node runs in the theorem."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for catch up, falls behind, initial sync, checkpoint sync, replay, backfill, justified checkpoint state, stuck, every block of, onBlock and blockVotes, and the titles of the 100 newest ones for sync, replay, justified, stuck and block; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/JustifiedVotes.lean",
+        "title": "EthLib, the votes behind a justified checkpoint",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Source of the fact that the justification of a checkpoint is counted from votes in held blocks."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28 for catch up, falls behind, initial sync, checkpoint sync, replay, backfill, justified checkpoint state, stuck, every block of, onBlock and blockVotes, and the titles of the 100 newest ones for sync, replay, justified, stuck and block; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-a-node-that-is-behind-catches-up-block-by-block.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-a-node-that-is-behind-catches-up-block-by-block.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The preset and the configuration are those of mainnet, the signature checks are the BLS ones, and the whole replay is within Electra or Fulu; Gloas and later forks, and a change of fork during the replay, are not covered. The clock of the node is set once and stands still during the replay, the blocks form one chain with no other branches, and no votes come from the network. The anchor is the first block of an epoch, its state satisfies the conditions of ChainHolds and is at most 6500 epochs before the present, and the slot that decides the present shuffling is not before the anchor. As premises: the data of each block is available, the blocks are within the mainnet size limits, the roots of the blocks are distinct and none is the parent root of the anchor, no state root is zero, and from each state of the chain the empty slots up to the present can be processed, with signers and random draws found and the limits on the length of the chain. A group of validators is taken such that the voters outside it have less than two thirds of the active balance in each state of the chain and after empty slots; its votes for epochs after the anchor, as far as the blocks carry them, have the target of this chain and a head on this chain that is the target or in the target epoch or later. That honest validators vote this way is a premise, and votes by group members for another branch are not covered. Votes that onAttestation refuses are skipped, as the store is then unchanged. Part of the source is shared with the submissions 6447 and 6478 of the same author, which are still open. Each block is taken to follow the pause of attester slashings of EIP-8560 (attesterSlashingsAllowed)."
+}
