@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "After Gloas a node never gets stuck on a valid block: it always adds the block and records the payload committee votes it carries",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, GloasNodeKeepsBlock.result proves the following. From Gloas the block handler onBlock has more to do after its checks (validateOnBlock): besides the head, the proposer boost, the dependent roots, the early count of votes and the checkpoints, it records the votes of the payload timeliness committee that the block carries. For each signer it reads the committee from the state of the parent, looks up the seat of the signer and writes to two vote lists, and each of these reads has an error of its own. SOUNDNESS.md says at lines 7496 to 7497 that BlocksAdmitted assumes that a block passing validateOnBlock also passes the rest of onBlock, and that the success of these computations remains unproved. This theorem proves it on one store at Gloas with the mainnet preset and configuration, with real signature checks. First, for every new block that passes the checks, under numeric limits, onBlock succeeds. Second, the store has a head, and a block that its proposer computes on this head for the current slot, with the state root of computeNewStateRoot, a signature that verifies, an accepted payload of the parent and available data, passes the checks of the same store. The first part then applies to it. EIP-8560 pauses attester slashings from an epoch of the configuration, and EthLib now refuses a block that breaks the pause. For the block of the proposer, the theorem takes that it follows this pause.",
+  "novelty": "The new core is that recording the payload votes of a block can never fail once the state transition accepted the block, with no other node as a witness. The transition checks a vote against the committee in the state of the new block, while the handler reads the committee again in the state of the parent, which can be epochs older. The proof carries the committee back along the chain steps from the new block to its parent, so that each signer that the block counted has a seat where the handler looks for it. It shows that both vote lists of the parent exist with the right length, and that a vote for a slot without a block changes nothing. The other steps need Gloas versions as well: the head is taken over payload statuses, and the walk to the dependent slot goes through the status that the new block gives to its parent. The count of the votes in the middle of an epoch follows the argument of our result for Electra and Fulu.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6478",
+      "relationship": "Open, by the same author: the same promise at Electra and Fulu, where a block carries no payload votes and the head has no payload status. The count of votes in the middle of an epoch is shared; the payload votes, the head and the walks at Gloas are new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6367",
+      "relationship": "Open, by the same author: from Gloas through PQ, honest nodes admit each other's delayed blocks, payload votes included. It takes the success of each step, also of the payload votes, from an honest node that already added the block. Here no node has added it before."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6073",
+      "relationship": "Merged, by the same author: the transfer between honest nodes before Gloas. It also starts from a node that already added the block and does not cover Gloas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6448",
+      "relationship": "Open, by the same author: at Gloas attesters and payload committee members can always vote and their node takes the vote. It concerns messages from the network and not the votes inside a block or the block handler."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6088",
+      "relationship": "Merged, by the same author: a node that lacks the state of its justified checkpoint cannot add a block. That is a failure case; here the state is a premise and the success is proved."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/PtcKept.lean",
+      "relationship": "Shows that chain steps keep the payload timeliness committee of a slot. It is the lemma that carries the committee back to the parent here; the fork choice does not appear there."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/HonestProposalHead.lean",
+      "relationship": "ProposalAt.onBlock_ok_of_synchronous takes as a hypothesis that the handler finishes the block once its checks pass. The first part of this theorem proves such a step on one store."
+    }
+  ],
+  "research_direction": "The success of the Gloas block handler after its checks, with the payload votes of the block",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for onBlock Gloas, recordBlockPtcVotes, notifyPtcMessages, payload votes recorded, handler finishes, ptc votes block and BlocksAdmitted; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, the network model (L7381, L7496-7497) and honest proposals (L7516, L7561-7562)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L7496-7497 state that BlocksAdmitted assumes the rest of onBlock and that the success of its computations remains unproved; L7516 and L7561-7562 state the same assumption for the block of an honest proposer."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for onBlock Gloas, recordBlockPtcVotes, notifyPtcMessages, payload votes recorded, handler finishes, ptc votes block and BlocksAdmitted; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, the handlers of the fork choice store",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines validateOnBlock and onBlock, the two functions that the theorem relates."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for onBlock Gloas, recordBlockPtcVotes, notifyPtcMessages, payload votes recorded, handler finishes, ptc votes block and BlocksAdmitted; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/HonestProposer.lean",
+        "title": "EthLib, the duties of an honest proposer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines computeNewStateRoot, which gives the state root of the proposed block in the second part."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-28 for onBlock Gloas, recordBlockPtcVotes, notifyPtcMessages, payload votes recorded, handler finishes, ptc votes block and BlocksAdmitted; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/PayloadTimeliness.lean",
+        "title": "EthLib, the payload timeliness committee",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the committee, its window and the indexed form of a payload vote, which both the transition and the handler read."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-28 for onBlock Gloas, recordBlockPtcVotes, notifyPtcMessages, payload votes recorded, handler finishes, ptc votes block and BlocksAdmitted; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gloas-node-always-adds-a-block-with-its-payload-votes.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-gloas-node-always-adds-a-block-with-its-payload-votes.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is Gloas on the mainnet preset and configuration, and no upgrade is crossed; the anchor state is a Gloas state. The facts of the chain at the anchor state, the origin of its target flags, the limits and the allowance of the blocks including the new one, the signers within the active balance, the end of the random draws, the sizes of the lists of the states on empty slots, the held justified state, the place of each active equivocator in it and the horizon of 6500 epochs are hypotheses, as in the totality theorems. The anchor block starts an epoch, is at the slot of its state, has a parent that is not held, and is at or before the dependent slot of the current epoch; so a store that started from a very recent anchor is not covered. The active balance after the block is more than one and a half increments. In the second part the anchor is before the current slot, the filtered block tree is not empty, the finalized epoch is not the genesis epoch, computeNewStateRoot succeeds, the signature verifies, the check of the parent's payload passes and the data is available; all of these are hypotheses. The statement is about one store: it does not restate BlocksAdmitted for a whole execution, and delivery to other nodes is not part of it. The block of the proposer is taken to follow the pause of attester slashings of EIP-8560 (attesterSlashingsAllowed)."
+}
