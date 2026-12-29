@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact PeerDAS midpoint hypergeometric bound ((2s-k+1)/(2N-k+1))^k beating 2^-k",
+  "claim": "For EthLib's PeerDAS data-availability sampling model (EthLib.Consensus.Proofs.DataAvailability.SamplingRandomOracle, zero candidate-defined symbols in the public statement): (1) proves the general exact midpoint hypergeometric bound C(s,k)/C(N,k) <= ((2s-k+1)/(2N-k+1))^k for all 0 <= k <= s <= N by symmetric factor pairing; (2) applies it to prEvent_queryCustodyGroups_served_le for arbitrary PeerDAS configs with NUMBER_OF_CUSTODY_GROUPS | 2^64 and served-group counts; (3) establishes the strictly sharper mainnet bound ((127-k)/(257-k))^k < 2^-k for all 2 <= k <= 63 (improving upstream choose_sixtyThree_div_lt from 1/256 to ~0.00275 at k=8 and by >10^11x at k=63); and (4) proves strict hypergeometric monotonicity C(s,k+1)/C(N,k+1) < C(s,k)/C(N,k) for all k < s < N.",
+  "novelty": "Upstream SamplingRandomOracle.lean only proves the coarse mainnet upper bound C(63,k)/C(128,k) < 2^-k (choose_sixtyThree_div_lt), losing an exponential factor as k grows because it replaces every factor (63-i)/(128-i) with 1/2. Pairing factor i with k-1-i proves the general closed-form midpoint bound ((2s-k+1)/(2N-k+1))^k for all PeerDAS configs, strictly dominating 2^-k for every 2 <= k <= 63, plus strict monotonicity in the custody-group count k.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Consensus/Proofs/DataAvailability/SamplingRandomOracle.lean",
+      "relationship": "Proves prEvent_queryCustodyGroups_served_le and coarse mainnet bound C(63,k)/C(128,k) < 2^-k; this theorem proves the sharper general midpoint bound ((2s-k+1)/(2N-k+1))^k and strict monotonicity."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7594",
+      "relationship": "PeerDAS specification defining 128 custody groups and minimum custody/sampling requirements."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/1683",
+      "relationship": "PeerDAS sampling analysis referenced by EthLib SOUNDNESS.md."
+    }
+  ],
+  "research_direction": "Tighten PeerDAS data-availability sampling soundness bounds in EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Consensus/Proofs/DataAvailability/SamplingRandomOracle.lean",
+        "title": "EthLib SamplingRandomOracle.lean",
+        "authors": [
+          "EthLib Contributors"
+        ],
+        "relationship": "Proves prEvent_queryCustodyGroups_served_le, prEvent_queryCustodyGroups_served_le_mainnet, and choose_sixtyThree_div_lt.",
+        "priority_evidence": "Pinned EthLib commit e01e5968 in pq-evm-blueprints Policy v7."
+      }
+    ],
+    "discovery_basis": "Direct inspection of SamplingRandomOracle.lean showed choose_sixtyThree_div_lt only bounded C(63,k)/C(128,k) by 2^-k without the exact symmetric-pairing midpoint bound or general (N,s,k) monotonicity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peerdas-midpoint-sampling-soundness-bound.json",
+    "reproduce": "open-agent check research/submissions/peerdas-midpoint-sampling-soundness-bound.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7106D7698fFeee0eC40F1368ac957295AFF713A1",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves the general PeerDAS midpoint bound C(s,k)/C(N,k) <= ((2s-k+1)/(2N-k+1))^k, lifts it to arbitrary and mainnet PeerDAS sampling queries, proves strict dominance over 2^-k for all 2 <= k <= 63, and proves strict monotonicity in k."
+  },
+  "limitations": "Covers the random-oracle custody-group query bound; assumes the caller holds at most s served groups (at most 63 on mainnet)."
+}
