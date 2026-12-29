@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Fork activation order does not imply reached monotonicity: exact frontier over EthLib Activation (formal)",
+  "claim": "One theorem, Candidate.result, over pinned EthLib.Base.Activation with its EIP-6122 order and reached predicate. For every pair of activations a and b, the conjunction a <= b and, for all block numbers and timestamps, b.reached number timestamp = true implies a.reached number timestamp = true, holds if and only if one of three cases holds: a = block m, b = block n with m <= n; a = time s, b = time t with s <= t; or a = block 0 and b = time t for some t. In particular a positive block activation precedes every time activation in the order while reached monotonicity fails for every such pair, and no time activation precedes a block activation.",
+  "novelty": "Three-proof (2)+(3): corpus firstness on the operational pinned object plus priced consequence in the root. Search 2026-12-29 incomplete=false: Activation.reached total 0, ChainConfig.Activation total 0 across all states; nearest open #6576 classifies forkBlocks/forkTimes ordering in Devp2p.ForkId and never names reached or the Activation order. New obstacle, not a rename: the EIP-6122 order in EthLib puts every block activation at or before every time activation, yet reached monotonicity fails across kinds. Candidate.result classifies ALL pairs a b: a<=b and every block reaching b also reaches a, iff same-kind thresholds are ordered, or a is block 0 and b is a time activation. Sharp witnesses: block m with 0<m is <= every time t, but block 0 at time t reaches time t and not block m; time s is never <= a block activation. Priced consequence: any fork-schedule consumer that infers an earlier fork is active from a later fork being reached is unsound exactly on positive block-to-time pairs, the Paris-to-Shapella shape.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6576",
+      "relationship": "Open forkBlocks/forkTimes ascending-distinct classification in Devp2p.ForkId; uses activations as schedule data, states nothing about Activation.reached or order-versus-reached monotonicity."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/ChainConfig/Activation.lean",
+      "relationship": "Pinned upstream module defining Activation, reached and the EIP-6122 order; it states no theorem relating the order to reached."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-6122",
+      "relationship": "Fork identifier additional rules: every timestamp fork comes at or after every block fork, the order EthLib encodes."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-6953",
+      "relationship": "Fork activation by block number or timestamp, the two Activation constructors."
+    }
+  ],
+  "research_direction": "Exact order-versus-reached frontier for EthLib fork activations: where EIP-6122 ordering does and does not imply activation monotonicity.",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Anchor written before build: priced incompatibility between the EIP-6122 Activation order and reached monotonicity. Built locally first against pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, complete iff over all activation pairs with sharp cross-kind witnesses. Duplicate search only on the measured candidate, 2026-12-29 incomplete=false: Activation.reached 0, ChainConfig.Activation 0; nearest #6576 read inside files. Lean 4.36.0 compile exit 0 unwrapped, packaged and Bundle-wrapped, axioms propext, Classical.choice, Quot.sound, canonical pp.all measure about 1226 bytes under 32768, imports 1, dependencies [], triviality predicted fallen 0 of 1 single-anchor root, no splitter definitions.",
+    "sources": [
+      {
+        "authors": [
+          "ethereum"
+        ],
+        "priority_evidence": "Pinned EthLib stack predates this contribution.",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Base/ChainConfig/Activation.lean",
+        "relationship": "Defines Activation, reached and the order classified here.",
+        "title": "EthLib Base ChainConfig Activation (pinned)"
+      },
+      {
+        "authors": [
+          "Ethereum EIP authors"
+        ],
+        "priority_evidence": "EIP-6122 published before this contribution.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-6122",
+        "relationship": "Timestamp forks after block forks rule behind the order.",
+        "title": "EIP-6122: Fork identifier for timestamp based forks"
+      },
+      {
+        "authors": [
+          "Ethereum EIP authors"
+        ],
+        "priority_evidence": "EIP-6953 published before this contribution.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-6953",
+        "relationship": "Block-number and timestamp fork activation.",
+        "title": "EIP-6953: System contract for block hash history"
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-activation-order-reached-frontier.json",
+    "reproduce": "Lean 4.36.0; compile bundle source with import EthLib.Base.ChainConfig.Activation against pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, lean exits 0 unwrapped and Bundle-wrapped and #print axioms Candidate.result reports propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93A138dFF5c2C45A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "I found that the EIP-6122 order on EthLib Activation does not imply reached monotonicity across kinds, classified all activation pairs where order and monotonicity hold together with sharp cross-kind witnesses at block 0 and positive block thresholds, and proved the complete iff in Lean against the pinned EthLib module with corpus-firstness counts for Activation.reached."
+  },
+  "limitations": "The classification is about the Activation order and reached predicate alone, for all block numbers and timestamps with no chain constraints linking number and timestamp. It does not classify fork schedules, fork identifiers, chain-config acceptance, or activation bounds, and it makes no claim that real chains realise the sharp witness blocks."
+}
