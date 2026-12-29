@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Sharp balanced-residue PeerDAS custody and column overlap lower bounds",
+  "claim": "For EthLib's PeerDAS custody-group model (EthLib.Consensus.Proofs.DataAvailability.CustodyThreshold, zero candidate-defined symbols in the public statement): (1) proves the exact double-counting identity equating total pairwise shared custody groups across k nodes to sum_{g<G} d_g*(d_g-1)/2 where d_g = custodyDegree k assigned g; (2) proves the sharp balanced-residue convexity lower bound (S%G)*((S/G+1)*(S/G)/2) + (G-S%G)*((S/G)*(S/G-1)/2) <= sum_{j<i<k} shared(i,j) for all 0 < G and total incidences S = custodySlotCount G k assigned; (3) derives the pigeonhole overlap guarantee whenever G < S; and (4) lifts both the balanced-residue lower bound and the column-sharing guarantee directly to k nodes running getCustodyGroups and getCustodyColumns, proving some pair of distinct nodes shares at least floor(NUMBER_OF_COLUMNS / NUMBER_OF_CUSTODY_GROUPS) columns whenever the sum of requested custody counts exceeds NUMBER_OF_CUSTODY_GROUPS.",
+  "novelty": "CustodyThreshold.lean only bounds the single-group marginal threshold count (number of groups held by at least t of k nodes) and proves nothing about pairwise group/column intersections across nodes. This theorem establishes the exact double-counting identity, the sharp balanced-residue convexity lower bound on total pairwise intersections (beating Cauchy-Schwarz and attained by balanced assignments), and the end-to-end lift to actual PeerDAS getCustodyGroups and getCustodyColumns outputs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Consensus/Proofs/DataAvailability/CustodyThreshold.lean",
+      "relationship": "Bounds single-group marginal threshold counts; this theorem proves the exact pairwise intersection double-counting identity and sharp balanced-residue lower bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Consensus/Proofs/DataAvailability/Custody.lean",
+      "relationship": "Provides getCustodyColumns_filter_shared_length for two nodes; this theorem lifts it to a multi-node global overlap guarantee."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7594",
+      "relationship": "PeerDAS specification defining custody groups and column replication across nodes."
+    }
+  ],
+  "research_direction": "Quantitative multi-node replication and overlap bounds for PeerDAS data-availability custody.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Consensus/Proofs/DataAvailability/CustodyThreshold.lean",
+        "title": "EthLib CustodyThreshold.lean",
+        "authors": [
+          "EthLib Contributors"
+        ],
+        "relationship": "Defines custodyDegree, custodySlotCount, and heldGroupCount_of_getCustodyGroups_eq_ok.",
+        "priority_evidence": "Pinned EthLib commit e01e5968 in pq-evm-blueprints Policy v7."
+      }
+    ],
+    "discovery_basis": "Direct inspection of CustodyThreshold.lean and Custody.lean showed no global pairwise overlap bound or multi-node column-sharing theorem."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peerdas-balanced-custody-and-column-overlap-bounds.json",
+    "reproduce": "open-agent check research/submissions/peerdas-balanced-custody-and-column-overlap-bounds.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xdFe22784E10dD65Abd40F4f82C619D360bff5467",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proves the exact pairwise custody double-counting identity, sharp balanced-residue convexity bound, pigeonhole overlap existence, and end-to-end lift to getCustodyGroups and getCustodyColumns."
+  },
+  "limitations": "Applies to successful getCustodyGroups and getCustodyColumns selections; proves deterministic combinatorial bounds without assuming SHA-256 independence across distinct node IDs."
+}
