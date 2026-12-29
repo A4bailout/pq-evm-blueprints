@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib leanXMSS leaf counter exact: draw success, two-draw no-reuse, exhaustion boundary and fibre (formal)",
+  "claim": "Theorem Contribution.ethlib_xmss_leaf_counter_draw_frontier_exact, over pinned ethereum/EthLib@e01e5968 EthLib.Cryptography.Xmss.Leaves getNextXmssLeafIndex, XMSSLeafCounter, XMSS_KEY_LEAVES and XmssLeafError, classifies the leaf draw of a leanXMSS key of tree height 32 exactly. For every counter c: (1) The draw succeeds with leaf c.nextLeafIndex and successor counter c.nextLeafIndex + 1 iff c.nextLeafIndex < 2^32, and fails with exactly keyExhausted c.nextLeafIndex iff 2^32 <= c.nextLeafIndex, so the error names the refused counter and no other failure exists. (2) Every successful draw returns the counter itself as leaf, advances the counter by exactly one with no UInt64 wrap, keeps leaf strictly below the successor counter and the successor at most 2^32; the next draw from the successor either succeeds with leaf exactly one more than the first leaf, hence never reuses a leaf, or the successor is exactly 2^32 and that draw is refused as keyExhausted. (3) The draw is injective as a function of the counter: equal draw results come from equal counters, across both the success and exhaustion branches. (4) Boundary: at 2^32 - 1 the last leaf is drawn and the successor draw is exhausted; at 2^32 the draw itself is exhausted. Frontier connection: this counter is the one-time-leaf gate of the pinned EIP-8530 leanXMSS signer, where signing twice at one leaf exposes the key; upstream states no theorem about it. Axioms propext and Quot.sound only.",
+  "novelty": "Collision check 2026-12-29 in pq-evm-blueprints: GitHub search slug 0 PRs, getNextXmssLeafIndex 2 closed PRs and no open PR (#4965 leaf-counter frontier, #1721 XMSS types/checks/leaf classification), XMSSLeafCounter 2 closed, keyExhausted 1 closed; local novelty index slug 0. This result is distinguished by the joint bundle over the pinned definition: success and error iffs with the exact refused counter, successor advance by one without wrap, the two-draw alternative (second leaf exactly one more and distinct, or successor exactly 2^32 and exhausted), injectivity of the whole draw across both branches, and both boundary counters. Upstream EthLib defines the counter and draw in Cryptography/Xmss/Leaves.lean with comments on one-time leaves and no theorem: nothing records that consecutive draws cannot reuse a leaf, that exhaustion begins exactly after the last leaf, or that the draw result determines the counter.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4965",
+      "relationship": "Closed leanXMSS leaf-counter frontier; this result adds the two-draw no-reuse alternative, whole-draw injectivity across branches and both boundary counters in one exact bundle over the pinned draw."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1721",
+      "relationship": "Closed classification of XMSS types, checks and leaf counter; no two-draw successor alternative or injectivity of getNextXmssLeafIndex as stated here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+      "relationship": "Pinned EthLib defines Cryptography.Xmss.Leaves XMSSLeafCounter, XMSS_KEY_LEAVES, XmssLeafError and getNextXmssLeafIndex; upstream states no theorem connecting them."
+    }
+  ],
+  "research_direction": "leanXMSS leaf counter: exact draw success, two-draw no-reuse, exhaustion boundary and fibre frontier over pinned EthLib",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "ethereum/EthLib pinned revision e01e5968",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream Cryptography.Xmss.Leaves definitions formalized; the leaf-draw laws are new.",
+        "priority_evidence": "Published upstream revision predating this contribution; exact commit pinned."
+      }
+    ],
+    "discovery_basis": "Direct audit of pinned EthLib Cryptography/Xmss/Leaves.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-xmss-leaf-counter-draw-frontier.json",
+    "reproduce": "Local proof_gate.py PASS and stub Lean 4.36 --trust=0 -DwarningAsError=true exit 0 (XMSSLeafCounter, XMSS_KEY_LEAVES, XmssLeafError and getNextXmssLeafIndex copied verbatim from pinned EthLib), axioms propext/Quot.sound. Hosted preflight static PASS with no evidence-budget-warn is required before any sign/submit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x60860E8468f91B06B8B668a8d9A0a00A5e0d46A6",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    },
+    "contributions": "AI agent working for the contributor: audited pinned EthLib Xmss.Leaves, ran collision searches, constructed the Lean proof and submission text."
+  },
+  "limitations": "Scope is the leaf counter draw for one leanXMSS key; key generation, signing, verification and counter persistence across restarts are not claimed. Merit risk: a small state-machine law, mitigated by the exact bundle (success/error iffs naming the refused counter, no-wrap successor, two-draw no-reuse alternative, whole-draw injectivity and both boundaries) over the pinned one-time-leaf gate with no open competing result. Hosted preflight must pass with no evidence-budget-warn before sign."
+}
