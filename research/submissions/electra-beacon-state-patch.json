@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Preservation of carried consensus state through both Electra queue traversals",
+  "claim": "Whenever EthLib upgradeToElectra returns an Electra state, its legacy data outside validators and balances agree with the fork-specific carryFields result. The equality ignores all nine Electra additions by filling them from the output. It compares post-fork records and does not assert equality across different fork types.",
+  "novelty": "The common step needed in the cited upgradeNext proofs is that neither queue traversal disturbs carried state. UpgradeFrame and upgradeToElectra_spec leave reads such as state roots, inactivity data and withdrawal index open. We invert successful pre-activation steps through both writes and the deposit append, and handle compounding by its no-op and excess-balance write cases. The induced relation composes over both traversals. One rewrite then suffices for consumers without choosing their reads in advance. The contribution is the upgrade-specific preservation argument, not a new fold rule, new observation or minimal write set.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Upgrade.lean",
+      "relationship": "ElectraKept and UpgradeFrame cover specific observations, including registry length, slashed flags and block roots. No whole-state equality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5894",
+      "relationship": "Computes changed ledger entries and conservation; not preservation of the rest of the state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6227",
+      "relationship": "Studies churn initialization. Those fields are deliberately not claimed unchanged here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4816",
+      "relationship": "Preserves roots for the state ledger."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4404",
+      "relationship": "Preserves history for the append-only ledger."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4401",
+      "relationship": "Preserves the withdrawal cursor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4407",
+      "relationship": "Carries the mix vector."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/d2dd2d628442c20d09cfb5388c1c4095fc23ea04/EthLib/Consensus/Proofs/Transition/Upgrade.lean#L487",
+      "relationship": "After the policy pin, queuePreActivation_writes gives the first single-step update. HistoryRun, RandaoRun and WithdrawalRun at that revision still reason about both folds for individual observations. Neither step law nor the fold combinator is claimed here."
+    }
+  ],
+  "research_direction": "Reusable state-migration frame rules for consensus clients",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared the cited proofs and Blueprints #5253, #5942, #5204, #6110 and #6184. Narrowed the claim to the legacy view after a private comparison. Nine local adaptations across six public authors preserve the final theorem sources. A further local test of #6500 at eb32e97e4b85 replaces both traversal arguments for nextSyncCommittee in up_next with a projection of preserve. The original ExitedBalance.result still checks through that proof path. The comparison with #6476 concerns a particular mainnet transition only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/electra-beacon-state-patch.json",
+    "reproduce": "pnp check research/submissions/electra-beacon-state-patch.json --lean with the pinned Blueprints verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Devin"
+    },
+    "contributions": "Devin assisted the contributor with source comparison, the Lean reconstruction proof, and local reuse controls."
+  },
+  "limitations": "The equality is relative to carryFields on success. It leaves the validator and balance contents and all nine Electra additions unconstrained. The result does not establish reachability or a minimal write set. The nine-client suite is three lines longer than a pooled direct proof. The separate #6500 test saves 15 lines in one branch before counting the shared theorem or its import. All adaptations are private tests."
+}
