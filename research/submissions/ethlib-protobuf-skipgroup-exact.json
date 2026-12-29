@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib protobuf skipGroup exact: group nesting, byte budget and first-failure step (formal)",
+  "claim": "In EthLib@e01e5968, for every step budget, stack of open group fields and input bytes, with no hypotheses, the protobuf group skipper skipGroup is exact in eight ways. Success survives any larger budget; success leaves a suffix of the input, strictly shorter when the stack is nonempty; closing one stack and then another equals closing their concatenation with the summed budget; a budget of one step per input byte succeeds whenever any budget does; for a nonempty stack and nonempty input the first key decides the step exactly, as a nested group start, a matching group end, a mismatched group end error, a dropped scalar record, or the first key or scalar reader error; success needs at least as many steps as open groups; and a wire-type error names only wire type 6 or 7. This is the exact unknown-field skipping boundary for well-nested protobuf groups.",
+  "novelty": "skipGroup, the slug and protobuf-group are zero-hit in all three dedup gates (1601 credited slugs, 6432 PRs with 712 open, bricks, 2026-12-28 scan). The nearest credited work in the same module classifies the top-level message reader, a length-error table and varint overflow; none states the group-nesting laws of skipGroup: budget monotonicity and the one-step-per-byte budget frontier, stack-concatenation composition, suffix consumption, the first-key step taxonomy, the open-groups step lower bound, or the wire-type error range. This is a new family for the track reserve: not SSZ, DER, CRC, AES, gossip, jumpdest, ENR, fork digest or gas-limit work.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e5968 EthLib.Networking.Encoding.Protobuf skipGroup/readKey/readScalar (protobuf encoding guide, Message Structure and Groups)",
+      "relationship": "Upstream definitions of the key reader, scalar reader and group skipper; no nesting, budget, composition or first-failure characterisation of skipGroup is stated there."
+    },
+    {
+      "reference": "Credited blueprints brick: EthLib protobuf top-level message reader (PR #3941)",
+      "relationship": "Same module, different object: it classifies reading a whole message into records, not skipping well-nested groups under a step budget from an arbitrary open-field stack."
+    },
+    {
+      "reference": "Credited blueprints bricks: EthLib protobuf length-error table (PR #3918) and varint overflow frontier (PR #3910)",
+      "relationship": "Classify length-delimited and varint reader errors; this result concerns group start/end nesting, scalar dropping inside groups, and the exact budget and composition laws of the skipper."
+    }
+  ],
+  "research_direction": "EthLib protobuf: exact group-nesting, budget and first-failure laws of skipGroup",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Reserve rebuild 2026-12-28: blueprints judging at cap 3 with reserve depth 0, so a new-family local reserve was written in blueprints-build23 without opening a PR. Candidate axes were deduped in batches; credited, competing, upstream-proved or heavy-closure axes (SSZ, DER, CRC, AES, gossip, jumpdest, ENR, modexp, forkId, JWT, byteOrder, JsonRpc, padding, euclid, BIP39, BaseX, shuffle, snappy, frame validity, KZG polynomial conversion) were excluded, and protobuf group skipping was selected for its exact nesting and budget laws and small proven import closure."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-protobuf-skipgroup-exact.json",
+    "reproduce": "lean --trust=0 (Lean 4.36.0) on import EthLib.Networking.Encoding.Protobuf plus source against locally built pin e01e5968 oleans (Base.ByteOrder, Base.Bytes, Networking.Encoding.Varint, Networking.Encoding.ByteReader, Networking.Encoding.Protobuf); exit 0, axioms propext/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x66471FaABEd41bB26F63511F709c7C2d817CdF92",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original exact characterisation of the pinned EthLib protobuf group skipper: budget monotonicity and byte-budget frontier, suffix consumption, stack-concatenation composition, first-key step taxonomy, open-groups step lower bound and wire-type error range."
+  },
+  "limitations": "Only the group skipper and its key and scalar readers are characterised, for arbitrary budgets, open-field stacks and inputs. The top-level message reader, record encoding, varint minimality and length limits beyond the reader errors named in the step taxonomy are not claimed; a mismatched group end and reader errors are classified by the first key, not by later input."
+}
