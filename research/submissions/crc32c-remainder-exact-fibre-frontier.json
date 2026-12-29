@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "CRC-32C remainder exact fibre frontier: 256^(L-4) preimages, injective to four bytes",
+  "claim": "For pinned EthLib e01e59681bcd8bafc31f57d379922995829e2a2c, EthLib.Cryptography.Hash.Crc32c.remainder has exact fibre frontier at four bytes: for every length L at least 4 and every UInt32 register value y, exactly 256^(L-4) byte lists of length L have remainder y; and for every length L at most 4, remainder is injective on byte lists of length L. So four bytes is the sharp threshold: no collisions at or below it, and above it every fibre has the same exact size, priced 256^(L-4) preimages per value.",
+  "novelty": "Credited #3753 limitation quoted: it proves error detection for equal-length messages differing by an odd number of bits or a burst of at most 32 bits and does not cover length-changing edits. Closed #3002 gives the fixed-length XOR collision criterion and suffix neutrality, and open #3848 gives the CRC-32 affine fibre, but neither counts a fibre. This changes the observable from collision criterion and error detection to the exact size of every CRC-32C remainder fibre at every length at least four, 256^(L-4) preimages for every register value, with the sharp four-byte injectivity threshold below it. Duplicate searches 2026-12-29 incomplete=false: Crc32c.remainder fibre total 0, CRC-32C fibre total 2 (#3848 open CRC-32, #3002 closed criterion), crc32c preimage total 0, remainder injective four total 0.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3753",
+      "relationship": "Credited CRC-32C odd-weight and burst error detection; does not count remainder fibres or prove the four-byte injectivity threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3002",
+      "relationship": "Closed fixed-length XOR collision criterion, suffix neutrality and digest/value fibre identification; does not give exact fibre cardinality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3848",
+      "relationship": "Open CRC-32 affine combine law and fibre characterization; different generator and no exact fibre size or threshold."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Cryptography/Hash/Crc/Crc32c.lean",
+      "relationship": "Pinned Crc32c.remainder definition used in the root statement."
+    }
+  ],
+  "research_direction": "Exact CRC-32C remainder fibre cardinality and injectivity threshold over pinned EthLib",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3753",
+        "title": "CRC-32C odd-weight and 32-bit burst error detection over EthLib",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Credited limitation source; exact fibre count question is new.",
+        "priority_evidence": "Duplicate searches 2026-12-29 incomplete=false totals 0, 2, 0, 0 as stated in novelty."
+      }
+    ],
+    "discovery_basis": "Measured locally 2026-12-29 canonical pp.all root 1492 bytes, source 31022 bytes, triviality predicted 0/2, compile exit 0 unwrapped packaged and checker-wrapped, axioms propext/Classical.choice/Quot.sound, splitter scan clean with no List.filter and no match definitions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/crc32c-remainder-exact-fibre-frontier.json",
+    "reproduce": "pnp check research/submissions/crc32c-remainder-exact-fibre-frontier.json --lean (no dependencies; BCrcFibre.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xa221cca04c7073153E86300c93A138dFF5c2C45A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof statement and packaging by the submitting agent.",
+    "agent": {
+      "model": "Muse Spark",
+      "harness": "Muse"
+    }
+  },
+  "limitations": "Remainder fibres only, stated for byte lists at a fixed length; digest and value fibres follow only through prior fibre identification and are not restated. No collision-resistance claim is made."
+}
