@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Checkpoint-block reads overflow exactly past the epoch threshold: arith overflow is the only arithmetic error, store-independent, from epoch 2^59 on mainnet",
+  "claim": "At EthLib@e01e5968, Store.getCheckpointBlock first computes the epoch start slot as the checked product epoch * SLOTS_PER_EPOCH and only then walks ancestors, so its arithmetic failure is completely classified. For every preset, store, fork, root and epoch, the read returns exactly .error (.arith .overflow) if and only if 2^64 <= epoch.toNat * SLOTS_PER_EPOCH.toNat, equivalently if and only if the epoch is strictly past (2^64 - 1) / SLOTS_PER_EPOCH.toNat, the largest epoch whose start slot fits in 64 bits. Overflow is the only arithmetic error this read can ever produce: any .error (.arith e) outcome forces e = .overflow, never an underflow or a division by zero, because the ancestor walk itself only fails with unknownBlock or parentSlotNotLower. The epoch-start computation computeStartSlotAtEpoch overflows in exactly the same regime, and any successful start slot is the exact product. A successful checkpoint-block read therefore bounds the epoch by the threshold above. In the overflow regime the error is independent of the store, fork and root - no block is ever read - and it is monotone: every later epoch overflows too. Epoch 0 never overflows at any preset. The boundary is sharp on the concrete presets: on mainnet (32 slots per epoch) overflow holds exactly from epoch 2^59 on, with epoch 2^59 - 1 not overflowing and epoch 2^59 overflowing for every store, fork and root; on the minimal preset (8 slots per epoch) the same holds with threshold 2^61. Callers validating attestation targets or finalized checkpoints may therefore treat an arith error from this read as exactly the past-threshold epoch regime, and never as a store or ancestry failure.",
+  "novelty": "Duplicate scan completed 28/12/2026 (gh search prs/issues, repo:MuncleUscles/pq-evm-blueprints). The originally queued direction, Header.fieldCount regimes, was dropped as duplicated: 'fieldCount' returned merged #5728 (header codec frontier, field count 15 to 23), closed #2186 (exact field count at each fork) and closed #6134 (cross-fork decode iff field counts match), so this submission is the fallback. For the fallback: 'getCheckpointBlock' returned merged #5716 and #4969 (honest-store/finality reads using checkpoint blocks), closed #3272 (exact checkpoint-block classification: start-slot failure reported as arith before any block is read, then the ancestor walk), closed #3080 (ancestor walk), closed #2022 (viable-leaf reads) and closed #1795 (block gate); 'checkpoint block overflow' and 'computeStartSlotAtEpoch overflow' returned 0 PRs and 0 issues. #3272 states that a start-slot failure surfaces as some arith error before the walk, but does not say which arithmetic error, in which epoch regime, with what threshold, or that overflow is the only arithmetic error the read can produce; the exact overflow iff, the (2^64 - 1) / SLOTS_PER_EPOCH threshold, store/fork/root independence, epoch monotonicity, the successful-read epoch bound, and the sharp mainnet 2^59 / minimal 2^61 boundaries are original here. Upstream EthLib Consensus/Proofs/ForkChoice uses getCheckpointBlock and computeStartSlotAtEpoch under success hypotheses (computeStartSlotAtEpoch_ok_iff and checkpoint ancestry/block lemmas) and states no overflow regime; the upstream Proofs modules are not imported.",
+  "prior_art": [
+    {
+      "reference": "EthLib Consensus/ForkChoice/Store.lean Store.getCheckpointBlock, Store.getAncestor; Consensus/Time.lean computeStartSlotAtEpoch; Base/Uint64.lean mulChecked (pinned source)",
+      "relationship": "Pinned EthLib@e01e5968 source supplying the definitions characterized here. The definitions are prior work; the overflow-regime consequences are original to this submission."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #3272 (closed): exact forkchoice store checkpoint-block classification",
+      "relationship": "Prior work classifying getCheckpointBlock by evaluation order: start-slot failure reported as arith before any block is read, then the ancestor walk. It does not identify the arithmetic error as overflow, give the product/threshold epoch regime, prove overflow is the only arithmetic error, or state store independence, monotonicity, the successful-read bound, or the mainnet/minimal thresholds; those are original here."
+    },
+    {
+      "reference": "pq-evm-blueprints PR #3080 (closed): exact forkchoice store ancestor walk; PR #2022 (closed): viable-leaf read classification; merged #5716/#4969: honest-store and finality reads through checkpoint blocks",
+      "relationship": "Prior work on the ancestor walk and on consumers of checkpoint-block reads under success. None states when getCheckpointBlock fails arithmetically or with which error; that regime is original here."
+    },
+    {
+      "reference": "EthLib Consensus/Proofs/ForkChoice (upstream, in pin): checkpoint ancestry/block and computeStartSlotAtEpoch_ok_iff lemmas",
+      "relationship": "Prior work using the epoch start and checkpoint block under success hypotheses. It does not state the overflow iff, the epoch threshold, or the concrete preset boundaries proved here from the definitions without importing the upstream Proofs modules."
+    },
+    {
+      "reference": "pq-evm-blueprints merged PR #5728 and closed #2186/#6134 on Header.fieldCount (the dropped first direction)",
+      "relationship": "Recorded to show the queued fieldCount-regimes direction was checked and abandoned as duplicated before this fallback was chosen; no fieldCount content is claimed here."
+    }
+  ],
+  "research_direction": "Fork-choice checkpoint-block overflow regime: exact arith-overflow iff, epoch threshold, store independence, sharp preset boundaries",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read pinned EthLib@e01e5968 Consensus/ForkChoice/Store.lean getCheckpointBlock (epoch start via computeStartSlotAtEpoch, mapped through ForkChoiceError.arith, before getAncestor of the pending node), Consensus/Time.lean computeStartSlotAtEpoch (mulChecked epoch SLOTS_PER_EPOCH), Base/Uint64.lean mulChecked (overflow exactly when the Nat product reaches 2^64) and Consensus/Preset.lean (SLOTS_PER_EPOCH nonzero for every preset; mainnet 32, minimal 8). The queued Header.fieldCount direction was found duplicated by merged #5728 and closed #2186/#6134 in the 28/12/2026 scan, so the fallback was taken. Because the checked product is evaluated before any block lookup and the ancestor walk's only failures are unknownBlock and parentSlotNotLower, the overflow error is store-, fork- and root-independent, is the only arithmetic error possible, and its regime is exactly the product threshold, sharp at 2^59 (mainnet) and 2^61 (minimal). Duplicate scan 28/12/2026 as listed in novelty."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/getcheckpointblock-overflow.json",
+    "reproduce": "Run pnp check research/submissions/getcheckpointblock-overflow.json --lean under the current Blueprints policy 6504cc88f7cc8deded79537d689cf04199d62fd8b2262e92f6ae7ae0ff33160c, Lean 4.36.0, EthLib@e01e5968. Select GetCheckpointBlockOverflow.result. Artifact SHA-256 a24084e6546f001dd620a96c5f06cfcabe974e7147822eff94a0adae67eb25a2."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original characterization and Lean proof by the contributor (AI-assisted, disclosed): one theorem over every preset, store, fork, root and epoch covering the exact arith-overflow iff in product and threshold form, overflow as the only possible arithmetic error (via a functional-induction lemma that the ancestor walk never fails arithmetically), the epoch-start computation's matching regime and exact successful value, the successful-read epoch bound, store/fork/root independence, epoch monotonicity, genesis-epoch safety, and the sharp mainnet 2^59 and minimal 2^61 boundaries with both boundary epochs exhibited, proved from the pinned definitions (single import EthLib.Consensus.ForkChoice.Store). Compiled green at EthLib@e01e5968, axioms [propext, Classical.choice, Quot.sound]."
+  },
+  "limitations": "The classification is about the arithmetic failure regime only: below the threshold the read may still fail in the ancestor walk (unknownBlock, parentSlotNotLower) or succeed, and which of those happens is not classified here beyond the successful-read epoch bound. The threshold epochs (2^59 mainnet) are far beyond any realistic chain, so no live-chain defect is claimed; the value is the exact error taxonomy that attestation and finality callers can rely on. The general threshold form uses SLOTS_PER_EPOCH nonzero, which every Preset carries as a field, so no extra hypothesis is needed."
+}
