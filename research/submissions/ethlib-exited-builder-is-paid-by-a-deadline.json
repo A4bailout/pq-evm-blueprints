@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Gloas through PQ an exited builder is paid out within a bounded number of blocks on full parents, though queued bid payments go first in every payload",
+  "claim": "Over pinned EthLib@e01e5968, any config and signature checks, and any preset with a positive payment quorum and at least two slots per epoch, as mainnet and minimal have. BuilderExit.result takes a run (slots with fork upgrades, and signed blocks) from a genesis state to a state x at Gloas or later, and a run from x to a state y at any later point, PQ included. At y the registries of validators and builders hold at most 2^40 entries. At x the entry i of the builder registry is the builder b, which may withdraw (its withdrawable epoch has come) and has a balance above zero. Let \"places\" be a number with places + MAX_PENDING_PARTIALS_PER_WITHDRAWALS_SWEEP + 1 <= MAX_WITHDRAWALS_PER_PAYLOAD and places <= MAX_BUILDERS_PER_WITHDRAWALS_SWEEP: up to 7 on mainnet. Count the blocks of the run whose bid builds on the payload of its parent (the parent block hash of the bid is the block hash of the latest bid): \"full\". Assume places * full > (builders in the registry at y) + (queued builder withdrawals at x) + 2 * SLOTS_PER_EPOCH + (blocks of the run whose bid has a value above zero). Then some signed block of the run, from a state s to a state t, pays the builder out. After the requests of the parent payload the entry i still has the address of b and a balance above zero. At t its balance is zero. The withdrawals that t records for the next payload and that name this builder add up to exactly that balance. Each goes to the address of b, or settles a queued payment of this builder, with its recipient and amount. Those to the address of b add up to at least the whole balance at x if x is before PQ, and from PQ to at least that balance less what the builder owed at x, pendingBuilderTotal + lateBidValue. For example, on mainnet with 1,000 builders at y and no queue at x, 178 blocks on full parents, each with a paid bid, are enough.",
+  "novelty": "Known before: #5882 gives such a deadline for validators on Electra and Fulu, in one fork, and leaves out Gloas, where builders share the payload. Its sweep has places in every payload, and an index stays with its validator. Both fail for builders. #5904 shows that the queue of bid payments drains; it does not treat the sweep behind it. #1068 is the form of one call of that sweep, which can visit no builder. SOUNDNESS.md notes that the sweep pays a builder only once the payload has read the whole queue, with no deadline. New here: (a) starvation. The queue can take every place open to builders, and blocks refill it. payout shows that a payload on a full parent pays the builder, or the entries it reads plus the builders it visits are at least \"places\". block sets this against a count of open payments (queue, payment window, late payment of the latest bid) that rises by at most one a block, only for a bid with a value. The late payment must be counted: it can join the queue after its window entry is gone. (b) the entry. Indices of paid builders go to new ones, and deposits and exit requests rewrite entries. parent shows that a builder that may withdraw and has a balance keeps its entry, address and epoch until it is paid. (c) the amount. The same account, in Gwei, runs beside the count. So the address of the builder gets at least its balance at the start, and only from PQ less its debt then: PQ makes builders exit that still owe, before PQ upstream shows that such a builder owes nothing. (d) the run. walk carries all three through slots, epochs, blocks and the upgrades to Heze and PQ. PQ itself can queue payments from the window. The lemmas on the debt are rebuilt from private ones of upstream and are not claimed as new. PRs up to #6615 and merged records were searched on 2026-12-29 for builder, sweep, exit and withdrawal.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5882",
+      "relationship": "Merged, nearest: a validator that may withdraw is paid within a number of blocks set by the size of the registry, on Electra and Fulu inside one fork; its limitations leave out Gloas. The sweep there always has places. Builders have another sweep, behind a queue that can take every place, and reused indices. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5904",
+      "relationship": "Merged: queued builder withdrawals are paid in order within a number of blocks on full parents. The queue is what competes with the sweep here; it does not say when an exited builder gets its balance. Blocks on full parents are counted the same way. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1068",
+      "relationship": "Merged: the exact result of one call of the builders sweep. No block, no run, no bound on how often the sweep gets no place. Not used; the sweep lemma here counts visits and adds the paid amounts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/947",
+      "relationship": "Merged: from PQ a legacy deposit registers an exiting builder, and a sweep that reaches it refunds what is left. It says what one sweep pays if it reaches the builder; here it is proved that a sweep reaches it, and when."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3051",
+      "relationship": "Merged: progress of the queue of partial withdrawals of validators over blocks of one epoch and one fork from Gloas. Another queue, which stands before the sweep; here its limit only sets \"places\". Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6585",
+      "relationship": "Open, by the same contributor: what can lower the stake of a builder that has not begun to exit. It says itself that nothing is shown on the balance after an exit. The rebuilt ledger of the debt is shared; the sweep, the count and the deadline are new."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/BuilderDebtGrowth.lean",
+      "relationship": "Used and rebuilt: the account of a builder over slots and one block. Its private lemmas are proved again for any weight on payments, so that one proof gives both the amount and the number of open payments."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/BuilderDebtWithdrawals.lean",
+      "relationship": "Used: the split of the expected withdrawals into queue, partials and sweep. Its private loop lemmas are proved again here, with the number of visits. getBuildersSweepWithdrawals_pays (public) says what each withdrawal of one sweep pays, not whom it reaches."
+    }
+  ],
+  "research_direction": "EthLib consensus: when an exited builder gets its stake back",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the proofs of EthLib on builder withdrawals and debt and the credited records on both sweeps on 2026-12-29. Validators have a deadline for their payout; builders, whose sweep comes after the queue of bid payments, had none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-exited-builder-is-paid-by-a-deadline.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-exited-builder-is-paid-by-a-deadline.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3650f0ff52210b9199b7d96e92F9D39F85f415dE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-6"
+    },
+    "contributions": "The Lean statement and the proof were produced by the claude-opus-5-6 agent in Claude Code; the contributor directed the work."
+  },
+  "limitations": "This follows from the consensus specification that EthLib models. The deadline is counted in blocks that build on the payload of their parent, not in time: if payloads stay withheld, nothing is paid. The bound is sufficient, not exact: it counts all builders at the end and both epochs of the payment window. The payout is the debit in the state and the withdrawals recorded for the next payload; that this payload arrives and is executed is not shown. The wait from the exit request to the withdrawable epoch is not included. The bound of 2^40 on the two registries is assumed at the end of the run, as in upstream. The debt lemmas are close to upstream. No example run from genesis is constructed."
+}
