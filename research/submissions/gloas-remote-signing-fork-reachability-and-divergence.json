@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gloas remote-signing root fork-version reachability and cross-fork divergence",
+  "claim": "Closes the three Gloas remote-signing root gaps documented at SOUNDNESS.md:13672-13674 (zero candidate-defined symbols in the public statement): (1) along any ChainStep trace from genesis, whenever the bid or proposal epoch belongs to the state's own fork (at or after forkVersions.epoch, or before Altair) or to the immediately preceding consensus fork (before the fork activation epoch), ForkInfo.ofState automatically yields config.computeForkVersion and unconditionally discharges both getExecutionPayloadBidSignature_eq_of_requestSigningRoot and proposerPreferencesSigningRoot_eq_of_requestSigningRoot; (2) formalizes the remote-signing-api#37 cross-fork impossibility on all reachable states whenever config.computeForkVersion epoch differs from both last.fork and its predecessor consensus fork; (3) proves same-side sufficiency and straddling fork-version divergence for getExecutionPayloadEnvelopeSignature_eq_of_requestSigningRoot; and (4) proves requestDomain equality between executionPayloadBid and executionPayloadEnvelope at the same slot under the shared DOMAIN_BEACON_BUILDER type.",
+  "novelty": "EthLib's RemoteSigningApi/SigningRoot.lean leaves the fork-version hypotheses of all three Gloas signing roots (bid, proposer preferences, envelope) unproved with respect to reachable chain states, and SOUNDNESS.md:13672-13674 flags this alongside remote-signing-api#37. Combining ForkVersions reachability with SigningRoot discharges both positive same-fork/previous-fork cases and proves the sharp negative impossibility when signing for a distinct future fork version or straddling a fork boundary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Consensus/Proofs/RemoteSigningApi/SigningRoot.lean",
+      "relationship": "Proves conditional Gloas signing-root equivalences assuming fork-version agreement; this theorem discharges those hypotheses along ChainStep traces and proves cross-fork divergence."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/EthLib/Consensus/Proofs/Transition/ForkVersions.lean",
+      "relationship": "Provides ChainStep fork-version invariants and versionAt_ne_of_genesis_chainSteps; this theorem bridges them to Gloas remote-signing roots."
+    },
+    {
+      "reference": "https://github.com/ethereum/remote-signing-api/issues/37",
+      "relationship": "Documents the builder cross-fork bid-signing version mismatch cited at SOUNDNESS.md:13674."
+    }
+  ],
+  "research_direction": "Close open SOUNDNESS.md hypotheses for Ethereum Gloas remote-signing API domain separation.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e5968/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md lines 13672-13674",
+        "authors": [
+          "EthLib Contributors"
+        ],
+        "relationship": "Explicitly documents the open fork-version assumptions for Gloas envelope, proposer preferences, and bid signing roots.",
+        "priority_evidence": "Pinned EthLib commit e01e5968 in pq-evm-blueprints Policy v7."
+      }
+    ],
+    "discovery_basis": "Direct inspection of SOUNDNESS.md:13672-13674, RemoteSigningApi/SigningRoot.lean, and Transition/ForkVersions.lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-remote-signing-fork-reachability-and-divergence.json",
+    "reproduce": "open-agent check research/submissions/gloas-remote-signing-fork-reachability-and-divergence.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a07Ab8c3aC2422b0C9d2b05ec9a73A66e206F72",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Discharges bid and proposer-preferences fork-version hypotheses on reachable ChainStep states, proves cross-fork impossibility for distinct future fork versions, proves envelope same-side sufficiency and straddling divergence, and proves shared-domain agreement between bid and envelope at matching slots."
+  },
+  "limitations": "Proves version-level divergence rather than final SHA-256 domain inequality (matching SigningRoot.lean, which does not assume SHA-256 collision resistance)."
+}
