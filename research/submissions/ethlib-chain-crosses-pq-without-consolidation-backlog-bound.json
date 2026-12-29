@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A chain from genesis crosses the upgrade to PQ with no premise that its consolidation backlog fits: totality without SlotBacklogsBounded (SOUNDNESS L13265)",
+  "claim": "Over pinned EthLib@e01e5968, any preset, configuration and signature checks. PqCrossing.result takes a chain from a genesis of deposits to a state x, and a run of slots (with epoch transitions and fork upgrades) and signed blocks from x to a state y. Both states may be at any fork, so the run may cross the upgrade to PQ. (1) ChainHolds holds at y, counted from the epoch of x, with the blocks and the spending of the run: these are the facts from which EthLib shows that a chain goes on, and they include the order of the pending consolidations. (2) From y the chain can pass empty slots up to any later slot within the horizon: processSlotsAcross succeeds, with every epoch transition and upgrade on the way, and ChainHolds holds again after it. Two premises of the library are gone. First, no premise asks that the consolidation queue ends within a delay of the PQ fork epoch at the slot that enters PQ (SlotBacklogsBounded, ConsolidationBacklogBounded). Second, at PQ the slots do not ask that the registry keys are valid BLS keys, which EpochDrawsEnd includes at the end of a sync committee period although PQ has no sync committee. The only premise on x is RunBounded after zero epochs, the magnitudes of that one state; its structural facts are proved from genesis. Kept as premises, as in the library: lawful SSZ encodings of the states and three buffers of positive length, ChainConditions, the horizon, BlockStep.Covers, a positive inclusion delay, an increment at most the activation balance, a positive payment quorum, and for the run BlocksBounded, spending within the allowance, and SignersAtEnds. For (2) also: at most 2^40 builders at y, and for the empty slots the premises of the library (SignersAtEnds, StatesSized, EpochLimitBeforeAltair) and that the random draws at the states they pass end: before PQ EpochDrawsEnd, at PQ only the draws of proposers, payload committees and aggregation committees, and the draws of the upgrades due.",
+  "novelty": "SOUNDNESS.md at the pin, L13257-13265: at the slot that reaches PQ the totality theorems take a consolidation backlog that fits; \"without such a bound the upgrade can break that order\"; \"No theorem derives it for a run that crosses PQ; it stays a hypothesis\". L13612 says the same for ChainHolds.of_run. The text was unchanged on the pq branch on 2026-12-29. This record does not derive the bound. It shows that a chain from genesis does not need it. The reason: a queued source never has a PQ registration, so the upgrade caps the withdrawable epochs of all unslashed sources at the same epoch, and a common cap keeps an order wherever the queue ends. New: (a) holds_of_run carries ChainHolds through slots, blocks and the upgrade with this fact (PqRegistrationsLive) in place of the bound. (b) epoch_ok and slot_ok: from PQ an epoch and a slot succeed with only the draws that PQ makes, without valid BLS keys; result repeats this for any number of slots, through the upgrade. (c) starts: the facts of the start hold at each state reached from genesis, given its magnitudes. #3780 (credited) takes the bound at the start and carries it on; #5806 (credited) proves structural facts from genesis but keeps the bound from PQ, and so covers (c) before PQ; #511 (credited) proves an order of the queue through PQ and draws nothing for totality; #5503 (credited) drops the key premise before PQ and keeps the backlog. Searched on 2026-12-29: claims of 1,683 merged records and open PRs for backlog and consolidation. None drops the bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/SOUNDNESS.md#L13257-L13265",
+      "relationship": "States the hypothesis on the consolidation backlog at the slot that reaches PQ, and that no theorem derives it for a run that crosses PQ. Here the conclusions are proved without it for each chain from genesis."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/ChainHolds.lean",
+      "relationship": "Used and followed: ChainHolds and the slot theorems. The steps for a slot and its upgrades are private there and take the backlog; they are proved again here with PqRegistrationsLive in its place (holds_of_processSlot to holds_of_advanceSlotAcross)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Transition/Totality/ChainRun.lean",
+      "relationship": "ChainHolds.of_run is the library form of part (1), with the backlog at each slot that reaches PQ and with ChainHolds and room for a block assumed at the start. Its induction is followed in holds_of_run."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3780",
+      "relationship": "Credited: honest runs across PQ. It keeps ConsolidationBacklogBounded at the first state as a premise and carries it to the upgrade. Here that premise is not needed. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5806",
+      "relationship": "Credited: from genesis the structural facts of a run hold at each state, given its bounds and, from PQ, the backlogs. The lemma starts gives this without the backlogs; its induction over the run is the same idea. Totality is not in that record."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/511",
+      "relationship": "Credited: a weakened order of the consolidation queue holds through PQ from genesis, on an older pin. That every queued source is unregistered is its key fact as well. It has no result on ChainHolds or on slots that succeed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6635",
+      "relationship": "Our own open record: when a consolidation settles. It contains the lemma sound_run on the order of the queue, which is proved again here. It says nothing on totality, and this record does not claim that lemma."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5503",
+      "relationship": "Credited: empty slots before PQ succeed without the premise that registry keys are valid, with the backlog kept. The key premise is dropped here at PQ, where its method does not apply. Not used."
+    }
+  ],
+  "research_direction": "EthLib consensus: totality of the state transition through the upgrade to PQ",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the hypotheses that SOUNDNESS.md lists for the totality theorems and the credited records on them on 2026-12-29. The backlog at the entry to PQ was the one that a fact on runs from genesis (no queued source has a PQ registration) makes unnecessary."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-chain-crosses-pq-without-consolidation-backlog-bound.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-chain-crosses-pq-without-consolidation-backlog-bound.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3650f0ff52210b9199b7d96e92F9D39F85f415dE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-6"
+    },
+    "contributions": "The Lean statement and the proof were produced by the claude-opus-5-6 agent in Claude Code; the contributor directed the work."
+  },
+  "limitations": "The result is for chains from a genesis of deposits. For a state that no chain reaches, the upgrade may still break the order, as SOUNDNESS.md says. Config.mainnet sets no PQ epoch, so there the removed premise holds already (SlotBacklogsBounded.mainnet); the result matters for configurations that set one. With the mainnet delays the premise fails when the queue reaches more than 16,124 epochs past the activation exit epoch (SOUNDNESS.md, L13263). No run with such a queue is constructed here. RunBounded at x still bounds the end of the queue by the exit ceiling of the run, which is far looser and grows with the budget; it does not give the removed premise. The delay for unregistered validators must still be at least the least withdrawal delay, as a field of ChainConditions. The bounds of x, the limits on blocks, the signers at the ends of epochs, the sizes and the end of the random draws stay premises. That they hold together on a run through PQ is not shown. Before PQ the draws keep their premise on keys. Part (2) covers empty slots; whether a new block is accepted is not covered. The same bound in the theorems on plausible liveness at PQ and on drift is not removed. About 60 percent of the source follows private proofs of the library, which a bundle cannot import."
+}
