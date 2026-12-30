@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From Gloas through PQ, replaying a batch of payload envelopes needs at most one envelope to recover the exact fork choice head",
+  "claim": "Fix any preset and any one fork from Glamsterdam onward, including Heze and PQ. Start from a store reachable from an anchor by the fork choice handlers, with no block at the parent root of the anchor. Suppose Store.onExecutionPayloadEnvelope accepts a list of signed envelopes in sequence and Store.getHead then returns a node h. Replay any list drawn from that batch from the same starting store, with the same configuration, signature checks and block sources. Envelopes may be omitted, reordered or repeated. The handler accepts the entire replay. Fork choice after replay returns exactly h, including its payload status, if and only if at least one of these conditions holds: h is not full, the starting store already verified a payload at the root of h, or a replayed envelope names that beacon block root. Thus an empty replay suffices in the first two cases. Otherwise the batch contains a match, any one match alone suffices, and no replay without a match recovers h.",
+  "novelty": "An envelope can add a full child to a pending node. Removing envelopes can therefore change which branches lead to a viable leaf, even with the same votes. The proof shows that filtering the replay tree succeeds and gives a subset of the original viable nodes. A pending node keeps its empty child, so losing a full child never creates a leaf. The key step works backwards from the chosen head. Each full node above it has a child block that builds on its payload, so the starting store already verified that payload. Only the endpoint can need an envelope. The proof lifts viability back along this path and shows that each replay comparison filters the original list of weighted children in order. The surviving candidates keep their scores, proposer boost and payload tiebreakers. Retaining the first maximum preserves the winner even on a tie. If the original tree has no viable nodes, both runs use the same fallback. This gives a criterion for reducing an envelope trace in a fork choice regression test without assuming success of the initial or replay head computation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/e09b05ced0bf00f8ea9d61a202d666dd4ad6df13/research/submissions/pq-invalid-payload-forkchoice-pruning.json",
+      "relationship": "Invalidation prunes descendants and can change vote scores. It excludes the invalid branch and relates a post-pruning head to a model under extra hypotheses. Omitting an accepted envelope keeps all blocks and votes. Here the comparison is between two actual head computations, including previous-slot decisions and proposer boost."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Handlers.lean#L2942-L3194",
+      "relationship": "The single-envelope success and update laws supply the checks for each replay step. The parent check described in SOUNDNESS.md concerns a child building on a verified payload, not the head after replay. Replay matches an envelope by its beacon block root, not by the execution requests that a child carries."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/e09b05ced0bf00f8ea9d61a202d666dd4ad6df13/research/submissions/lmd-ghost-slashing-pivot-stake.json",
+      "relationship": "The slashing result assumes two successful heads and studies a divergence on the same viable tree. Both proofs use congruence for ancestor reads when the block map stays fixed. Here the viable trees may differ, and only the original head is given."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/Head.lean#L1320-L1332",
+      "relationship": "isPayloadVerified_of_getHead gives necessity for a full head. It does not give the converse for a replay that loses other verified roots."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/StoreEntries.lean#L738-L784",
+      "relationship": "ReachableAt.fullParentsVerified supplies prior verification for a held full parent. The proof uses this invariant at each internal full node on the winning path."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/ForkChoice/BlockAgreement.lean#L287-L307",
+      "relationship": "Execution.exists_envelope_of_verified traces verification back to the starting store or an accepted envelope in a network execution. It does not show that a single such envelope recovers the head."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/e09b05ced0bf00f8ea9d61a202d666dd4ad6df13/research/submissions/ethlib-vote-order-never-changes-head.json",
+      "relationship": "The vote order theorem compares lists of attestations with the same members. Here votes stay fixed and even the set of envelope roots may shrink. The proof uses the pinned EthLib tallyVotes_eq lemma, not the submitted vote order theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/e09b05ced0bf00f8ea9d61a202d666dd4ad6df13/research/submissions/pq-ghost-delayed-pivot.json",
+      "relationship": "The delayed pivot theorem compares payload committee votes at PQ, with a tick and a block import for the next head decision. Its filtered trees agree. Envelope replay changes verification rather than votes and permits different filtered trees."
+    }
+  ],
+  "research_direction": "Consensus fork choice from Gloas through PQ: reduce a regression trace to the envelopes needed to reproduce the selected node.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "The question arose from comparing the envelope handler with the children of a pending node. The observation that an internal full node has a stored child led to the endpoint criterion. I searched the fork choice proofs and SOUNDNESS.md in ethereum/EthLib at e01e59681bcd8bafc31f57d379922995829e2a2c and checked related theorem names in the local master and pq snapshots at b27f3c6228a6c155ad9153850b8315d193a36cd1 and 672ccd9b47cb94a2c61628ba78e82c3ca1040b65. I also searched merged submissions and artifacts in MuncleUscles/pq-evm-blueprints through e09b05ced0bf00f8ea9d61a202d666dd4ad6df13 and archived report titles and text through ad1f748f3400131a3ecd95b4111337cb9bb513a5. Search terms included onExecutionPayloadEnvelope, getHead, replay, payload verification and vote order. I found admission, vote changes and invalid payload pruning results, but no equivalent replay criterion. The search was not exhaustive and did not include a systematic review of external literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gloas-envelope-head-replay.json",
+    "reproduce": "Run pnp check research/submissions/gloas-envelope-head-replay.json --lean with the track verifier at da044c0f7b80e61da5d03305fd5391083ab82a94 and the policy v7 image for Lean 4.36.0. The bundle selects theorem result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Developed the envelope replay criterion and its Lean proof with AI assistance. The proof uses the pinned EthLib handlers, tree and vote lemmas and adds the comparison of successful head walks under envelope omissions."
+  },
+  "limitations": "Only the original batch must yield a head. Both runs process only envelopes, with no interleaved ticks, votes or blocks. A match must be an envelope from the accepted batch, not an arbitrary message for the same root. The result concerns the selected node, not equality of payload contents, stores or viable trees. It does not authorize skipping any check or predict the alternative outcome when a necessary match is missing."
+}
