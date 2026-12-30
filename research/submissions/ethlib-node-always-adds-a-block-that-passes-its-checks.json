@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A node never gets stuck on a valid block: once a block passes the checks, the mainnet store at Electra or Fulu always adds it",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, NodeKeepsBlock.result proves the following. The block handler onBlock first checks a block (validateOnBlock) and then does more work: it looks for the head, sets the proposer boost, reads the dependent roots, counts the votes of the epoch ahead of time and moves the checkpoints. Each of these steps can fail with its own error, and then a block that passed every check is still not added. SOUNDNESS.md says at lines 7496 to 7497 that BlocksAdmitted assumes that a block passing validateOnBlock also passes the rest of onBlock, and that the success of the head, cache, proposer boost, shuffling and pulled-up checkpoint computations remains unproved. This theorem proves it on one store at Electra or Fulu with the mainnet preset and configuration, with real signature checks. First, for every new block that passes the checks, under numeric limits, onBlock succeeds. Second, the store has a head, and a block that its proposer computes on this head for the current slot, with the state root of computeNewStateRoot, a signature that verifies and available data, passes the checks of the same store. The first part then applies to it. EIP-8560 pauses attester slashings from an epoch of the configuration, and EthLib now refuses a block that breaks the pause. For the block of the proposer, the theorem takes that it follows this pause.",
+  "novelty": "Earlier results move the success of the handler from a node that already added the block to another node. Here no node has added the block before: the success is proved from the state of the store alone. The new core is the count of the votes in the middle of an epoch. The library proves that processJustificationAndFinalization succeeds at the last slot of an epoch, but the handler runs it at any slot, also at the first slot of an epoch, where the block root of the current epoch is not yet in the history and its read fails. The proof shows that this read is never reached there: it is used only if the target votes of the epoch reach two thirds, each target flag comes from a vote for a root that the history holds, and with no flag the counted balance is one increment, which is too small. The facts of the chain are carried to the state of the new block, and the walks to the dependent slot are shown to end in the store with the new block. The success of the head and of the empty slots uses the argument of our merged result 6174.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6073",
+      "relationship": "Merged, by the same author: BlocksAdmitted between honest nodes before Gloas. It takes the success of the handler from the honest node that already added the block. Here there is no such node, so it covers the first node that adds a block, such as the proposer's own."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6367",
+      "relationship": "Open, by the same author: the same transfer between honest nodes from Gloas through PQ. It also starts from a node that already added the block, and it covers other forks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6088",
+      "relationship": "Merged, by the same author: a node that lacks the state of its justified checkpoint cannot add a block. That is a failure case; here the state is a premise and the success is proved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6174",
+      "relationship": "Merged, by the same author: on such a store the empty slots succeed and a head exists. Its argument is reused for the head; the block handler does not appear there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4969",
+      "relationship": "Merged: finality across honest stores and the condition that a proposal builds on the finalized block of the receiver. It concerns the checks at a receiver and not the steps of the handler after the checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2880",
+      "relationship": "Merged: an exact classification of the results of computeNewStateRoot. It does not involve the fork choice store or its handler."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/HonestProposalHead.lean",
+      "relationship": "ProposalAt.onBlock_ok_of_synchronous takes as a hypothesis that the handler finishes the block once its checks pass. The first part of this theorem proves such a step on one store."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/Totality/Justification.lean",
+      "relationship": "Shows that justification and finalization succeed at the last slot of an epoch. The handler runs them at any slot, and the slots before the last one are treated here."
+    }
+  ],
+  "research_direction": "The success of the fork choice block handler after its checks, from the state of one store",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for onBlock succeeds, handler finishes, accepts its own block, admittedBlock, computeNewStateRoot, import block never fails and BlocksAdmitted; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md",
+        "title": "EthLib, SOUNDNESS.md, the network model (L7381, L7496-7497) and honest proposals (L7516, L7561-7562)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "L7496-7497 state that BlocksAdmitted assumes the rest of onBlock and that the success of its computations remains unproved; L7516 and L7561-7562 state the same assumption for the block of an honest proposer."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for onBlock succeeds, handler finishes, accepts its own block, admittedBlock, computeNewStateRoot, import block never fails and BlocksAdmitted; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/ForkChoice/Handlers.lean",
+        "title": "EthLib, the handlers of the fork choice store",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines validateOnBlock and onBlock, the two functions that the theorem relates."
+      },
+      {
+        "priority_evidence": "Searched the open, merged and closed track pull requests on 2026-12-27 for onBlock succeeds, handler finishes, accepts its own block, admittedBlock, computeNewStateRoot, import block never fails and BlocksAdmitted; the nearest are listed in the prior art.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/HonestProposer.lean",
+        "title": "EthLib, the duties of an honest proposer",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines computeNewStateRoot, which gives the state root of the proposed block in the second part."
+      }
+    ],
+    "discovery_basis": "Searched the open, merged and closed track pull requests on 2026-12-27 for onBlock succeeds, handler finishes, accepts its own block, admittedBlock, computeNewStateRoot, import block never fails and BlocksAdmitted; the nearest are listed in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-node-always-adds-a-block-that-passes-its-checks.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-node-always-adds-a-block-that-passes-its-checks.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "The fork is Electra or Fulu on the mainnet preset and configuration, and no upgrade is crossed. The facts of the chain at the anchor state, the origin of its target flags, the limits and the allowance of the blocks including the new one, the signers within the active balance, the end of the random draws, the held justified state and the horizon of 6500 epochs are hypotheses, as in the totality theorems. The anchor block starts an epoch, is at the slot of its state, has a parent that is not held, and is at or before the dependent slot of the current epoch; so a store that started from a very recent anchor is not covered. The active balance after the block is more than one and a half increments. In the second part the anchor is before the current slot, the filtered block tree is not empty, the finalized epoch is not the genesis epoch, computeNewStateRoot succeeds, the signature verifies and the data is available; all of these are hypotheses. The statement is about one store: it does not restate BlocksAdmitted for a whole execution, and delivery to other nodes is not part of it. The block of the proposer is taken to follow the pause of attester slashings of EIP-8560 (attesterSlashingsAllowed)."
+}
