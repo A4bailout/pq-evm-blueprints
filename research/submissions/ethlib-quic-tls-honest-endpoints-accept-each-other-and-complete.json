@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib QUIC TLS handshake: honest endpoints do not refuse each other: the dialer accepts the listener's flight, the listener the dialer's, and it completes",
+  "claim": "Over pinned EthLib@ffee2219, TlsLive.result proves that the two ends of EthLib's libp2p QUIC TLS 1.3 handshake (EthLib.Networking.Quic.Tls.Handshake) do not refuse each other's messages. No definition of its own in the statement. Setting. A dialer starts with clientStart and sends one ClientHello; a listener starts with serverStart. The listener answers with its flight of six messages, at once or after one retry round (it first answers with one message, the dialer's step on that returns one message, and the listener answers this one with the flight). These are equations between outputs of the start and step functions. Two more hypotheses: each of the six messages has at most maxMessageSize = 65,536 bytes, the bound every step enforces; and `authenticate dialer (some expected) listener.certificates` succeeds, that is, the dialer's certificate policy at the dialer's clock accepts the listener's certificate and it carries the peer ID that was dialled. Conclusion. (1) Five steps of the dialer accept ServerHello, EncryptedExtensions, CertificateRequest, Certificate and CertificateVerify in turn, and each returns no message. (2) The sixth message reads as a Finished whose value passes checkFinished on the state after those five steps. So no check the dialer makes on a message of the listener fails: selected version, suite, placement and offer of every extension, key share and group, consistency with a saved retry, the ECDH, ALPN, transport parameters, overlap of signature schemes, the certificate, the signature over the transcript, the Finished MAC. (3) For every result c6 of the dialer's sixth step: if `authenticate listener none dialer.certificates` succeeds with peer' (the listener's policy accepts the dialer's certificate) and the messages of c6 have at most 65,536 bytes, then c6 holds exactly three messages and a completion whose peer ID is `expected`; the listener accepts the three in three steps that return no message; and its last step returns a completion whose peer ID is peer'.peerId. Hence the only things that can still stop an honest pair are named: a message over 64 KiB, a certificate the other side's policy rejects, and a failure local to the dialer's sixth step after the server Finished has passed (encoding its own Certificate, or no usable RFC 6979 nonce for its signature). Kernel-checked in Lean 4.36.0; axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "Upstream proves what an accepted step implies (checkFinished_eq_ok_iff, checkCertificateVerify_eq_ok_iff, the completion and Reachable theorems): each has an accepted step as hypothesis. That an honest pair gets through is only tested: SOUNDNESS.md L1565, 'The Python tests use independently signed libp2p certificates ... and check both groups, both suites and retries'. In this track, #5595 (merged) shows that a listener answers an honest first ClientHello with its flight and stops there; #4913 (merged) shows that two ends that both complete agree, and names liveness as left out. No theorem at the pin says that a step accepts what an honest peer sends. This result does, for all configurations, both groups, both suites, with or without a retry. It needs facts no accepted-step theorem gives: the dialer's transcript before each message is the listener's when it wrote it, so signature and Finished MAC are over the same bytes; the dialer's ECDH on the share of ServerHello gives the listener's secret; the listener's CertificateVerify verifies under the key that the DIALER's policy reads from the certificate, though the listener's configuration check tied its signing key to the certificate as read under its own policy (the parsed certificate does not depend on the policy); every extension the listener sends was offered by the ClientHello it answered, also the one rebuilt after a retry; the retry the dialer saved matches the suite and group the listener then selects; one signature scheme has a backend, so the two policies always overlap. Checked on 2026-12-30 by function name against the judge reports and the open and merged PRs of this track: nothing on acceptance. Upstream master has since proved the no-retry case (EthLib #7489 of 12-28, #7615 of 12-29), after this PR was opened on 12-27; see prior art. The retry round is in neither.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L1565",
+      "relationship": "Lines 1521 to 1565 list what is proved of this handshake at the pin. Every theorem named there takes an accepted step as its hypothesis (what acceptance implies). That two honest endpoints get through is covered only by line 1565: 'The Python tests use independently signed libp2p certificates with known private keys and check both groups, both suites and retries'. This result proves, for all configurations, that no check on an honest peer's message fails."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Quic/Tls/Handshake.lean#L1141",
+      "relationship": "Defines every object of the statement: the two starts, the two step functions, Step, Completion, readMessage, checkFinished, authenticate and maxMessageSize."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Proofs/Quic/Tls/Handshake.lean#L117",
+      "relationship": "The two characterisations say when a Finished value and a CertificateVerify signature pass on a given state. The proof uses them in the direction upstream does not: it shows their right-hand sides hold on the states that the dialer and the listener actually reach when each is fed the other's messages. clientStep_peerId gives the dialer's reported peer ID."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Proofs/Quic/Tls/Crypto.lean#L194",
+      "relationship": "A generated CertificateVerify verifies under the matching P-256 key, and two honest shares give one ECDH result. Both are statements about one primitive with matching inputs as hypotheses. The proof derives those hypotheses inside the handshake: the key the verifier reads from the peer's certificate is the one the signer's configuration check matched, and the share in ServerHello is the listener's."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5595",
+      "relationship": "Merged result on what a listener answers to an honest first ClientHello: a refusal, one HelloRetryRequest or its flight of six messages. It stops at that answer; its limitations exclude the second ClientHello and say nothing on what the dialer does with the flight. This result starts where it stops: the flight is the hypothesis, also after a retry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4913",
+      "relationship": "Merged on 2026-12-27 (325): two ends that BOTH COMPLETE hold one transcript and one secret. Every accepted step is a hypothesis; its limitations say it 'does not prove liveness/existence of accepting configs'. This result is the other direction and shares no clause with it. Our own #6278 on the same agreement is withdrawn as a duplicate of #4913."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6229",
+      "relationship": "Our own merged result (2026-12-27): an invariant of one endpoint on arbitrary accepted inputs. It never shows that an input is accepted."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/7615",
+      "relationship": "Upstream master, after the pin and after this PR was opened (2026-12-27 08:21 UTC): EthLib #7489 (2026-12-28, serverFlight_accepted_of_start) and #7615 (2026-12-29, clientFlight_accepted_of_start) prove the same two directions of acceptance for a handshake WITHOUT a retry. Neither is in the pinned commit, and this proof uses none of their lemmas (it was written before them). What this result still adds to them: the HelloRetryRequest round, which both exclude."
+    }
+  ],
+  "research_direction": "Acceptance (completeness) of the libp2p QUIC TLS handshake of EthLib for two honest endpoints",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L1565",
+        "title": "EthLib SOUNDNESS.md, the libp2p QUIC certificate handshake",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Lines 1521 to 1565 list what is proved of this handshake at the pin. Every theorem named there takes an accepted step as its hypothesis (what acceptance implies). That two honest endpoints get through is covered only by line 1565: 'The Python tests use independently signed libp2p certificates with known private keys and check both groups, both suites and retries'. This result proves, for all configurations, that no check on an honest peer's message fails.",
+        "priority_evidence": "Pinned commit ffee2219818fbdc0d74e95989ac0fa97f3c796eb of ethereum/EthLib (pq branch), the pin of the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Quic/Tls/Handshake.lean#L1141",
+        "title": "EthLib: the libp2p QUIC certificate handshake (clientStart, serverStart, clientStep, serverStep)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines every object of the statement: the two starts, the two step functions, Step, Completion, readMessage, checkFinished, authenticate and maxMessageSize.",
+        "priority_evidence": "Pinned commit ffee2219818fbdc0d74e95989ac0fa97f3c796eb of ethereum/EthLib (pq branch), the pin of the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Proofs/Quic/Tls/Handshake.lean#L117",
+        "title": "EthLib proofs: checkFinished_eq_ok_iff, checkCertificateVerify_eq_ok_iff and the step theorems",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The two characterisations say when a Finished value and a CertificateVerify signature pass on a given state. The proof uses them in the direction upstream does not: it shows their right-hand sides hold on the states that the dialer and the listener actually reach when each is fed the other's messages. clientStep_peerId gives the dialer's reported peer ID.",
+        "priority_evidence": "Pinned commit ffee2219818fbdc0d74e95989ac0fa97f3c796eb of ethereum/EthLib (pq branch), the pin of the track policy."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Networking/Proofs/Quic/Tls/Crypto.lean#L194",
+        "title": "EthLib proofs: verifyCertificateVerify_signCertificateVerify, sharedSecret_x25519_eq_ok_iff, sharedSecret_p256_agree (and X25519.x25519_agree)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "A generated CertificateVerify verifies under the matching P-256 key, and two honest shares give one ECDH result. Both are statements about one primitive with matching inputs as hypotheses. The proof derives those hypotheses inside the handshake: the key the verifier reads from the peer's certificate is the one the signer's configuration check matched, and the share in ServerHello is the listener's.",
+        "priority_evidence": "Pinned commit ffee2219818fbdc0d74e95989ac0fa97f3c796eb of ethereum/EthLib (pq branch), the pin of the track policy."
+      }
+    ],
+    "discovery_basis": "The limitations of the agreement results (#4913, our withdrawn #6278) and of #5595 (the listener's first answer) both leave open whether the steps of two honest endpoints are accepted. Read the handshake module, listed every check of each receiving step, and proved each one against the message the other end's sending function builds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-quic-tls-honest-endpoints-accept-each-other-and-complete.json",
+    "reproduce": "Lean 4.36.0 with the track's Policy v7 stack: import the modules listed in the artifact, wrap the source in a namespace, lean --trust=0. Selected theorem TlsLive.result; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x10Ed833630413e6cC0000D3C5573C9a9C57B5b7e",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Claude (AI agent) chose the target, wrote and checked the Lean proof for instasamer. EthLib contributors supplied the definitions, the codec round trips, the check characterisations, the exchange agreement theorems and the sign-then-verify theorem.",
+    "agent": {
+      "model": "claude-fable-5-2",
+      "harness": "claude-code"
+    }
+  },
+  "limitations": "Conditional on the listener's flight: when a listener produces it is the subject of #5595, and no concrete pair of configurations is exhibited here, so this is not a closed existence statement. The dialer's sixth step is taken as returning: after the server Finished has passed (clause 2), that step can still fail on its own sends, when its Certificate does not encode or signing finds no nonce within the RFC 6979 search limit, which no theorem excludes; clause 3 covers every result it can return. The size bounds are hypotheses on the messages, not derived from the configurations; they are needed, since each end refuses a message over 64 KiB. The two certificate hypotheses are trust decisions of each side's policy and clock and cannot be derived. Honest delivery only: each end gets the other's messages unchanged and in order; nothing about an attacker, unforgeability or secrecy. The retry covered is the one EthLib's listener sends (it names a group, no cookie). That the two completions then report one transcript and one secret is #4913 and is not repeated. Messages after completion (tickets) are not covered. The proof unfolds each step function and discharges its checks one by one, then chains the states; the source is long (about 90 KB) because the listener's flight is unfolded once to read it and each receiving step once to pass it. It rests on upstream's codec round trips, the X25519 and P-256 exchange agreement theorems and the sign-then-verify theorem. Same statement as the head of 2026-12-27, which the isolated stage refused at one external kernel; the proof no longer goes through upstream's sharedSecret_x25519_agree."
+}
