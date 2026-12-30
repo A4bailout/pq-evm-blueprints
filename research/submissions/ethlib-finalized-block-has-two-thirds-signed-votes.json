@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "If a node finalizes a block, two thirds of the stake really signed for it, and every honest signer had it on its own chain",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EthLibFinalSigners.result proves the following. Take the network model of EthLib with any set J of honest validators, any behaviour of the others and any delay of messages. Take an honest node at any event, with its fork choice store. The theorem shows that its finalized checkpoint is that of the anchor, or else there is a state of a chain in the store and a set of unslashed active validators of that state with three things. The set holds at least two thirds of the active stake of the state. Each validator of the set signed a vote whose target is exactly the finalized checkpoint, in a message that was sent before. And each honest one of them made that vote at the attestation deadline of its slot, from an up-to-date store, with the finalized block on the chain of its own head. The finalized block is also on the chain of the store that holds the state. If the validators outside J hold less than two thirds of that stake, an honest validator is in the set.",
+  "novelty": "The library has a theorem of this shape for one honest vote and for the justified checkpoint of a store (Execution.justifiedHonestlySigned), and only when the stake of the others is bounded. For the finalized checkpoint it says where the field came from, not who voted for it. Here the checkpoint is the finalized one, the result is the whole quorum and not one voter, and the quorum needs no bound on the stake of the attacker. The step that was missing is that finality only moves a checkpoint that a count justified before: an induction over the states of the store, through every slot and epoch step, follows the previous justified, the current justified and the finalized checkpoint together back to the one count that set them. The voters that this count reads are then followed to signatures in sent messages, and for honest validators to the rule by which they vote.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/HistoricalSigners.lean",
+      "relationship": "Proves that the justified checkpoint of an honest store has one honest signer when the others are bounded. The way from a count to a sent message follows the same lemmas. It does not treat the finalized checkpoint, gives no quorum and does not say what the signer saw."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4488",
+      "relationship": "Merged: one slot step finalizes the previous epoch only for a checkpoint that was justified when that epoch ended. It is about one step of one state and has no votes, signatures or network."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6430",
+      "relationship": "Merged: when honest attesters agree in two epochs in a row and the votes are included, the epoch is finalized. That is the other direction, from votes to finality, with synchrony as a premise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6369",
+      "relationship": "Merged: two chains that finalize agree on one state or a third of the stake is accountable. It compares two chains and does not name who signed for a finalized block or what an honest signer saw."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6402",
+      "relationship": "Merged: the block that a light client shows as final is final at a full node. It rests on the sync committee and does not treat the votes behind the finality of the full node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5194",
+      "relationship": "Merged: when fast confirmation predicts a justified checkpoint. It predicts from support in the store and has no signatures behind finality."
+    }
+  ],
+  "research_direction": "From the finalized checkpoint of a node back to the signed votes and to what each honest signer saw",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Same search as in the discovery basis.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/HistoricalSigners.lean",
+        "title": "EthLib, signers of justified checkpoints",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Holds the library theorem for the justified checkpoint and the lemmas from the votes of held blocks to sent messages."
+      },
+      {
+        "priority_evidence": "Same search as in the discovery basis.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/ForkChoice/CheckpointBlocks.lean",
+        "title": "EthLib, the origin of the checkpoints of a store",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Gives the held state or the pulled-up state from which a store took its finalized checkpoint."
+      },
+      {
+        "priority_evidence": "Same search as in the discovery basis.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/EpochJustification.lean",
+        "title": "EthLib, justification and finalization in the epoch step",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "States what the epoch step does to the three checkpoints, which the induction uses."
+      }
+    ],
+    "discovery_basis": "Searched all track pull requests on 2026-12-28 for finalized with voters, signers and quorum, and for justifiedHonestlySigned; the nearest are in the prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-finalized-block-has-two-thirds-signed-votes.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-finalized-block-has-two-thirds-signed-votes.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by JspIIV; compiled with Lean 4.36.0, axioms checked."
+  },
+  "limitations": "It is a theorem on the EthLib model and says nothing on client programs. It covers the states of one fork, up to a time before the next one. The anchor state comes from a run from genesis and starts an epoch; for the finalized checkpoint of the anchor itself nothing is claimed. As premises, up to the time in question honest stores hold only blocks with a state root that is not zero and do not hold the parent of the anchor, and the active stake of each state of the store is more than one and a half effective balance increments, so that the floor of the total balance does not matter. The stake is that of the state in which the votes were counted, not the stake of today. A signature is a statement of a message in the model, whose authenticity the network model gives; no claim is made on forging. The slots of the votes are not listed, so the theorem does not count the votes per slot."
+}
