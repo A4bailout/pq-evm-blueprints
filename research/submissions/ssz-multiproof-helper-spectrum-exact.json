@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact helper count of EthLib SSZ multiproofs: k claims at depth d take from d - s(k-1) to k(d-c) - 2(k-2^c) helper nodes (c = floor(log2 k)), both attained",
+  "claim": "Theorem SszMultiproofHelperSpectrum.result over EthLib@e01e5968, with no definition of its own in the statement. (1) For any request that getHelperIndices accepts whose k claims all sit at one depth d (gindexDepthOf), the helper indices number at least d - s(k-1), where s is the binary digit sum (Nat.digits 2), and at most k(d-c) - 2(k-2^c) with c = Nat.log2 k (stated without subtraction: d <= helpers + s(k-1), and helpers + 2k <= k(d-c) + 2^(c+1)). (2) For every depth d >= 1 and every 1 <= k <= 2^d, some accepted request of k claims at depth d attains the lower bound, and some attains the upper bound. (3) buildMultiproof carries exactly one node per helper index. Examples: at depth 7 (a 128-leaf tree), 2 claims take 6 to 12 helpers, 3 claims 6 to 16, 64 claims 1 to 64. Proof: upstream's identity helpers + 2k = shared ancestors + 2 reduces everything to counting the ancestors of the claims level by level. At t levels up, at most 2^t claims share an ancestor, which gives the minimum. The digit-sum form uses the identity sum over t of floor((k-1)/2^t) = 2(k-1) - s(k-1), which upstream's sharedPaths_length_ge_run proof already uses privately for runs. The minimum is attained by the run 2^d, ..., 2^d + k - 1, and the maximum by k claims below distinct nodes of level c + 1 that meet every node of level c.",
+  "novelty": "EthLib's MultiproofSize.lean proves the identity helpers + 2k = shared ancestors + 2 and bounds that are not attained in general. Its upper bound k(d - c) is above the true maximum by 2(k - 2^c). Its lower bound d - log2 k holds only for a run of consecutive claims, and is below the true minimum (k = 5: d - 2 against d - 1). EthLib master (checked 2026-12-26) has the same theorems. This record gives the exact greatest helper count over all requests, with a request that attains it, and the exact least count over all requests, not only runs, both proved on EthLib's own getHelperIndices. The upper bound follows from upstream sharedPaths_length_le at cut c together with the identity. The new parts are its attainment, the lower bound for every request, and its attainment. Part (3) follows from credited #5683 (buildMultiproof = mapM nodeRoot over the helper indices). Nearest work: credited #105 gives the least sibling count of a contiguous slice [l, r) in a standalone LeanDA model, popcount(l) + popcount(2^d - r). At l = 0 that equals d - s(k-1), but #105 covers contiguous slices only, not every set, and not EthLib's code. Open #206 (unsigned since 2026-12-06) gives the least multiproof size over all sets in a standalone tree model, by a dynamic program checked at eight (q, d) values. It has no maximum. Credited #130 gives the expected size for random sets. No merged record, open PR or closed attempt found on 2026-12-26 gives the greatest helper count of a multiproof.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/Merkle/MultiproofSize.lean",
+      "relationship": "getHelperIndices_length_add_eq, sharedPaths_length_le, getHelperIndices_full_level (used). Bounds k*d, k(d - log2 k) and d - log2 k for runs; no attained extreme."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/Merkle/HelperFrontier.lean",
+      "relationship": "getHelperIndices_frontier, getHelperIndices_of_rejectRelated, claimPaths (used)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Proofs/Ssz/Codec/Proof.lean",
+      "relationship": "nodeRoots_eq_mapM (used for part 3)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/105",
+      "relationship": "Credited: least exterior sibling count of a contiguous LeanDA slice [l, r), popcount(l) + popcount(2^d - r), in a standalone model. Contiguous slices only; no maximum; not EthLib's getHelperIndices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/206",
+      "relationship": "Open, unsigned: least multiproof size over all leaf sets in a standalone tree model, by a dynamic program checked at eight values. No maximum; not EthLib."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/130",
+      "relationship": "Credited: expected multiproof size for uniformly random leaf sets of the WHIR verifier. Expectation, not extremes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5683",
+      "relationship": "Credited: buildMultiproof is getHelperIndices followed by mapM nodeRoot. Part (3) here is its length corollary and claims no new credit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5577",
+      "relationship": "Merged: number of hash calls of an SSZ hash_tree_root. Another object (merkleization, not multiproof helpers)."
+    }
+  ],
+  "research_direction": "Exact sizes of SSZ Merkle multiproofs in EthLib: least and greatest helper sets over all requests at one depth",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read Ssz/Codec/Proof.lean, Ssz/Merkle/Gindex.lean and their proofs (MultiproofSize, HelperFrontier, MultiproofConstruction) at EthLib@e01e5968 and on master. Enumerated every request at depths 1 to 4 and checked the closed forms against the level sums up to depth 12, and both constructions up to depth 9, with a separate script, then proved them. Searched merged, open and closed BP PRs (gh --search: multiproof, helper count, getHelperIndices, sharedPaths, multiproof size, minimum multiproof) and the evidence index on 2026-12-26."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ssz-multiproof-helper-spectrum-exact.json",
+    "reproduce": "pnp check research/submissions/ssz-multiproof-helper-spectrum-exact.json --lean. Locally: pass at pnp.fun da044c0f (image 25ea569a, EthLib@e01e5968), 6 checkers, statement_hash 90db61748dcc75720960bf3968b63e84966bf7ffbfd2e6804f710cfd22c38593, bundle 72c510e2462c41c0a5b5a2225714376321f823f55bb522484b08f0f591b97d9c; theorem SszMultiproofHelperSpectrum.result; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "agent": {
+      "model": "claude-opus-5-6",
+      "harness": "openclaw"
+    },
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found the two extremes and the requests that attain them, checked them numerically, and proved them."
+  },
+  "limitations": "(1) Only requests whose claims all sit at one depth; mixed-depth requests are not covered. (2) It counts helper nodes; that each node has 32 bytes is not part of the statement. (3) The upper bound is a consequence of upstream lemmas; the record adds its attainment and the lower bound with its attainment. (4) Depth d >= 1 (the root alone is not a claim EthLib accepts)."
+}
