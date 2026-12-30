@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The two readers of beacon history are exclusive: no slot is answered by both, and the historical-root frontier is exactly the Capella freeze",
+  "claim": "Over EthLib at the pinned commit. The subject is the pair of readers, not either one alone, and not the fork enum: for no slot do historicalRootAt and blockSummaryRootAt both succeed. The Capella freeze partitions slots between them, because the block summaries are numbered from the period after the last frozen historical root, so a header proof is checked against one root or the other and never against both, and the proof type of the header's fork is what selects the reader that can answer. Second, the frontier of the first reader: a historical root is present exactly while the slot's period is one of those frozen before Capella. The library characterises the other reader, blockSummaryRootAt_eq_ok_iff at Proofs/History/HeaderProof.lean:388, and that clause is cited here rather than restated; an earlier draft duplicated it and the clause was removed.",
+  "novelty": "historicalRootAt is mentioned in no proof file at the pin, while its twin blockSummaryRootAt has a characterisation at EthLib/Execution/Proofs/History/HeaderProof.lean:388. Clause two supplies the missing twin; clause one is the relation between the readers, which neither side of the library states. Screened at the pin across all 1,946 tracked .lean files under any Proofs path, by name and by the form of the statement, with a positive control that fires: blockSummaryRootAt one file, gasUsed 49 files. Distinguished from our own open submission on the same module, which partitions the fork enum into five intervals for the history proof type: that record's axis is the fork, this record's axis is the slot, and its subject is a single classification while this one relates two readers that can never both answer. Also distinguished from the nearest neighbour on this endpoint, whose subject is the per-tag first errors of history header proofs across ere and e2hs.",
+  "prior_art": [
+    {
+      "reference": "EthLib pinned Proofs/History/HeaderProof.lean:388, blockSummaryRootAt_eq_ok_iff",
+      "relationship": "The characterisation of the other reader, which this record cites as the companion half rather than restating. An earlier draft carried a third clause duplicating it exactly; the clause was removed."
+    },
+    {
+      "reference": "Our own open submission partitioning the history proof type into five intervals of the fork enum",
+      "relationship": "Same module, different axis. That record partitions forks and classifies one quantity; this one partitions slots and relates two readers. Neither implies the other: exclusivity over slots says nothing about which fork interval carries which proof type."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR 4519, History header proofs: exact first errors for all five tags, ere and e2hs, and a constructive slot-independence result",
+      "relationship": "Screened as the nearest neighbour, including its closure: it closed with no verdict comment at all, so it carries no merit signal either way. Its subject is the first error returned for each tag, not the exclusivity of the two readers."
+    }
+  ],
+  "research_direction": "Whether the proof type of a fork determines the reader uniquely in the other direction, from reader back to admissible forks.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scanning the pinned library for a name that its own Proofs tree never mentions, then checking the Proofs file for the sibling lemma before adding any clause, which is what caught the duplicated third clause."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/history-root-readers-are-exclusive-and-historical-frontier.json",
+    "reproduce": "Formal Lean over EthLib at the pinned commit e01e59681bcd8bafc31f57d379922995829e2a2c, Lean v4.36.0, axioms within [propext, Classical.choice, Quot.sound] and no others, no sorry, no admit, no native_decide. Build: lake env lean -M 12000 on the artifact source as its only file, in a checkout at that commit with the imported module compiled; the build returns exit 0 with no output at all, warnings included. Re-run and re-verified in a fresh checkout at that commit on 2026-12-29."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The exclusivity of the two beacon-history readers over slots, and the frontier of the historical-root reader, with the library's existing characterisation of the other reader cited rather than restated."
+  },
+  "limitations": "The exclusivity is over the readers as the pinned module defines them and over slots, not over forks; which proof type a fork carries is a separate question and is the subject of a different submission. The frontier clause is stated for the periods frozen before Capella as the pinned constants fix them, so a change to those constants would change the statement rather than refute it. Nothing here is claimed about the first error either reader returns when it fails."
+}
