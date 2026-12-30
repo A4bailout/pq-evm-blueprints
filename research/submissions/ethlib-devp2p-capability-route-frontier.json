@@ -1,0 +1,50 @@
+{
+  "attribution": {
+    "contributions": "Proved the exact devp2p capability negotiation and routing frontier of EthLib: sharedCapabilities is exactly the both-listed capabilities at the highest shared version per name, with unique names in alphabetic order; sharedMessageOffsets is symmetric in the two Hello lists, so both peers compute the same message ID blocks from 0x10; route on the negotiated offsets succeeds exactly on the negotiated ID range, returns a shared capability with relative ID below its length at its offset, and negotiated blocks are disjoint. Root statement names no self-defined definitions and contains no let/match.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "wallet": "0x33455e66A9072A680c89c99fd6B466dCA124120e"
+  },
+  "claim": "ethlib_devp2p_capability_route_frontier. For any capability ID lengths and any two Hello capability lists, EthLib sharedCapabilities contains exactly the capabilities listed by both peers at the highest shared version of their name, no two shared capabilities share a name, and the shared list is in alphabetic name order; sharedMessageOffsets from the two lists in either order are equal, so both peers negotiate the same message ID blocks, and the offsets list the shared capabilities in order; route on the negotiated offsets finds a capability exactly for IDs from BASE_PROTOCOL_LENGTH up to BASE_PROTOCOL_LENGTH plus the total IDs the shared capabilities need, a routed ID belongs to a shared capability at a relative ID below its length at its negotiated offset, and no ID lies in two different negotiated blocks. Root statement names no self-defined definitions and contains no let/match.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/artifacts/ethlib-devp2p-capability-route-frontier.json",
+    "kind": "formal",
+    "reproduce": "Run pnp check research/submissions/ethlib-devp2p-capability-route-frontier.json --lean under Policy v7. Select ethlib_devp2p_capability_route_frontier; its eight conjuncts are the sharedCapabilities membership characterization, unique names, alphabetic order, symmetry of sharedMessageOffsets in the two Hello lists, offsets listing the shared capabilities, the exact route success range from BASE_PROTOCOL_LENGTH, the routed capability and relative ID bounds, and disjointness of negotiated blocks."
+  },
+  "kind": "lemma",
+  "limitations": "The result classifies capability negotiation and message ID routing: sharedCapabilities, sharedMessageOffsets and route. It does not classify Hello decoding, the p2p message IDs below 0x10, Snappy compression, or the 16 MiB message size limit in the session step. The ID length of each capability is an arbitrary function, as EthLib takes it.",
+  "novelty": "Session-step classification on this track decides each frame by the first check it fails, but no result proves the negotiation itself: that sharedCapabilities keeps exactly the highest shared version of each name with unique names in alphabetic order, that sharedMessageOffsets is symmetric so both peers form the same message ID space from their two Hello lists, and that route on those offsets succeeds exactly on the compact range from 0x10 to 0x10 plus the total negotiated IDs, with disjoint blocks. This is the agreement a session relies on: an ID one peer routes to a capability is routed to the same capability by the other, and every ID outside the negotiated range is the unknown-ID rejection.",
+  "prior_art": [
+    {
+      "reference": "EthLib devp2p session frontier: an active session answers every frame by the first check it fails, from the split of the frame to the 16 MiB limit (closed on this track, PR 4498)",
+      "relationship": "Classifies the session step frame by frame; the present result proves the negotiation and routing layer under it: sharedCapabilities membership, symmetry of sharedMessageOffsets, and the exact route success range with disjoint blocks."
+    },
+    {
+      "reference": "Exact EthLib RLPx await-Hello frontier: split, id and decode precedence, identity closes with 0x09, closed masks every frame (closed on this track, PR 5251)",
+      "relationship": "Classifies frames before and at Hello; the present result starts from the two Hello capability lists and proves both peers negotiate identical ID blocks and route exactly on that range."
+    },
+    {
+      "reference": "EthLib discv5 cache sequence exact: session and challenge stores hold min(distinct peers, 1024), full cache evicts an old peer (credited on this track, PR 6442)",
+      "relationship": "discv5 session and challenge cache occupancy over arrival sequences; the present result is devp2p capability negotiation and message ID routing, a different mechanism."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Searched open and closed PRs on pq-evm-blueprints 2026-12-29 via authenticated GitHub search: sharedCapabilities negotiate route (0 results), sharedCapabilities route (0), sharedMessageOffsets (1, await-Hello classification PR 5251), devp2p capability offsets (1, session frontier PR 4498); no negotiation symmetry or route-range result. Credited slugs in state.json and research/frontier.json checked: no devp2p capability slug. Pinned EthLib e01e5968 Networking/Devp2p/P2p.lean and Session.lean fetched via GitHub API: the offsets function is sharedMessageOffsets at the pin and the session step is receiveFrame, sharedCapabilities/messageOffsets/route/BASE_PROTOCOL_LENGTH bodies identical to the local tree.",
+    "mode": "integration",
+    "sources": [
+      {
+        "authors": [
+          "Ethereum Foundation"
+        ],
+        "priority_evidence": "Normative source for devp2p capability negotiation and message ID multiplexing that sharedCapabilities, sharedMessageOffsets and route implement.",
+        "reference": "https://github.com/ethereum/devp2p/blob/9a2eb4d5b9f652063eb28e55753fb877a311e07d/transport/rlpx.md#capability-messaging",
+        "relationship": "The rlpx text specifies that shared capabilities are sorted alphabetically, the highest shared version wins, and message IDs are assigned compactly from 0x10 in that order; EthLib implements this in sharedCapabilities and sharedMessageOffsets, and route reads the blocks back.",
+        "title": "RLPx: Capability Messaging and Message ID-based Multiplexing"
+      }
+    ]
+  },
+  "research_direction": "EthLib devp2p networking: exact capability negotiation symmetry and message ID routing range",
+  "schema_version": 3,
+  "title": "EthLib devp2p capability route exact: both peers negotiate the same ID blocks from 0x10, route succeeds iff the ID is negotiated (formal)"
+}
