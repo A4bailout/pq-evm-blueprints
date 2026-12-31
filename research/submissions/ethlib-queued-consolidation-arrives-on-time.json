@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Unless its source is slashed, a queued consolidation pays in the slot that opens the withdrawable epoch, through PQ, and withdrawals cannot take it first",
+  "claim": "Over pinned EthLib@ffee2219, any preset, config with a positive MIN_VALIDATOR_WITHDRAWABILITY_DELAY, and signature checks. OnTime.result takes a chain from genesis to a state x, then any run (slots with fork upgrades, and signed blocks) to a state y, both at Electra or later, PQ included. Let c be a pending consolidation in the queue at x. (1) On time. The source of c is in the registry at y, and unless it is slashed there, c is still in the queue at y exactly when the epoch of y is before the withdrawable epoch that the source has at y. So neither the entries ahead of c, nor later requests, nor an upgrade can hold it back, and it never settles early. (2) The payment. If c is not in the queue at y, some slot step contained in the run has settled it: c is in the queue before that slot, and the pending consolidation stage of its epoch transition takes a front part of the queue with c in it. For each entry of that part there is one amount. If the source is slashed at that stage the amount is 0. Otherwise the slot opens the epoch in which the source may withdraw, and the amount is at most the effective balance of the source and at least the smaller of its balance at the start of the stage and its effective balance. So it is just the effective balance whenever the balance covers it. For every validator, the balance after the stage plus the amounts it sends equals the balance before plus the amounts it receives; chains of consolidations in one pass are included. (3) No loss to withdrawals. For each block contained in the run that starts with c in the queue, the withdrawals that EthLib expects at the point where the block computes them, together with min(balance, largest effective balance) of the source, are at most its balance there. So they can take only what lies above the largest effective balance. From Gloas this part assumes that the source index does not read as a builder index. If y is at PQ, two facts about the configuration are assumed, which hold on mainnet: Config.WithdrawalDelaysOrdered (256 and 16384 epochs), and an epoch of two slots or more. No bound on the length of the queue is assumed.",
+  "novelty": "Known before: upstream (Run.pendingConsolidationsOrdered) and #511 show that the queue is in withdrawal order and that no queued source may withdraw at the current epoch. They do not say that an entry stays until then, that a run settles it, or what is moved. #616 computes one call of the stage at PQ; #697 keeps the total balance over slot runs. getExpectedWithdrawals_capped leaves the capped balance only if no partial withdrawal is pending. None follows one entry from its place in the queue to its payment. New here: (a) run_settles, an induction over slots, epochs, blocks and upgrades: the entry is still queued, or one slot of the run settled it and its source is done (slashed, or withdrawable). (b) Keep, a relation carried through every operation of a block and every epoch stage: a validator with an exit keeps one, its withdrawable epoch never falls, and it changes only for a slashed one. PQ breaks it, since the upgrade lowers epochs; done_upgrades handles this. (c) sound_run: the order through PQ without the backlog bound that upstream assumes, as a queued source holds no PQ registration, so the upgrade lowers all of them alike. #511 had this idea at an older pin; it is proved anew here. (d) slot_settles pins the states around the stage inside the epoch; early_stays shows that an entry that must wait stops the pass. (e) pass_ledger: one amount per entry and one equation per validator, also when a target is the source of a later entry. (f) sweep_leaves: partial withdrawals pay nothing to a validator with an exit, so upstream's premise on them is not needed. PR titles and merged records were searched on 2026-12-29 for consolidation, settle, queue and sweep.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/511",
+      "relationship": "Merged: the order of the queue across PQ, and none withdrawable at the current epoch. A property of each state. Here one entry is followed over a run to the slot that settles it, with the amount. It showed first that the order survives PQ without a bound on the backlog; sound_run proves this again at the current pin from PqRegistrationsLive. Not used as a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/616",
+      "relationship": "Merged: the full return value of processPendingConsolidations at PQ for any queue. One call, no run, no withdrawals. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/697",
+      "relationship": "Merged: balance accounting over slot runs, with conservation of the total by consolidations and the residual of one source. No blocks, and not when a given entry settles. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6423",
+      "relationship": "Merged: how late the exits of accepted consolidation requests can be, on a trace that the caller supplies before PQ. It is about the epoch that is assigned; here that epoch is met. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5882",
+      "relationship": "Merged: the withdrawal sweep pays every withdrawable validator within a number of blocks. Another promise, for validators that may already withdraw; here the source may not yet. Not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/PendingConsolidations.lean",
+      "relationship": "Used: the order of the queue on runs, the distinct sources, and the steps that keep the queue. At PQ its run theorem assumes a bound on the backlog, which is not needed here. It has no result on when an entry settles or what it pays."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/PqRegistrationsLiveRun.lean",
+      "relationship": "Used: on every chain a PQ registration names only a validator that has not started to exit. It does not speak of consolidations."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/BalanceCappedWithdrawals.lean",
+      "relationship": "Used: the bound for the sweep loop. Its theorem on all expected withdrawals assumes that no partial withdrawal of the validator is pending; here an exit epoch replaces that premise."
+    }
+  ],
+  "research_direction": "EthLib consensus: the promises of the pending queues",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the proofs of EthLib on pending consolidations and the credited records on that queue on 2026-12-29. They describe the queue in each state; that an accepted consolidation is carried out, when, and with how much stake was open."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-queued-consolidation-arrives-on-time.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-queued-consolidation-arrives-on-time.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3650f0ff52210b9199b7d96e92F9D39F85f415dE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-6"
+    },
+    "contributions": "The Lean statement and the proof were produced by the claude-opus-5-6 agent in Claude Code; the contributor directed the work."
+  },
+  "limitations": "This follows from the consensus specification that EthLib models. It starts once the entry is in the queue; whether a request is accepted, and how far off its epoch is, are not covered. The run is given: that the chain goes on, or that a step succeeds, is not shown. The withdrawable epoch is read at the later state, since the upgrade to PQ can lower it. Penalties, slashings and the largest effective balance can lower what is there to move; only withdrawals are excluded as a loss, and part (3) speaks of each block by itself. If the source is slashed, the entry is dropped without a payment and no epoch is given for that. The amount is given by bounds, since an earlier entry of the same pass may pay into the source. The credit is shown at the end of the stage; the effective balance of the target follows by the usual rules and is not described. No example run is constructed."
+}
