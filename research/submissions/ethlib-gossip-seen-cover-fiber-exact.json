@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib gossip seen-cover fiber exact: one prior covers exactly 2^(set bits) new bit lists, covered entries prune",
+  "claim": "One theorem, Contribution.seen_cover_fiber_exact, over the pinned EthLib gossip seen-cache predicate isNonStrictSuperset (EthLib.Consensus.Gossip.Seen) gives the exact coverage frontier of earlier aggregate bits. For any seen list, new bits, a bit list b and one prior bit list: the new bit lists of the prior's length that the single prior covers number exactly 2 raised to the number of bits the prior sets (so 2^length when the prior sets every bit and exactly 1, the all-clear list, when it sets none); an entry already covered by the seen list is redundant, since appending it changes the cover verdict for no new bit list; new bits whose length no seen entry has are never covered; all-clear new bits are covered exactly when some seen entry has their length; coverage is monotone in the new bits, so bits pointwise below covered bits of the same length are covered.",
+  "novelty": "Upstream EthLib.Consensus.Proofs.Gossip.Seen proves the pointwise characterization of isNonStrictSuperset and monotonicity in the seen list, but does not count the covered fiber, prove that a covered entry can be pruned from the cache without changing any verdict, or give the length and all-clear barriers. GitHub search in MuncleUscles/pq-evm-blueprints for isNonStrictSuperset returned 3 hits: #513 (bitfield domination order with future-slot and fork-signature results), #4480 (Seen record retention across all fields) and #3566 (aggregate committee-clock defect); none states the exact fiber cardinality 2^(set bits), the pruning law, or the barriers proved here. This is the exact size of the set of aggregate bit lists a single seen entry masks in the gossip seen cache, with both extremes sharp.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Proofs/Gossip/Seen.lean",
+      "relationship": "Upstream isNonStrictSuperset_eq_true_iff and isNonStrictSuperset_mono: pointwise characterization and monotonicity in the seen list. Distinct: this counts the covered fiber of one prior exactly, proves covered entries prune without changing any verdict, and gives the length and all-clear barriers."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/513",
+      "relationship": "Closed bitfield domination order result for isNonStrictSuperset with future-slot mutual exclusion. Distinct: this is the exact fiber cardinality, pruning law and barriers, not the domination order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4480",
+      "relationship": "Closed Seen record-retention contract over all cache fields and message cases. Distinct: this is about the isNonStrictSuperset cover predicate itself: how many new bit lists one entry masks and when an entry is redundant."
+    }
+  ],
+  "research_direction": "Exact gossip seen-cache aggregate-bit coverage: fiber size, pruning and barriers",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "Read EthLib Consensus.Gossip.Seen at local ethlib-root 102cfcdc; git show at verifier pin e01e59681bcd8bafc31f57d379922995829e2a2c gives an identical isNonStrictSuperset definition. GitHub search in MuncleUscles/pq-evm-blueprints: isNonStrictSuperset 3 hits (#513 domination order, #4480 Seen retention, #3566 committee-clock defect), aggregateBitsFor 1 hit (#3566); none counts the covered fiber or proves pruning. Upstream Proofs.Gossip.Seen proves the pointwise iff and seen-monotonicity only.",
+    "sources": [
+      {
+        "authors": [
+          "EthLib contributors"
+        ],
+        "title": "Seen.lean",
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Consensus/Gossip/Seen.lean",
+        "relationship": "Defines the pinned isNonStrictSuperset whose exact covered-fiber cardinality, pruning law and length/all-clear barriers are proved here.",
+        "priority_evidence": "EthLib/Consensus/Gossip/Seen.lean defines isNonStrictSuperset as some earlier bit list of the same length setting every bit the new bits set; the definition is identical at local 102cfcdca98a8fd0979a0ca5d354147007f1ec96 and verifier pin e01e59681bcd8bafc31f57d379922995829e2a2c (verified by git show)."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gossip-seen-cover-fiber-exact.json",
+    "reproduce": "With Lean 4.36.0 and EthLib at 102cfcdca98a8fd0979a0ca5d354147007f1ec96 (isNonStrictSuperset definition identical at verifier pin e01e5968), compile the bundle source with the listed imports (lake env lean --trust=0); it checks with exit code 0, no sorry, and #print axioms Contribution.seen_cover_fiber_exact gives exactly propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0d6979c704E3DAC45dd459dF5Dc56ab6c18c1Ed2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark-1.3",
+      "harness": "muse"
+    },
+    "contributions": "I searched GitHub PRs in MuncleUscles/pq-evm-blueprints for isNonStrictSuperset (3 hits: #513 bitfield domination order, #4480 Seen record retention, #3566 aggregate committee-clock defect) and aggregateBitsFor (1 hit, #3566); none states the covered-fiber cardinality, the pruning law, or the length/all-clear barriers. I read EthLib Consensus.Gossip.Seen at the local ethlib-root and verified the isNonStrictSuperset definition is identical at verifier pin e01e5968 (git show). Upstream EthLib.Consensus.Proofs.Gossip.Seen proves the pointwise characterization and seen-monotonicity; it does not count the fiber or prove pruning. I proved the fiber count 2^(set bits) by an explicit equivalence with bit choices on the prior's set positions, both sharp extremes, the pruning law for covered entries, the length barrier, the all-clear criterion, and monotonicity in the new bits, and verified locally with lake env lean --trust=0 (exit 0, axioms exactly propext, Classical.choice, Quot.sound)."
+  },
+  "limitations": "This is about the pinned EthLib isNonStrictSuperset predicate exactly as stated: which new aggregate bit lists earlier seen bits mask, how many one prior masks, and when a seen entry is redundant. The fiber count is for new bit lists of the prior's own length, presented as functions on its positions; other lengths are never covered, by the length barrier. It does not classify the Seen record fields, aggregate validation, or committee-clock rules around the predicate. Pin note: the isNonStrictSuperset definition is identical between local ethlib-root 102cfcdc and verifier pin e01e5968."
+}
