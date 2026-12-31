@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "After a mass slashing mainnet justifies no new checkpoint for a week: 450,000 slashed validators outweigh 23.3 million ETH that may still vote (Electra, Fulu)",
+  "claim": "Over pinned EthLib@ffee2219, mainnet preset and config, any signature checks. FinalityHalt.result takes a chain from genesis to a state start at Electra or later, a run to a state hit, and a run on to a state last before Gloas. Runs are slots with epoch transitions and fork upgrades, and signed blocks. The epoch of last is at most 1,575 epochs (one week) after that of start. Each validator of a finite set, the offenders, is slashed by a step between start and hit. Right before that step it is active, not slashed, has no exit epoch, an effective balance of at least 32 ETH, a balance of at least 31 ETH and an inactivity score of at most 100; after it, its withdrawal credential is not compounding. In every state from start to last the total active balance is at least 1 million ETH. For a state, let votes be the effective balance of the unslashed validators active in the current epoch, plus three times that of the unslashed validators active in the previous epoch but not in the current one. (1) If in every state from hit to last, votes is below 54 ETH times (number of offenders - 4,096 - 8 for each epoch since start), then last has the same current justified checkpoint as hit, and the finalized checkpoint of last is not of a later epoch than that justified checkpoint. So no new checkpoint is justified, even if every unslashed validator votes on time in every epoch; only what was justified at hit may still be finalized. (2) With 450,000 offenders or more it is enough that votes is at most 23.3 million ETH in these states. The reason: a slashed validator stays in the total active balance until its exit epoch, and exits are limited to 256 ETH per epoch, but its votes no longer count. No premise says who sits in a sync committee, how anybody votes, or when the offenders leave.",
+  "novelty": "Known before: one call of the justification stage does not justify an epoch if its voters hold less than two thirds of the active stake (#5249, part 3, with that shortfall as a hypothesis). Records on the inactivity leak show how finality comes back when absent validators lose stake (#3489, #5234, #5942). None derives a shortfall, says how long it lasts, or speaks of slashed validators in the total. New here: the shortfall follows from the slashings, at every epoch of a week. (a) stuck and halt: slashed stake against unslashed stake, for any votes. Votes for the previous epoch count validators that have left the total since; the term with factor three covers them. (b) Held, start and held: an invariant carried from the slashing step through slots, epochs, blocks and upgrades. In a leak of a week, where scores grow by 4 an epoch and the penalty grows with them, each offender keeps an effective balance of 27 ETH. (c) Seats.keys and Seats.holders: over a run of k sync committee periods at most 512 k validators hold a seat, by the distinct keys of the registry. This removes the usual premise that a validator has no seat. (d) gone: at most 8 offenders per epoch leave the active set. (e) stays: the invariants joined at each slot of the run. Two parts come from our merged records and are proved again in this file: the exit churn bound of #6455, and the balance steps of a slashed validator of #6433, which assumed no leak and no seat; here both are lifted. Merged records and open PR titles were searched on 2026-12-29.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5249",
+      "relationship": "Merged: justification needs voters with two thirds of the active stake, and an epoch whose voters hold less is not justified by a call. That the voters hold less is its hypothesis, for one call. Here it is derived from the slashings, for all votes and each epoch of a week. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6455",
+      "relationship": "Merged, our own: how much slashed stake can pay the correlation penalty. Its potential for the exit churn is reused here (namespace Churn) for a count of the offenders that leave. It has no result on votes, justification or finality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6433",
+      "relationship": "Merged, our own: what one slashing costs a validator that is slashed nearly alone while the chain finalizes and that has no sync committee seat. The steps for the balance are reused and extended to a leak. It says nothing on finality."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/3489",
+      "relationship": "Merged: the leak as a trace of one absent validator, with the epoch of its ejection. No slashing and no chain run. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5942",
+      "relationship": "Merged: decay of absent validators and recovery of finality from included votes, across forks. It shows when finality returns, given a quorum; here no quorum can exist. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5234",
+      "relationship": "Merged: the leak joined to justification and finalization by included votes, and the end of the leak. The opposite direction. Not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/FfgJustification.lean",
+      "relationship": "Used: what the weighing step does to the current justified checkpoint. One call; no bound on the stake that can vote."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Consensus/Proofs/Transition/SyncCommitteeProvenance.lean",
+      "relationship": "Used: the sync committee stays the same inside a period. It does not count who can hold a seat over a run."
+    }
+  ],
+  "research_direction": "EthLib consensus: liveness of finality after an attack",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the proofs of EthLib on justification, the leak and slashing, and the credited records on them, on 2026-12-29. They say how finality is reached or comes back; for how long it is out of reach after a mass slashing was open."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-mass-slashing-halts-finality-for-a-week.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-mass-slashing-halts-finality-for-a-week.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3650f0ff52210b9199b7d96e92F9D39F85f415dE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-6"
+    },
+    "contributions": "The Lean statement and the proof were produced by the claude-opus-5-6 agent in Claude Code; the contributor directed the work."
+  },
+  "limitations": "This follows from the consensus specification that EthLib models. The condition is sufficient, not necessary: smaller slashings may halt finality too, and the constants are rounded against the result. The week runs from the start of the attack. The end of the halt is not described; 1,575 epochs is only as far as the proof goes. A checkpoint that is justified at hit may still be finalized. The bound on votes is a premise on the states of the given run, so deposits that activate are for the reader to bound. The part for validators that have just left is kept as a premise too, since the exit churn counts a validator when its exit is set and its effective balance can still change after that. With 32 ETH each, 450,000 offenders hold 14.4 million ETH, about 38 percent of the stake if the rest is 23.3 million ETH. The run is given: that so many validators get slashed, or that the chain goes on, is not shown, and no example run is constructed. Offenders with compounding credentials, with an effective balance below 32 ETH or with an exit under way are not counted. 4,096 offenders are left out as possible sync committee members. Runs that reach Gloas are not covered. The result is about the state of one chain, not about the fork choice, and says nothing on safety or on whether blocks go on."
+}
