@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "One guarded write induction for EthLib validator registry updates before and from Electra",
+  "claim": "For every preset and fork, if processRegistryUpdates cfg s = .ok t, then R s t for any reflexive transitive state relation stable under (1) a same-index eligibility-only write that keeps an assigned activationEligibilityEpoch, (2) a same-index activationEpoch-only write on an unassigned validator whose eligibility epoch is at most the finalized epoch at that write, and (3) successful initiateValidatorExit cfg with the validator activationEpoch at most the current epoch of that very state. Both writes include the old record lookup. No reachability, size, queue ordering or fork hypothesis is required.",
+  "novelty": "One relation interface across both fork algorithms exposes four guards. Before Electra it connects queue membership and uniqueness to the record at activation, and a checked index conversion to the record AFTER the eligibility write at ejection. From Electra it recovers the same facts inside the single pass. EthLib ActivationExitOrder.Kept can use all four: queue eligibility cannot reset, activation is fresh and finalized, and ejection sees a reached activation. The same theorem replaces the registry part of RegistryLifecycle. These are local proof replacements, not third-party reuse or new chain conclusions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/2301",
+      "relationship": "Introduced RegistryLifecycle. In the pinned snapshot the assigned-activation proof can use the unassigned guard directly instead of rebuilding the queue argument."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/2426",
+      "relationship": "Introduced ActivationExitOrder. Its current internal conjunction uses all guards, including finalized eligibility. These two internal applications are from the same project and originating author."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+      "relationship": "ActivationExitOrder privately proves these guards for its fixed conjunction; this proof adapts its distinct-index induction to arbitrary relations. RegistryLifecycle supplies foldActivateValidator_of_queue for the last fold only. EpochBaseLaws allows changes to assigned eligibility and asks for unconditional exit closure. Neither gives this guarded interface."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/507",
+      "relationship": "Uses both unassigned activation and activation by the time of ejection for its settled invariant. Here those are premises available to the handlers, not conclusions that callers reconstruct from both folds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1295",
+      "relationship": "Uses both guards for the future-exit invariant. The present proof draws on this case analysis but supplies the guards to arbitrary relations through the successful registry operation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6311",
+      "relationship": "ActivationClock studies the post-Electra finality schedule on reachable chains. This lemma neither assumes genesis nor determines the schedule; it isolates write obligations for both registry algorithms."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5648",
+      "relationship": "Status monotonicity with exceptions needs the implication that an assigned eligibility epoch survives a queue write. In a private reconstruction at 2ca0b1ca49f2, applying registryWriteInduction in kept_processRegistryUpdates replaced a 38-line case analysis with eight lines. ValidatorStatusRuns.result was unchanged and uses that replacement. The counts exclude the shared rule and import. This use tests the eligibility guard only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/779",
+      "relationship": "Electra outcome classification, not a relational induction principle through both the earlier activation queue and the later single pass."
+    }
+  ],
+  "research_direction": "Reusable transition induction for EthLib consensus validator lifecycle proofs across fork boundaries.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/e01e59681bcd8bafc31f57d379922995829e2a2c",
+        "title": "EthLib consensus transitions and epoch proofs",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "The pinned transition, accessor and fold facts are used directly.",
+        "priority_evidence": "EthLib provides the Electra-only induction and the earlier two-pass decomposition; neither directly supplies the guarded relational rule across forks."
+      }
+    ],
+    "discovery_basis": "Compared the published registry arguments of #507, #1295, #3921, #4400 and #4356 against EthLib epoch and mutator laws. The proof adapts the queue induction of ActivationExitOrder, uses the upstream fork split and the eligibility sentinel test."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/registry-write-induction.json",
+    "reproduce": "Run pnp check research/submissions/registry-write-induction.json --lean with the policy v7 image for EthLib e01e5968."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51106dc53F1BDcCAc07aFcC62dc6092dcc096Be0",
+    "contributions": "Guarded relation statement, proof and comparative analysis prepared with Devin. EthLib and the individual application arguments belong to their respective cited authors.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "Devin"
+    }
+  },
+  "limitations": "A preservation rule for successful registry processing, not totality or a characterization of errors, activation order, ejection thresholds or churn. The activation handler accepts any new epoch on an unassigned record; the exit handler does not receive a balance threshold or an upper bound on exit time. Does not prove the downstream chain theorems by itself. The two EthLib clients originate with the same author. Among those two, only the internal conjunction of ActivationExitOrder uses all four guards. The extra check against #5648 is a private application."
+}
