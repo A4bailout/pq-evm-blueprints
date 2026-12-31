@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Before Glamsterdam, gas used bounds state growth: the transactions of any run of blocks fill at most gas used / 16,000 storage slots (/ 10,000 before London)",
+  "claim": "Over pinned EthLib@ffee2219. SlotGas.result takes any run of blocks that stateTransition accepts (ChainRunTo), from any chain, with each block at a fork from Frontier to BPO5; the run may cross any upgrades between them. The price of a slot at a fork is STORAGE_SET less STORAGE_SET / maxRefundQuotient: 20,000 less a fifth, so 16,000 gas from London, and 20,000 less a half, so 10,000 gas before London. (1) A fill is a transaction of a block of the run that takes a storage slot from zero, in the state just before the transaction, to a nonzero word, in the state just after it. Any finite set of distinct fills has at most as many members as the sum over the blocks of floor(header.gasUsed / price). A slot that is cleared and filled again by a later transaction counts again. (2) For any finite set of slots, the number of them that hold a nonzero word after the run is at most the number before it, plus the same sum, plus for each block SYSTEM_TRANSACTION_GAS / STORAGE_SET = 1,500 for each system contract of its fork (none before Dencun, one at Dencun, four from Pectra to BPO5). This part counts every change of the block: transactions, system calls, the DAO transfer, withdrawals and rewards. There is no premise on the state before the run, on the code of any contract, or on the gas limits. For a block with 60,000,000 gas used, (1) gives at most 3,750 fills.",
+  "novelty": "SOUNDNESS.md at the pin, L2484-2485, on the prices of SSTORE: \"The theorems read the prices and refunds of single writes that stay, not a run of the interpreter\", and they do not cover \"the writes of a frame that reverts\". This record carries the price of a new slot through whole runs of the interpreter, with nested calls, creations and rollbacks, then through settlement, blocks and chains. It gives a lower bound on the cost, not the exact net price. New: (a) STORAGE_SET * (slots of a set S that hold a word) + gas left never rises in a message, for any set S that is zero in the block state (messages_pay). Counting against the block state makes a rollback, and an account created and wiped, harmless. (b) after settlement a transaction pays the price for each slot, whatever refunds it collects from clearing other slots (tx_pays). (c) the sum over the transactions of a block, against the gas used in its header, and over a run of blocks across upgrades (run_fills). (d) the net growth with system calls, which no block gas counts (run_grows). Nearest: open #6848 (after #6577, closed) bounds the new slots of one Glamsterdam block by gas used / 97,920, from the state gas meter of EIP-8037. Before Glamsterdam there is no such meter: new slots are paid from the same gas as all else and refunds return part of it. It has no run of blocks and no system calls. #5124 (credited) bounds log bytes by gas used in one block from London to BPO5. Its potential also holds a credit per slot, against refunds; it states no bound on slots. Such a credit rests on a clear costing at least its refund, which fails before London (15,000 back for at most 5,000). Here only the refund cap is used, so all forks from Frontier are covered. Searched on 2026-12-29 and again on 2026-12-31: claims of merged records and titles of open PRs. None bounds new slots by gas before Glamsterdam.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L2470-L2485",
+      "relationship": "Describes the net metering theorems of SSTORE and their limit: single writes that stay, not a run of the interpreter, nor a frame that reverts. Here the cost of a new slot is followed through such runs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Evm/Call/Run.lean",
+      "relationship": "Used: processMessage_frame_byKind, the induction over nested messages. The relation carried through it (Paid, MPaid) is new."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Execution/Proofs/Transactions/StorageAt.lean",
+      "relationship": "Used: steps outside the message keep or wipe the storage of each address (KeptOrWiped), so they fill no slot. It says nothing on gas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6848",
+      "relationship": "Open; the same author closed an earlier version, #6577: the same question for one Glamsterdam block, from the state gas of EIP-8037 (97,920 per slot). Here: the forks before it, where execution gas and refunds decide, and runs of blocks with system calls. The idea to count one fill per transaction is shared. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/5124",
+      "relationship": "Credited: from London to BPO5 the bytes of receipts are at most gas used / 8, by a potential with a credit of 1,900 gas for an accessed slot and 19,900 more for one filled from zero. It states a bound on logs only. That credit suggests a larger price from London than the one here. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/798",
+      "relationship": "Credited: k+1 warm writes to one slot cost k reads plus the direct write. It is about a list of prices and not about an execution. Not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6379",
+      "relationship": "Merged: a slot changes only by an SSTORE of a run at its contract. It says who changes a slot and not what the change costs. Not used."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-3529",
+      "relationship": "Sets the refund cap to a fifth of the gas used, to limit what refunds return. The factor between 20,000 and 16,000 comes from this cap."
+    }
+  ],
+  "research_direction": "EthLib execution: resource bounds on the state from the gas of blocks",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Asked on 2026-12-29 which resource bounds of Ethereum have no theorem over EthLib. SOUNDNESS.md says that the SSTORE price theorems stop at single writes, and no credited record bounded the growth of storage by gas."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gas-used-bounds-storage-growth-before-glamsterdam.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-gas-used-bounds-storage-growth-before-glamsterdam.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x3650f0ff52210b9199b7d96e92F9D39F85f415dE",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code",
+      "model": "claude-opus-5-6"
+    },
+    "contributions": "The Lean statement and the proof were produced by the claude-opus-5-6 agent in Claude Code; the contributor directed the work."
+  },
+  "limitations": "The bound is an upper bound on fills. No block that reaches it is constructed; the intrinsic gas of each transaction and the cost of cold accesses keep real blocks below it. The price takes the refund at its cap and does not count the cost of the writes that earn the refund. From London a clear costs more than it refunds, so 16,000 is not expected to be the best constant: the slot credit inside the proof of #5124 suggests 21,800 for London to BPO5. 16,000 is what the cap alone gives, by one argument for all these forks. It covers forks before Glamsterdam only. From Glamsterdam EIP-8037 prices new slots in state gas, which is the subject of open #6848. Part (1) counts settled changes of transactions: a word written and cleared within one transaction is no fill, and the slots that system calls fill are only in part (2). The 1,500 slots per system call in part (2) follow from the 30,000,000 gas of the call alone. The deployed system contracts write far fewer; their code is not used, so this term is loose. Slots are counted, not bytes on disk: accounts, code and trie nodes are not covered. The result is about the EthLib model; that clients agree with it is not proved here."
+}
